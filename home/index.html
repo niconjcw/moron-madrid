@@ -175,6 +175,16 @@
       font-size: 10px;
     }
 
+    .portfolio-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .portfolio-link .caption {
+      color: inherit;
+    }
+
     /* ABOUT */
 
     .about {
@@ -935,11 +945,27 @@
           if (!response.ok) throw new Error("No se pudo cargar el portfolio.");
           return response.json();
         })
-        .then(data => {
+        .then(async data => {
           const items = Array.isArray(data.items) ? data.items : [];
           if (!items.length) return;
 
+          // Resolver los productos asociados para construir sus enlaces públicos.
+          let products = [];
+          if (items.some(item => item.product_id)) {
+            try {
+              const productsResponse = await fetch("https://moron-madrid-api.moronmadrid.workers.dev/products");
+              if (productsResponse.ok) {
+                const productsData = await productsResponse.json();
+                products = Array.isArray(productsData.products) ? productsData.products : [];
+              }
+            } catch (error) {
+              console.warn("No se pudieron cargar los enlaces del portfolio:", error);
+            }
+          }
+
+          const productsById = new Map(products.map(product => [String(product.id), product]));
           const fragment = document.createDocumentFragment();
+
           items.forEach((item, index) => {
             const article = document.createElement("article");
             article.className = "portfolio-item";
@@ -950,14 +976,40 @@
             image.src = item.image_url;
             image.alt = item.caption || "Morón Madrid portfolio";
             image.loading = "lazy";
-            article.append(image);
 
-            if (item.caption) {
-              const caption = document.createElement("p");
-              caption.className = "caption";
-              caption.textContent = item.caption;
-              article.append(caption);
+            const product = item.product_id
+              ? productsById.get(String(item.product_id))
+              : null;
+            const productUrl = product?.slug
+              ? `../shop/producto-01.html?slug=${encodeURIComponent(product.slug)}`
+              : "";
+
+            if (productUrl) {
+              const link = document.createElement("a");
+              link.className = "portfolio-link";
+              link.href = productUrl;
+              link.setAttribute("aria-label", item.caption || product.name || "Ver producto");
+              link.append(image);
+
+              if (item.caption) {
+                const caption = document.createElement("p");
+                caption.className = "caption";
+                caption.textContent = item.caption;
+                link.append(caption);
+              }
+
+              article.append(link);
+            } else {
+              article.append(image);
+
+              if (item.caption) {
+                const caption = document.createElement("p");
+                caption.className = "caption";
+                caption.textContent = item.caption;
+                article.append(caption);
+              }
             }
+
             fragment.append(article);
           });
 
