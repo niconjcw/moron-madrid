@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Morón Madrid</title>
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <style>
     /* MISMA FUENTE QUE LA TIENDA */
     @font-face {
@@ -1039,6 +1040,11 @@
                 const caption = document.createElement("p");
                 caption.className = "caption";
                 caption.textContent = item.caption;
+                const tagIcon = document.createElement("i");
+                tagIcon.className = "fa fa-tag";
+                tagIcon.setAttribute("aria-hidden", "true");
+                tagIcon.style.marginLeft = "5px";
+                caption.append(tagIcon);
                 link.append(caption);
               }
 
