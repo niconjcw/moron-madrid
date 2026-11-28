@@ -911,3 +911,11 @@ a:hover {
   color: #000;
   text-decoration: none;
 }
+
+/* =========================================
+   TIPOGRAFÍA GLOBAL — PRUEBA COURIER NEW
+   ========================================= */
+body,
+body *:not(i):not([class*="fa-"]) {
+  font-family: "Courier New", Courier, monospace !important;
+}
