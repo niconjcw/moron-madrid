@@ -85,7 +85,7 @@
       margin: 0 auto;
       text-align: center;
       background: transparent;
-      transform: rotate(-12deg) translateY(-5px) translateX(-5px);
+      transform: rotate(-15deg) translateY(-5px) translateX(-5px);
     }
 
     #custom-form {
