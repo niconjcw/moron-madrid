@@ -227,11 +227,28 @@
       transform: translateY(-80px);
     }
 
-    .contact span {
+    .contact .footer-bottom {
       grid-column: 1 / 3;
-      text-align: center;
-      padding-top: 20px;
-      font-size: 10px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      position: relative;
+      width: 100%;
+      margin-top: 75px;
+      padding: 15px 0 22px;
+      font-size: .7rem;
+      font-weight: 300;
+      border-top: 1px solid #fff;
+      text-align: left;
+    }
+
+    .contact .footer-clock {
+      position: absolute;
+      right: 30px;
+      bottom: 22px;
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     /* INTRO */
@@ -391,11 +408,15 @@
         transform: translateY(-60px);
       }
 
-      .contact span {
-        grid-column: 1 / 3;
-        text-align: center;
-        padding-top: 20px;
-        font-size: 10px;
+      .contact .footer-bottom {
+        margin-top: 55px;
+        padding: 12px 0 20px;
+        font-size: .7rem;
+      }
+
+      .contact .footer-clock {
+        right: 14px;
+        bottom: 20px;
       }
     }
 
@@ -868,7 +889,10 @@
         <img src="https://mugmanfr.neocities.org/Images/Nouvelles/Email/Mailmenu.gif" style="max-width: auto; height: 50px;">
       </a>
 
-      <span>© MORÓN MADRID 2026</span>
+      <div class="footer-bottom">
+        <span>© morón madrid — 2026</span>
+        <time class="footer-clock" id="footer-clock">00:00:00</time>
+      </div>
 
     </section>
 
@@ -905,6 +929,26 @@
     })();
   </script>
 
+
+  <script>
+    /* RELOJ DEL FOOTER — MISMA IMPLEMENTACIÓN QUE LA TIENDA */
+    (() => {
+      const clock = document.getElementById("footer-clock");
+      if (!clock) return;
+
+      function updateClock() {
+        const now = new Date();
+        clock.textContent = [
+          now.getHours(),
+          now.getMinutes(),
+          now.getSeconds()
+        ].map(value => String(value).padStart(2, "0")).join(":");
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
 
   <script>
     /* PORTFOLIO DINÁMICO + FILTROS */
