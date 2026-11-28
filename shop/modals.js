@@ -139,7 +139,7 @@
       padding: 4px 10px;
       border: none;
       background: transparent;
-      color: #bc4681;
+      color: #29528e;
       font-family: Helvetica, sans-serif;
       font-size: 13px;
       font-weight: 700;
