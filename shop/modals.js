@@ -81,11 +81,11 @@
     }
 
     #custom-form-wrapper {
-      width: 250px;
+      width: 300px;
       margin: 0 auto;
       text-align: center;
       background: transparent;
-      transform: rotate(-15deg) translateY(-5px) translateX(-5px);
+      transform: rotate(-15deg) translateY(22px) translateX(-5px);
     }
 
     #custom-form {
