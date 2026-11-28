@@ -85,7 +85,7 @@
       margin: 0 auto;
       text-align: center;
       background: transparent;
-      transform: rotate(-18deg) translateY(-5px) translateX(-5px);
+      transform: rotate(-22deg) translateY(-5px) translateX(-5px);
     }
 
     #custom-form {
@@ -99,7 +99,7 @@
     .newsletter-email-field {
       position: relative;
       width: 100%;
-      height: 48px;
+      height: 62px;
       margin-top: 12px;
     }
 
@@ -115,7 +115,8 @@
       caret-color: #fff;
       text-align: center;
       font-family: Helvetica, Arial, sans-serif;
-      font-size: 16px;
+      font-size: 45px;
+      line-height: 1;
       font-weight: 700;
       letter-spacing: .4px;
       text-transform: uppercase;
@@ -125,7 +126,7 @@
 
     #custom-form input::placeholder {
       color: rgba(255,255,255,.9);
-      font-size: var(--newsletter-placeholder-size, 48px);
+      font-size: var(--newsletter-placeholder-size, 45px);
       line-height: 1;
       letter-spacing: 1.2px;
       text-transform: uppercase;
@@ -469,7 +470,7 @@
     const displayText = value || "TU EMAIL";
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
-    let fontSize = value ? 16 : 48;
+    let fontSize = 45;
 
     context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
 
