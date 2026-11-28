@@ -125,6 +125,9 @@
 
     #custom-form input::placeholder {
       color: rgba(255,255,255,.9);
+      font-size: var(--newsletter-placeholder-size, 48px);
+      line-height: 1;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
@@ -135,7 +138,7 @@
       padding: 4px 10px;
       border: none;
       background: transparent;
-      color: #d987a2;
+      color: #cd7d98;
       font-family: Helvetica, sans-serif;
       font-size: 13px;
       font-weight: 700;
@@ -463,15 +466,15 @@
   function updateNewsletterEmailDisplay() {
     const fieldWidth = newsletterEmailInput.clientWidth - 12;
     const value = newsletterEmailInput.value.toLocaleUpperCase();
+    const displayText = value || "TU EMAIL";
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
-    let fontSize = 16;
+    let fontSize = value ? 16 : 48;
 
     context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
 
     while (
-      value &&
-      context.measureText(value).width > fieldWidth &&
+      context.measureText(displayText).width > fieldWidth &&
       fontSize > 8
     ) {
       fontSize -= 0.5;
@@ -479,6 +482,7 @@
     }
 
     newsletterEmailInput.style.fontSize = `${fontSize}px`;
+    newsletterEmailInput.style.setProperty("--newsletter-placeholder-size", `${fontSize}px`);
   }
 
   newsletterEmailInput.addEventListener("input", updateNewsletterEmailDisplay);
