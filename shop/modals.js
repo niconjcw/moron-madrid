@@ -103,46 +103,29 @@
       margin-top: 12px;
     }
 
-    .newsletter-email-curve {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      pointer-events: none;
-    }
-
-    .newsletter-email-curve text {
-      fill: #fff;
-      font-family: Helvetica, Arial, sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: .4px;
-      text-anchor: middle;
-    }
-
     #custom-form input.input {
-      position: absolute;
-      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
       margin: 0;
-      padding: 0;
+      padding: 0 4px;
       border: none;
       background: transparent;
-      color: transparent;
+      color: #fff;
       caret-color: #fff;
       text-align: center;
+      font-family: Helvetica, Arial, sans-serif;
       font-size: 16px;
       font-weight: 700;
+      letter-spacing: .4px;
       text-transform: uppercase;
       outline: none;
       box-shadow: none;
     }
 
     #custom-form input::placeholder {
-      color: transparent;
+      color: rgba(255,255,255,.9);
+      text-transform: uppercase;
     }
 
     .custom-submit-btn {
@@ -152,7 +135,7 @@
       padding: 4px 10px;
       border: none;
       background: transparent;
-      color: #fff;
+      color: #d987a2;
       font-family: Helvetica, sans-serif;
       font-size: 13px;
       font-weight: 700;
@@ -329,14 +312,6 @@
 
             <form id="custom-form">
               <div class="newsletter-email-field">
-                <svg class="newsletter-email-curve" viewBox="0 0 250 48" aria-hidden="true">
-                  <defs>
-                    <path id="newsletterEmailCurve" d="M 8 34 Q 125 -3 242 34"></path>
-                  </defs>
-                  <text>
-                    <textPath id="newsletterEmailCurveText" href="#newsletterEmailCurve" startOffset="50%">TU EMAIL</textPath>
-                  </text>
-                </svg>
                 <input
                   class="input"
                   type="email"
@@ -474,7 +449,6 @@
 
   const newsletterForm = document.getElementById("custom-form");
   const newsletterEmailInput = document.getElementById("EMAIL");
-  const newsletterEmailCurveText = document.getElementById("newsletterEmailCurveText");
   const newsletterButton = document.getElementById("customSubmitBtn");
   const newsletterStatus = document.getElementById("status-message");
 
@@ -483,29 +457,33 @@
   const contactStatus = document.getElementById("contactFormStatus");
 
   /* =========================================================
-     NEWSLETTER — TEXTO CURVO Y AJUSTE AUTOMÁTICO
+     NEWSLETTER — AJUSTE AUTOMÁTICO DEL TAMAÑO DEL EMAIL
      ========================================================= */
 
   function updateNewsletterEmailDisplay() {
-    const value = newsletterEmailInput.value.trim();
-    newsletterEmailCurveText.textContent = value
-      ? value.toLocaleUpperCase()
-      : "TU EMAIL";
+    const fieldWidth = newsletterEmailInput.clientWidth - 12;
+    const value = newsletterEmailInput.value.toLocaleUpperCase();
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    let fontSize = 16;
 
-    // Achica el texto gradualmente para que entre en la cinta.
-    requestAnimationFrame(() => {
-      const textLength = newsletterEmailCurveText.getComputedTextLength();
-      const maxLength = 218;
-      const fontSize = textLength > maxLength
-        ? Math.max(8, 16 * (maxLength / textLength))
-        : 16;
+    context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
 
-      newsletterEmailCurveText.setAttribute("font-size", fontSize.toFixed(2));
-    });
+    while (
+      value &&
+      context.measureText(value).width > fieldWidth &&
+      fontSize > 8
+    ) {
+      fontSize -= 0.5;
+      context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
+    }
+
+    newsletterEmailInput.style.fontSize = `${fontSize}px`;
   }
 
   newsletterEmailInput.addEventListener("input", updateNewsletterEmailDisplay);
   updateNewsletterEmailDisplay();
+  window.addEventListener("resize", updateNewsletterEmailDisplay);
 
   /* =========================================================
      CONTROL DEL SCROLL
