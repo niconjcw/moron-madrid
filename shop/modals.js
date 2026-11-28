@@ -45,7 +45,7 @@
 
     .custom-popup-container {
       position: relative;
-      width: min(65vw, 650px);
+      width: min(58vw, 580px);
       aspect-ratio: 1 / 1;
       background-image: url("https://i.ibb.co/4ZD4v21F/Stickerpopup.png");
       background-size: contain;
@@ -265,7 +265,7 @@
 
     @media (max-width: 600px) {
       .custom-popup-container {
-        width: min(95vw, 480px);
+        width: min(88vw, 430px);
       }
 
       #custom-form-wrapper {
