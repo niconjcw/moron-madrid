@@ -85,7 +85,7 @@
       margin: 0 auto;
       text-align: center;
       background: transparent;
-      transform: rotate(-22deg) translateY(-5px) translateX(-5px);
+      transform: rotate(-12deg) translateY(-5px) translateX(-5px);
     }
 
     #custom-form {
@@ -139,7 +139,7 @@
       padding: 4px 10px;
       border: none;
       background: transparent;
-      color: #cd7d98;
+      color: #bc4681;
       font-family: Helvetica, sans-serif;
       font-size: 13px;
       font-weight: 700;
@@ -467,23 +467,25 @@
   function updateNewsletterEmailDisplay() {
     const fieldWidth = newsletterEmailInput.clientWidth - 12;
     const value = newsletterEmailInput.value.toLocaleUpperCase();
-    const displayText = value || "TU EMAIL";
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     let fontSize = 45;
 
-    context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
-
-    while (
-      context.measureText(displayText).width > fieldWidth &&
-      fontSize > 8
-    ) {
-      fontSize -= 0.5;
+    // El placeholder conserva los 45px; el email se reduce solo si no entra.
+    if (value) {
       context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
+
+      while (
+        context.measureText(value).width > fieldWidth &&
+        fontSize > 8
+      ) {
+        fontSize -= 0.5;
+        context.font = `700 ${fontSize}px Helvetica, Arial, sans-serif`;
+      }
     }
 
     newsletterEmailInput.style.fontSize = `${fontSize}px`;
-    newsletterEmailInput.style.setProperty("--newsletter-placeholder-size", `${fontSize}px`);
+    newsletterEmailInput.style.setProperty("--newsletter-placeholder-size", "45px");
   }
 
   newsletterEmailInput.addEventListener("input", updateNewsletterEmailDisplay);
