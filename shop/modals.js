@@ -96,31 +96,59 @@
       justify-content: center;
     }
 
+    .newsletter-email-field {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      margin-top: 12px;
+    }
+
+    .newsletter-email-curve {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .newsletter-email-curve text {
+      fill: #fff;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-anchor: middle;
+    }
+
     #custom-form input.input {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
-      margin: 18px 0 0;
-      padding: 2px 0;
+      height: 100%;
+      margin: 0;
+      padding: 0;
       border: none;
       background: transparent;
-      color: #fff;
+      color: transparent;
+      caret-color: #fff;
       text-align: center;
-      font-size: 15px;
-      font-weight: 600;
-      text-transform: lowercase;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
       outline: none;
       box-shadow: none;
     }
 
     #custom-form input::placeholder {
-      color: rgba(255,255,255,.9);
-      text-align: center;
+      color: transparent;
     }
 
     .custom-submit-btn {
       display: block;
       width: auto;
-      margin: 4px auto 0;
+      margin: 22px auto 0;
       padding: 4px 10px;
       border: none;
       background: transparent;
@@ -300,7 +328,15 @@
           <div id="custom-form-wrapper">
 
             <form id="custom-form">
-              <div style="padding:0;width:100%;">
+              <div class="newsletter-email-field">
+                <svg class="newsletter-email-curve" viewBox="0 0 250 48" aria-hidden="true">
+                  <defs>
+                    <path id="newsletterEmailCurve" d="M 8 34 Q 125 -3 242 34"></path>
+                  </defs>
+                  <text>
+                    <textPath id="newsletterEmailCurveText" href="#newsletterEmailCurve" startOffset="50%">TU EMAIL</textPath>
+                  </text>
+                </svg>
                 <input
                   class="input"
                   type="email"
@@ -309,6 +345,7 @@
                   autocomplete="email"
                   placeholder="tu email"
                   required
+                  aria-label="tu email"
                 >
               </div>
 
@@ -436,12 +473,39 @@
   const contactModal = document.getElementById("contactModal");
 
   const newsletterForm = document.getElementById("custom-form");
+  const newsletterEmailInput = document.getElementById("EMAIL");
+  const newsletterEmailCurveText = document.getElementById("newsletterEmailCurveText");
   const newsletterButton = document.getElementById("customSubmitBtn");
   const newsletterStatus = document.getElementById("status-message");
 
   const contactForm = document.getElementById("contactForm");
   const contactButton = document.getElementById("contactSubmit");
   const contactStatus = document.getElementById("contactFormStatus");
+
+  /* =========================================================
+     NEWSLETTER — TEXTO CURVO Y AJUSTE AUTOMÁTICO
+     ========================================================= */
+
+  function updateNewsletterEmailDisplay() {
+    const value = newsletterEmailInput.value.trim();
+    newsletterEmailCurveText.textContent = value
+      ? value.toLocaleUpperCase()
+      : "TU EMAIL";
+
+    // Achica el texto gradualmente para que entre en la cinta.
+    requestAnimationFrame(() => {
+      const textLength = newsletterEmailCurveText.getComputedTextLength();
+      const maxLength = 218;
+      const fontSize = textLength > maxLength
+        ? Math.max(8, 16 * (maxLength / textLength))
+        : 16;
+
+      newsletterEmailCurveText.setAttribute("font-size", fontSize.toFixed(2));
+    });
+  }
+
+  newsletterEmailInput.addEventListener("input", updateNewsletterEmailDisplay);
+  updateNewsletterEmailDisplay();
 
   /* =========================================================
      CONTROL DEL SCROLL
