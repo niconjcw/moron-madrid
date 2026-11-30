@@ -703,6 +703,34 @@ button{font-size:10px;padding:10px 13px}
  .summary-order-total{font-size:10px!important}
 }
 
+
+/* IMPORTADOR DE PRODUCTOS */
+.importer-panel{margin-top:0;padding:22px;background:#fff;border:1px solid #e5e5e5}
+.importer-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.importer-toolbar button{width:auto;margin:0}
+.importer-summary{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;color:#666;font-size:12px}
+.importer-product{padding:18px 0;border-top:1px solid #e5e5e5}
+.importer-product-head{display:flex;align-items:flex-start;gap:12px}
+.importer-product-head input{width:18px;height:18px;margin:2px 0 0}
+.importer-product-title{font-weight:600}
+.importer-product-meta{color:#777;font-size:11px;line-height:1.6;margin-top:5px}
+.importer-product select{margin:8px 0 12px}
+.importer-variants{display:grid;grid-template-columns:minmax(120px,1.5fr) minmax(90px,.7fr) minmax(110px,.8fr);gap:8px;align-items:center;margin:8px 0 0 30px}
+.importer-variants span{font-size:11px;color:#666}
+.importer-variants input{margin:0;padding:8px}
+.importer-warning{color:#9a5b00;font-size:11px;margin:7px 0 0 30px}
+.importer-error{color:#a32626;font-size:11px;margin:7px 0 0 30px}
+.importer-status{font-size:11px;color:#666;margin-left:auto}
+.importer-empty{padding:24px 0;color:#777;font-size:12px}
+.importer-help{padding:14px;background:#f5f5f5;color:#666;font-size:11px;line-height:1.6;margin:15px 0}
+@media(max-width:550px){
+ .importer-panel{padding:15px}
+ .importer-variants{grid-template-columns:minmax(0,1fr) 90px;margin-left:0}
+ .importer-variants span:nth-child(3){grid-column:1}
+ .importer-variants input{grid-column:2}
+ .importer-product-head{gap:8px}
+}
+
 </style>
 </head>
 
@@ -768,6 +796,7 @@ button{font-size:10px;padding:10px 13px}
     <button type="button" class="product-subtab active" data-product-subtab="products-list-panel">PRODUCTOS</button>
     <button type="button" class="product-subtab" data-product-subtab="new-product-panel">NUEVO PRODUCTO</button>
     <button type="button" class="product-subtab" data-product-subtab="categories-panel">CATEGORÍAS</button>
+    <button type="button" class="product-subtab" data-product-subtab="import-products-panel">IMPORTAR</button>
   </nav>
   <!-- PANEL NUEVO PRODUCTO -->
 
@@ -867,6 +896,27 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <button type="submit">Agregar</button>
 </form>
 </div>
+
+<!-- SUBPANEL IMPORTAR PRODUCTOS -->
+<section id="import-products-panel" hidden>
+  <div class="importer-panel">
+    <h2 style="margin-top:0">Importar productos</h2>
+    <p class="hint">Importá el Excel de Empretienda. Primero se prepara una vista previa; nada se guarda hasta que confirmes la importación.</p>
+    <label for="product-import-file">Archivo de productos (.xlsx o .xls)</label>
+    <input id="product-import-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+    <div class="importer-help">
+      Se agrupan las filas de variantes por producto, se conservan los SKU y se combinan atributos como color y talle. Los stocks vacíos quedan pendientes para que los completes. Las fotos no vienen incluidas en el Excel: se incorporarán en un paso posterior. Los productos se crean como borradores de trabajo en la tienda y no se reemplaza ningún producto existente.
+    </div>
+    <div class="importer-toolbar">
+      <button type="button" id="prepare-product-import">Preparar vista previa</button>
+      <button type="button" id="confirm-product-import" disabled>Importar productos seleccionados</button>
+    </div>
+    <div id="product-import-summary" class="importer-summary"></div>
+    <div id="product-import-list"></div>
+    <div id="product-import-results" aria-live="polite"></div>
+  </div>
+</section>
+
 </section>
 
 </section>
@@ -1093,6 +1143,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <p id="message" role="status"></p>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const API="https://moron-madrid-api.moronmadrid.workers.dev";
 
@@ -1169,7 +1220,7 @@ message.textContent="";
 }
 
 function setProductSubtab(target){
-["new-product-panel","products-list-panel","categories-panel"].forEach(id=>{
+["new-product-panel","products-list-panel","categories-panel","import-products-panel"].forEach(id=>{
 document.getElementById(id).hidden=id!==target;
 });
 document.querySelectorAll(".product-subtab").forEach(button=>{
@@ -1813,6 +1864,325 @@ input.value="";
 await loadCategories();
 message.textContent="Categoría creada.";
 });
+
+
+/* IMPORTACIÓN MASIVA DESDE EMPRETIENDA */
+
+let productImportItems=[];
+let productImportExistingSlugs=new Set();
+
+function importText(value){
+  return String(value??"").trim();
+}
+
+function importKey(value){
+  return importText(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+
+function importSlug(value){
+  return importKey(value).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+
+function importNumber(value){
+  if(value===null||value===undefined||value==="")return null;
+  if(typeof value==="number")return Number.isFinite(value)?value:null;
+  let raw=String(value).trim().replace(/[^0-9,.-]/g,"");
+  if(!raw)return null;
+  if(raw.includes(",")&&raw.includes("."))raw=raw.replace(/\./g,"").replace(",",".");
+  else if(raw.includes(","))raw=raw.replace(",",".");
+  else if((raw.match(/\./g)||[]).length>1)raw=raw.replace(/\./g,"");
+  const number=Number(raw);
+  return Number.isFinite(number)?number:null;
+}
+
+function importVisible(value){
+  return ["si","sí","yes","true","1"].includes(importKey(value));
+}
+
+function importCell(row,name){
+  const wanted=importKey(name);
+  const key=Object.keys(row).find(item=>importKey(item)===wanted);
+  return key===undefined?"":row[key];
+}
+
+function renderProductImport(){
+  const list=document.getElementById("product-import-list");
+  const summary=document.getElementById("product-import-summary");
+  const button=document.getElementById("confirm-product-import");
+  list.replaceChildren();
+  summary.replaceChildren();
+
+  if(!productImportItems.length){
+    button.disabled=true;
+    return;
+  }
+
+  const included=productImportItems.filter(item=>item.include);
+  const missingStock=included.reduce((total,item)=>total+item.variants.filter(v=>v.stock===null).length,0);
+  const duplicateCount=included.filter(item=>productImportExistingSlugs.has(item.slug)).length;
+  [
+    productImportItems.length+" productos encontrados",
+    included.length+" seleccionados",
+    missingStock+" stocks por completar",
+    duplicateCount+" identificadores ya existentes"
+  ].forEach(value=>{
+    const span=document.createElement("span");
+    span.textContent=value;
+    summary.append(span);
+  });
+
+  productImportItems.forEach((item,itemIndex)=>{
+    const card=document.createElement("article");
+    card.className="importer-product";
+
+    const head=document.createElement("div");
+    head.className="importer-product-head";
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.checked=item.include;
+    check.setAttribute("aria-label","Incluir "+item.name);
+    check.addEventListener("change",()=>{
+      item.include=check.checked;
+      renderProductImport();
+    });
+
+    const info=document.createElement("div");
+    info.style.flex="1";
+    const title=document.createElement("div");
+    title.className="importer-product-title";
+    title.textContent=item.name;
+    const meta=document.createElement("div");
+    meta.className="importer-product-meta";
+    meta.textContent=item.slug+" · $"+Number(item.price).toLocaleString("es-AR")+" · "+item.variants.length+" variantes · "+(item.categoryName||"sin categoría");
+    info.append(title,meta);
+    head.append(check,info);
+    card.append(head);
+
+    const category=document.createElement("select");
+    category.className="category-select";
+    category.setAttribute("aria-label","Categoría de "+item.name);
+    const empty=document.createElement("option");
+    empty.value="";
+    empty.textContent="Seleccionar categoría";
+    category.append(empty);
+    categories.forEach(cat=>{
+      const option=document.createElement("option");
+      option.value=cat.id;
+      option.textContent=cat.name;
+      category.append(option);
+    });
+    category.value=item.categoryId||"";
+    category.addEventListener("change",()=>{
+      item.categoryId=category.value||null;
+      item.categoryName=categories.find(cat=>cat.id===item.categoryId)?.name||"";
+      renderProductImport();
+    });
+    card.append(category);
+
+    item.variants.forEach((variant,variantIndex)=>{
+      const row=document.createElement("div");
+      row.className="importer-variants";
+      const label=document.createElement("span");
+      label.textContent=variant.size+(variant.sku?" · SKU "+variant.sku:"");
+      const stockLabel=document.createElement("span");
+      stockLabel.textContent="Stock";
+      const stock=document.createElement("input");
+      stock.type="number";
+      stock.min="0";
+      stock.step="1";
+      stock.placeholder="Completar";
+      stock.value=variant.stock===null?"":String(variant.stock);
+      stock.setAttribute("aria-label","Stock de "+item.name+" / "+variant.size);
+      stock.addEventListener("input",()=>{
+        variant.stock=stock.value===""?null:Number(stock.value);
+        button.disabled=!canImportProducts();
+      });
+      row.append(label,stockLabel,stock);
+      card.append(row);
+    });
+
+    if(item.missingCategory){
+      const warning=document.createElement("p");
+      warning.className="importer-warning";
+      warning.textContent="La categoría del Excel no coincide con una categoría de la tienda. Elegí una antes de importar.";
+      card.append(warning);
+    }
+    if(productImportExistingSlugs.has(item.slug)){
+      const warning=document.createElement("p");
+      warning.className="importer-error";
+      warning.textContent="Ya existe un producto con este identificador. Desmarcalo o revisá el producto existente; no se sobrescribirá.";
+      card.append(warning);
+    }
+    if(item.variants.some(v=>v.stock===null)){
+      const warning=document.createElement("p");
+      warning.className="importer-warning";
+      warning.textContent="Hay variantes sin stock informado. Completá cada cantidad antes de importar.";
+      card.append(warning);
+    }
+    const photo=document.createElement("p");
+    photo.className="importer-warning";
+    photo.textContent="Fotos pendientes: se agregarán después de recuperar las imágenes de Empretienda.";
+    card.append(photo);
+    list.append(card);
+  });
+
+  button.disabled=!canImportProducts();
+}
+
+function canImportProducts(){
+  const selected=productImportItems.filter(item=>item.include);
+  return selected.length>0&&selected.every(item=>
+    !productImportExistingSlugs.has(item.slug)&&
+    Boolean(item.categoryId)&&
+    item.variants.length>0&&
+    item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0)
+  );
+}
+
+async function prepareProductImport(){
+  const file=document.getElementById("product-import-file").files?.[0];
+  const results=document.getElementById("product-import-results");
+  const button=document.getElementById("prepare-product-import");
+  if(!file){
+    results.textContent="Seleccioná primero el Excel exportado desde Empretienda.";
+    return;
+  }
+  if(!window.XLSX){
+    results.textContent="No se pudo cargar el lector de Excel. Actualizá la página e intentá nuevamente.";
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Leyendo archivo...";
+  results.textContent="";
+  try{
+    const buffer=await file.arrayBuffer();
+    const workbook=XLSX.read(buffer,{type:"array"});
+    const sheet=workbook.Sheets[workbook.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:true});
+    if(!rows.length)throw new Error("El Excel no contiene filas de productos.");
+
+    const groups=new Map();
+    rows.forEach(row=>{
+      if(!importVisible(importCell(row,"Mostrar en tienda")))return;
+      const name=importText(importCell(row,"Nombre"));
+      if(!name||importKey(name)==="aros peces a/b")return;
+      const productId=importText(importCell(row,"IDProduct"))||importSlug(name);
+      if(!groups.has(productId)){
+        const basePrice=importNumber(importCell(row,"Precio"));
+        const offerPrice=importNumber(importCell(row,"Precio oferta"));
+        const price=offerPrice!==null&&offerPrice>0?offerPrice:basePrice;
+        const categoryName=importText(importCell(row,"Categorías"));
+        const category=categories.find(cat=>importKey(cat.name)===importKey(categoryName));
+        groups.set(productId,{
+          sourceId:productId,
+          name,
+          slug:importSlug(name),
+          price,
+          description:importText(importCell(row,"Descripción")),
+          categoryName,
+          categoryId:category?.id||null,
+          missingCategory:Boolean(categoryName&&!category),
+          include:true,
+          variants:[]
+        });
+      }
+      const item=groups.get(productId);
+      const attrs=[];
+      for(let i=1;i<=3;i++){
+        const value=importText(importCell(row,"Valor atributo "+i));
+        if(value)attrs.push(value);
+      }
+      const size=attrs.length?attrs.join(" / "):"Único";
+      const stock=importNumber(importCell(row,"Stock"));
+      const sku=importText(importCell(row,"SKU"));
+      const key=importKey(size);
+      const existing=item.variants.find(v=>importKey(v.size)===key);
+      if(existing){
+        if(existing.stock===null&&stock!==null)existing.stock=stock;
+        if(!existing.sku&&sku)existing.sku=sku;
+      }else{
+        item.variants.push({size,sku,stock});
+      }
+    });
+
+    productImportItems=Array.from(groups.values());
+    if(!productImportItems.length)throw new Error("No encontré productos visibles para importar.");
+
+    const existingResponse=await fetch(API+"/products");
+    const existingData=await existingResponse.json();
+    if(!existingResponse.ok)throw new Error(existingData.error||"No se pudo comprobar el catálogo actual.");
+    productImportExistingSlugs=new Set((existingData.products||[]).map(product=>importKey(product.slug)));
+
+    productImportItems.forEach(item=>{
+      if(productImportExistingSlugs.has(importKey(item.slug)))item.include=false;
+    });
+    renderProductImport();
+    results.textContent="Vista previa lista. Revisá categorías y completá los stocks vacíos antes de importar.";
+  }catch(error){
+    productImportItems=[];
+    renderProductImport();
+    results.textContent=error.message||"No se pudo leer el Excel.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Preparar vista previa";
+  }
+}
+
+document.getElementById("prepare-product-import").addEventListener("click",prepareProductImport);
+
+document.getElementById("confirm-product-import").addEventListener("click",async()=>{
+  const selected=productImportItems.filter(item=>item.include);
+  if(!canImportProducts()){
+    document.getElementById("product-import-results").textContent="Revisá los identificadores, las categorías y los stocks antes de importar.";
+    return;
+  }
+  if(!confirm("Se van a crear "+selected.length+" productos en la tienda. No se importarán las fotos en esta etapa. ¿Continuar?"))return;
+
+  const button=document.getElementById("confirm-product-import");
+  const results=document.getElementById("product-import-results");
+  button.disabled=true;
+  let created=0;
+  const errors=[];
+  for(let i=0;i<selected.length;i++){
+    const item=selected[i];
+    results.textContent="Importando "+(i+1)+" de "+selected.length+": "+item.name;
+    const body={
+      name:item.name,
+      slug:item.slug,
+      price:Math.round(item.price),
+      description:item.description,
+      label:"",
+      category_id:item.categoryId,
+      image:null,
+      image_hover:null,
+      gallery:[],
+      variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock}))
+    };
+    try{
+      const response=await fetch(API+"/admin/products",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+        body:JSON.stringify(body)
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"No se pudo crear el producto.");
+      created++;
+      productImportExistingSlugs.add(importKey(item.slug));
+    }catch(error){
+      errors.push(item.name+": "+error.message);
+      break;
+    }
+  }
+  results.textContent="Importación: "+created+" producto(s) creados."+(errors.length?" Error: "+errors.join(" · "):"");
+  if(created){
+    productImportItems=productImportItems.filter(item=>!selected.includes(item)||errors.length&&item!==selected[created]);
+    await loadProducts();
+    renderProductImport();
+  }
+  button.disabled=!canImportProducts();
+});
+
 
 /* CARGAR PRODUCTOS */
 
