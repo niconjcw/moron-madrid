@@ -389,6 +389,14 @@
       setMeta('meta[property="og:title"]', "property", title);
       setMeta('meta[property="og:description"]', "property", description);
       setMeta('meta[property="og:url"]', "property", window.location.href);
+
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
+      canonical.href = window.location.href;
       setMeta('meta[property="og:type"]', "property", "product");
       setMeta('meta[property="og:image"]', "property", product.image || "https://moronmadrid.com/sticker.png");
       setMeta('meta[name="twitter:title"]', "name", title);
