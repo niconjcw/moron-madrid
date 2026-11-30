@@ -551,11 +551,96 @@
         grid-template-columns: 1fr auto 1fr;
       }
       .checkout-header-left,
-      .checkout-header-right { gap: 8px; }
-      .checkout-site-header a,
-      .checkout-info-toggle { font-size: .62rem; }
+      .checkout-header-right { display: none; }
       .checkout-header-logo { width: 52px; }
-      .checkout-info-dropdown { left: auto; right: 0; min-width: 155px; padding: 15px; }
+
+      /* MENÚ HAMBURGUESA: SOLO EN MÓVIL */
+      .checkout-mobile-menu-button {
+        width: 30px;
+        height: 30px;
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      .checkout-mobile-menu-button span {
+        display: block;
+        width: 21px;
+        height: 1px;
+        background: #000;
+      }
+      .checkout-mobile-panel {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 25px 25px 40px;
+        background: #f5f5f5;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform .35s ease, visibility .35s ease;
+      }
+      .checkout-mobile-panel[hidden] { display: none !important; }
+      .checkout-mobile-panel.is-open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+      .checkout-mobile-close {
+        align-self: flex-end;
+        margin: 0 0 45px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #000;
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .checkout-mobile-panel > a,
+      .checkout-mobile-section-button {
+        display: flex;
+        align-items: center;
+        margin: 0 0 27px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #000;
+        font: inherit;
+        font-size: .7rem;
+        font-weight: 500;
+        text-decoration: none;
+        text-transform: lowercase;
+        cursor: pointer;
+      }
+      .checkout-mobile-section-button i {
+        margin-left: 8px;
+        transition: transform .25s ease;
+      }
+      .checkout-mobile-section-button[aria-expanded="true"] i {
+        transform: rotate(180deg);
+      }
+      .checkout-mobile-submenu {
+        display: none;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        margin: -12px 0 28px 15px;
+      }
+      .checkout-mobile-submenu.is-open { display: flex; }
+      .checkout-mobile-submenu a {
+        color: #000;
+        font-size: .7rem;
+        font-weight: 500;
+        text-decoration: none;
+        text-transform: lowercase;
+      }
     }
   </style>
 </head>
@@ -568,6 +653,11 @@
   </div>
 
   <header class="checkout-site-header">
+    <button class="checkout-mobile-menu-button" id="checkout-mobile-menu-toggle"
+      type="button" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
     <nav class="checkout-header-left" aria-label="Navegación principal">
       <a href="/shop/">inicio</a>
     </nav>
@@ -596,6 +686,22 @@
       <a href="#" class="open-contact-modal">contacto</a>
     </nav>
   </header>
+
+  <nav class="checkout-mobile-panel" id="checkout-mobile-panel" aria-label="Menú móvil" hidden>
+    <button class="checkout-mobile-close" id="checkout-mobile-close"
+      type="button" aria-label="Cerrar menú">×</button>
+    <a href="/shop/">inicio</a>
+    <button class="checkout-mobile-section-button" id="checkout-mobile-info-toggle"
+      type="button" aria-expanded="false">
+      información <i class="fas fa-angle-down"></i>
+    </button>
+    <div class="checkout-mobile-submenu" id="checkout-mobile-info-links">
+      <a href="/shop/nosotros.html">nosotros</a>
+      <a href="/shop/compras-envios.html">compras / envíos</a>
+      <a href="/shop/devoluciones.html">devoluciones</a>
+    </div>
+    <a href="#" class="open-contact-modal">contacto</a>
+  </nav>
 
   <main class="checkout-container">
 
@@ -896,30 +1002,61 @@
   <script src="/shop/modals.js"></script>
   <script src="/shop/checkout.js" defer></script>
 
-  <!-- COMPORTAMIENTO DEL DESPLEGABLE DE INFORMACIÓN -->
+  <!-- NAVEGACIÓN: DESPLEGABLE DESKTOP + HAMBURGUESA MOBILE -->
   <script>
     (() => {
-      const toggle = document.getElementById("checkout-info-toggle");
-      const dropdown = document.getElementById("checkout-info-dropdown");
+      const infoToggle = document.getElementById("checkout-info-toggle");
+      const infoDropdown = document.getElementById("checkout-info-dropdown");
+      const menuToggle = document.getElementById("checkout-mobile-menu-toggle");
+      const mobilePanel = document.getElementById("checkout-mobile-panel");
+      const mobileClose = document.getElementById("checkout-mobile-close");
+      const mobileInfoToggle = document.getElementById("checkout-mobile-info-toggle");
+      const mobileInfoLinks = document.getElementById("checkout-mobile-info-links");
 
-      if (!toggle || !dropdown) return;
-
-      toggle.addEventListener("click", () => {
-        const opening = dropdown.hidden;
-        dropdown.hidden = !opening;
-        toggle.setAttribute("aria-expanded", String(opening));
+      infoToggle?.addEventListener("click", () => {
+        const opening = infoDropdown.hidden;
+        infoDropdown.hidden = !opening;
+        infoToggle.setAttribute("aria-expanded", String(opening));
       });
 
       document.addEventListener("click", event => {
         if (event.target.closest(".checkout-info-group")) return;
-        dropdown.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+        if (infoDropdown) infoDropdown.hidden = true;
+        infoToggle?.setAttribute("aria-expanded", "false");
+      });
+
+      function openMobileMenu() {
+        if (!mobilePanel) return;
+        mobilePanel.hidden = false;
+        requestAnimationFrame(() => mobilePanel.classList.add("is-open"));
+        menuToggle?.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeMobileMenu() {
+        if (!mobilePanel) return;
+        mobilePanel.classList.remove("is-open");
+        menuToggle?.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+        setTimeout(() => {
+          if (!mobilePanel.classList.contains("is-open")) mobilePanel.hidden = true;
+        }, 350);
+      }
+
+      menuToggle?.addEventListener("click", openMobileMenu);
+      mobileClose?.addEventListener("click", closeMobileMenu);
+
+      mobileInfoToggle?.addEventListener("click", () => {
+        const opening = !mobileInfoLinks.classList.contains("is-open");
+        mobileInfoLinks.classList.toggle("is-open", opening);
+        mobileInfoToggle.setAttribute("aria-expanded", String(opening));
       });
 
       document.addEventListener("keydown", event => {
         if (event.key !== "Escape") return;
-        dropdown.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+        closeMobileMenu();
+        if (infoDropdown) infoDropdown.hidden = true;
+        infoToggle?.setAttribute("aria-expanded", "false");
       });
     })();
   </script>
