@@ -360,6 +360,10 @@
       }
     }
 
+    function variantHasStock(variant) {
+      return Number(variant?.unlimited_stock) === 1 || Number(variant?.stock) > 0;
+    }
+
     /* PRODUCTO */
 
     function updateProductSEO(product) {
@@ -416,7 +420,7 @@
           "@type": "Offer",
           "priceCurrency": "ARS",
           "price": String(Number(product.price || 0)),
-          "availability": variants.some(variant => Number(variant.stock) > 0)
+          "availability": variants.some(variant => Number(variant.unlimited_stock) === 1 || Number(variant.stock) > 0)
             ? "https://schema.org/InStock"
             : "https://schema.org/OutOfStock",
           "url": window.location.href
@@ -682,7 +686,7 @@ category.textContent = `/${product.category_name || ""}`;
       if (isSingleProduct) {
         selectedVariant = variants[0];
 
-        if (Number(selectedVariant.stock) <= 0) {
+        if (!variantHasStock(selectedVariant)) {
           const stockMessage = document.createElement("p");
           stockMessage.className = "product-stock";
           stockMessage.textContent = "sin stock";
@@ -708,7 +712,7 @@ category.textContent = `/${product.category_name || ""}`;
           option.value = variant.id || variant.size || "";
           option.textContent = variant.size || "opción";
 
-          if (Number(variant.stock) <= 0) {
+          if (!variantHasStock(variant)) {
             option.disabled = true;
             option.textContent += " / sin stock";
           }
@@ -726,8 +730,8 @@ category.textContent = `/${product.category_name || ""}`;
       buyButton.textContent = "comprar";
 
       const hasStock = isSingleProduct
-        ? Number(selectedVariant.stock) > 0
-        : variants.length === 0 || variants.some(v => Number(v.stock) > 0);
+        ? variantHasStock(selectedVariant)
+        : variants.length === 0 || variants.some(v => variantHasStock(v));
 
       buyButton.disabled = !hasStock;
 
@@ -742,7 +746,7 @@ category.textContent = `/${product.category_name || ""}`;
           ) || null;
 
           buyButton.disabled =
-            !selectedVariant || Number(selectedVariant.stock) <= 0;
+            !selectedVariant || !variantHasStock(selectedVariant);
         });
       }
 
@@ -752,7 +756,7 @@ category.textContent = `/${product.category_name || ""}`;
           return;
         }
 
-        if (isSingleProduct && Number(selectedVariant.stock) <= 0) {
+        if (isSingleProduct && !variantHasStock(selectedVariant)) {
           return;
         }
 
