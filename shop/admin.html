@@ -922,6 +922,12 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <div class="newsletter-count" id="newsletter-count">Cargando...</div>
 </div>
 <p class="hint">Lista de emails registrados en la base de datos de Morón Madrid.</p>
+<div class="newsletter-import">
+  <label for="newsletter-import-file">Importar contactos desde CSV</label>
+  <input id="newsletter-import-file" type="file" accept=".csv,text/csv">
+  <button type="button" id="import-newsletter" class="secondary">Importar suscriptores</button>
+  <p class="hint">Se agregan solo los emails nuevos. Los contactos existentes y las bajas anteriores se conservan.</p>
+</div>
 <select id="newsletter-filter" class="newsletter-filter">
 <option value="active">Suscriptores activos</option>
 <option value="inactive">Suscriptores inactivos</option>
@@ -1512,6 +1518,54 @@ setTimeout(()=>button.textContent="Copiar emails",2000);
 }else{
 message.textContent="No se pudo copiar la lista.";
 }
+}
+});
+
+/* IMPORTAR CSV */
+
+document.getElementById("import-newsletter").addEventListener("click",async()=>{
+const fileInput=document.getElementById("newsletter-import-file");
+const file=fileInput.files?.[0];
+
+if(!file){
+message.textContent="Seleccioná primero un archivo CSV.";
+return;
+}
+
+const button=document.getElementById("import-newsletter");
+button.disabled=true;
+button.textContent="Importando...";
+
+try{
+const raw=await file.text();
+const emails=raw
+.replace(/^\\uFEFF/,"")
+.split(/\\r?\\n/)
+.map(line=>line.trim().replace(/^"|"$/g,""))
+.filter((line,index)=>line&&!(index===0&&line.toLowerCase()==="email"));
+
+if(!emails.length)throw new Error("El archivo no contiene emails.");
+
+const response=await fetch(API+"/admin/newsletter/import",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+Authorization:"Bearer "+token()
+},
+body:JSON.stringify({emails})
+});
+
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"No se pudo importar la lista.");
+
+message.textContent="Importación terminada: "+data.importados+" nuevos, "+data.ya_registrados+" ya registrados.";
+fileInput.value="";
+await loadNewsletter();
+}catch(error){
+message.textContent=error.message;
+}finally{
+button.disabled=false;
+button.textContent="Importar suscriptores";
 }
 });
 
