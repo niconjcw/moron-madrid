@@ -1890,7 +1890,7 @@ function importNumber(value){
   if(!raw)return null;
   if(raw.includes(",")&&raw.includes("."))raw=raw.replace(/\./g,"").replace(",",".");
   else if(raw.includes(","))raw=raw.replace(",",".");
-  else if((raw.match(/\./g)||[]).length>1)raw=raw.replace(/\./g,"");
+  else if((raw.match(/\./g)||[]).length>1||/\.\d{3}$/.test(raw))raw=raw.replace(/\./g,"");
   const number=Number(raw);
   return Number.isFinite(number)?number:null;
 }
