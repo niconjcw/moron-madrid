@@ -2115,7 +2115,7 @@ async function deleteProduct(id, name) {
     const response = await fetch(`${API}/admin/products/${id}`, {
       method: "DELETE",
       headers: {
-        "Authorization": `Bearer ${token}`
+        "Authorization": `Bearer ${token()}`
       }
     });
 
