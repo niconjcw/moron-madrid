@@ -762,6 +762,7 @@ button{font-size:10px;padding:10px 13px}
 <button type="button" class="admin-tab" data-tab="products-panel">PRODUCTOS</button>
 <button type="button" class="admin-tab" data-tab="orders-panel">VENTAS <span id="new-sales-count" class="sales-tab-count" hidden>0</span></button>
 <button type="button" class="admin-tab" data-tab="discounts-panel">PAGOS</button>
+<button type="button" class="admin-tab" data-tab="shipping-panel">ENVÍOS</button>
 <button type="button" class="admin-tab" data-tab="portfolio-panel">PORTFOLIO</button>
 <button type="button" class="admin-tab" data-tab="newsletter-panel">NEWSLETTER</button>
 </nav>
@@ -1145,10 +1146,110 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
   
 </section>
 
+<!-- CONFIGURACIÓN DE ENVÍOS / CORREO ARGENTINO -->
+<section id="shipping-panel" hidden>
+  <div class="summary-heading">
+    <div><p class="summary-eyebrow">MORÓN MADRID / LOGÍSTICA</p><h2>Envíos</h2></div>
+  </div>
+  <div class="form-section" style="margin-top:0">
+    <h2>Correo Argentino · Paq.Ar</h2>
+    <p class="hint">Configurá los datos del paquete estándar y del remitente. Las credenciales de API se guardarán como secretos del Worker, nunca en esta pantalla ni en el navegador.</p>
+    <form id="shipping-settings-form">
+      <label for="shipping-sender-name">Nombre / razón social del remitente</label>
+      <input id="shipping-sender-name" maxlength="150" required>
+      <label for="shipping-sender-email">Email del remitente</label>
+      <input id="shipping-sender-email" type="email" maxlength="254">
+      <label for="shipping-sender-phone">Teléfono de contacto</label>
+      <input id="shipping-sender-phone" maxlength="40">
+      <label for="shipping-street">Calle</label>
+      <input id="shipping-street" maxlength="150" required>
+      <label for="shipping-number">Altura</label>
+      <input id="shipping-number" maxlength="20" required>
+      <label for="shipping-city">Localidad</label>
+      <input id="shipping-city" maxlength="100" required>
+      <label for="shipping-province">Provincia (código Correo Argentino)</label>
+      <select id="shipping-province" class="category-select" required>
+        <option value="">Seleccionar provincia</option>
+        <option value="A">Salta</option><option value="B">Buenos Aires</option><option value="C">CABA</option>
+        <option value="D">San Luis</option><option value="E">Entre Ríos</option><option value="F">La Rioja</option>
+        <option value="G">Santiago del Estero</option><option value="H">Chaco</option><option value="J">San Juan</option>
+        <option value="K">Catamarca</option><option value="L">La Pampa</option><option value="M">Mendoza</option>
+        <option value="N">Misiones</option><option value="P">Formosa</option><option value="Q">Neuquén</option>
+        <option value="R">Río Negro</option><option value="S">Santa Fe</option><option value="T">Tucumán</option>
+        <option value="U">Chubut</option><option value="V">Tierra del Fuego</option><option value="W">Corrientes</option>
+        <option value="X">Córdoba</option><option value="Y">Jujuy</option><option value="Z">Santa Cruz</option>
+      </select>
+      <label for="shipping-postal">Código postal</label>
+      <input id="shipping-postal" maxlength="12" required>
+      <h2>Paquete estándar</h2>
+      <p class="hint">El manual Paq.Ar API 2.0 solicita el peso en gramos y las dimensiones en centímetros.</p>
+      <label for="shipping-weight">Peso (gramos)</label>
+      <input id="shipping-weight" type="number" min="1" max="99999" step="1" required>
+      <div class="variant-row">
+        <div class="variant-field"><label for="shipping-height">Alto (cm)</label><input id="shipping-height" type="number" min="1" max="255" step="1" required></div>
+        <div class="variant-field"><label for="shipping-width">Ancho (cm)</label><input id="shipping-width" type="number" min="1" max="255" step="1" required></div>
+        <div class="variant-field"><label for="shipping-depth">Largo (cm)</label><input id="shipping-depth" type="number" min="1" max="255" step="1" required></div>
+      </div>
+      <label for="shipping-service">Código de servicio (lo confirma Correo Argentino)</label>
+      <input id="shipping-service" maxlength="2" placeholder="ej. CP" required>
+      <label for="shipping-category">Categoría del producto</label>
+      <input id="shipping-category" maxlength="100" value="Indumentaria">
+      <button type="submit">Guardar configuración de envíos</button>
+      <button type="button" class="secondary" id="refresh-shipping-settings">Actualizar datos</button>
+    </form>
+    <p class="hint">La generación de envíos y etiquetas quedará habilitada cuando Correo Argentino entregue el agreement y la API-Key, y confirme el servicio de tarifas y el código de servicio contratado.</p>
+  </div>
+</section>
+
 <p id="message" role="status"></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
+// =========================================
+// CORREO ARGENTINO / CONFIGURACIÓN PAQ.AR
+// =========================================
+const shippingFieldIds = {
+  sender_name:"shipping-sender-name", sender_email:"shipping-sender-email",
+  sender_phone:"shipping-sender-phone", street:"shipping-street",
+  street_number:"shipping-number", city:"shipping-city",
+  province:"shipping-province", postal_code:"shipping-postal",
+  weight_grams:"shipping-weight", height_cm:"shipping-height",
+  width_cm:"shipping-width", depth_cm:"shipping-depth",
+  service_type:"shipping-service", product_category:"shipping-category"
+};
+async function loadShippingSettings(){
+  const form=document.getElementById("shipping-settings-form");
+  if(!form)return;
+  try{
+    const response=await fetch(API+"/admin/shipping-settings",{headers:{Authorization:"Bearer "+token()}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo cargar la configuración.");
+    Object.entries(shippingFieldIds).forEach(([key,id])=>{
+      const field=document.getElementById(id);
+      if(field)field.value=data.settings?.[key]??(key==="product_category"?"Indumentaria":"");
+    });
+  }catch(error){message.textContent=error.message;}
+}
+document.getElementById("shipping-settings-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const settings={};
+  Object.entries(shippingFieldIds).forEach(([key,id])=>{
+    const field=document.getElementById(id);
+    settings[key]=["weight_grams","height_cm","width_cm","depth_cm"].includes(key)?Number(field.value):field.value.trim();
+  });
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{
+    const response=await fetch(API+"/admin/shipping-settings",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},body:JSON.stringify(settings)});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo guardar la configuración.");
+    message.textContent="Configuración de envíos guardada.";
+  }catch(error){message.textContent=error.message;}
+  finally{button.disabled=false;}
+});
+document.getElementById("refresh-shipping-settings")?.addEventListener("click",loadShippingSettings);
+
+</script>
 <script>
 const API="https://moron-madrid-api.moronmadrid.workers.dev";
 
@@ -1213,7 +1314,8 @@ tab.classList.toggle("active",tab.dataset.tab===target);
 "portfolio-panel",
 "newsletter-panel",
 "discounts-panel",
-"orders-panel"
+"orders-panel",
+"shipping-panel"
 ].forEach(id=>{
 document.getElementById(id).hidden=id!==target;
 });
@@ -1240,6 +1342,7 @@ const target=button.dataset.tab;
 setActiveTab(target);
 
 if(target==="newsletter-panel")await loadNewsletter();
+if(target==="shipping-panel")await loadShippingSettings();
 if(target==="discounts-panel"){
 await loadDiscountSettings();
 await loadDiscountProducts();
