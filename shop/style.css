@@ -919,7 +919,7 @@ a:hover {
 
 /* OCULTAR LA ETIQUETA CUANDO APARECEN LAS FLECHAS */
 @media (hover:hover) and (pointer:fine){
-  .product-images:hover .product-label{opacity:0}
+  .product-images.has-carousel:hover .product-label{opacity:0}
 }
 
 /* EN PANTALLAS TÁCTILES LA ETIQUETA SIEMPRE QUEDA VISIBLE */
