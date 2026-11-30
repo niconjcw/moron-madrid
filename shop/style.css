@@ -976,7 +976,7 @@ a:hover {
 
 
 /* ETIQUETAS DE PRODUCTO */
-.product-label{position:absolute;right:10px;bottom:10px;z-index:3;background:#f5f5f5;color:#000;padding:6px 9px;font-size:10px;line-height:1.2;letter-spacing:.04em;text-transform:lowercase;pointer-events:none;opacity:1;transition:opacity .2s ease}
+.product-label{position:absolute;right:10px;top:10px;z-index:3;background:#f5f5f5;color:#000;padding:6px 9px;font-size:10px;line-height:1.2;letter-spacing:.04em;text-transform:lowercase;pointer-events:none;opacity:1;transition:opacity .2s ease}
 
 /* OCULTAR LA ETIQUETA CUANDO APARECEN LAS FLECHAS */
 @media (hover:hover) and (pointer:fine){
