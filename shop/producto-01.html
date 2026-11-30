@@ -31,6 +31,26 @@
     .size-guide-table thead th{font-weight:500;color:#777}
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
+
+    /* COMPLETA EL LOOK */
+    .complete-look{grid-column:1/-1;width:100%;padding:42px 30px 50px;box-sizing:border-box}
+    .complete-look[hidden]{display:none}
+    .complete-look-heading{margin:0 0 5px;font-size:1.15rem;font-weight:500;text-transform:lowercase}
+    .complete-look-subtitle{margin:0 0 20px;color:#777;font-size:.72rem}
+    .complete-look-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .complete-look-card{display:block;min-width:0;color:#000;text-decoration:none}
+    .complete-look-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}
+    .complete-look-name,.complete-look-price{display:block;font-size:.72rem;line-height:1.45}
+    .complete-look-name{margin-top:9px}
+    .complete-look-price{color:#777}
+    @media(max-width:700px){
+      .complete-look{padding:34px 14px 38px;overflow:hidden}
+      .complete-look-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:5px}
+      .complete-look-track::-webkit-scrollbar{display:none}
+      .complete-look-card{flex:0 0 calc(50% - 5px);scroll-snap-align:start}
+      .complete-look-name,.complete-look-price{font-size:.68rem}
+    }
+
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -877,6 +897,88 @@ category.textContent = `/${product.category_name || ""}`;
 
       details.append(heading, information, options, back);
       page.append(gallery, details);
+      renderCompleteLook(product, window.__mmAllProducts || []);
+    }
+
+
+    /* PRODUCTOS COMPLEMENTARIOS: COMPLETÁ EL LOOK */
+    function getComplementaryGroup(categoryName) {
+      const name = String(categoryName || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+      if (/accesor|aros|anillo|collar|pulsera|cartera|bolso|cinto|cinturon|sombrero|gorro|pañuelo|lentes/.test(name)) return "accessories";
+      if (/calzad|zapato|bota|botin|sandalia|zapatilla/.test(name)) return "footwear";
+      if (/pantal|jean|denim|pollera|falda|short|bermuda|legging|calza/.test(name)) return "bottoms";
+      if (/remera|top|camisa|blusa|buzo|sweater|tejido|chaleco|corset|body|musculosa|vestido/.test(name)) return "tops";
+      return null;
+    }
+
+    function productHasAvailableStock(item) {
+      const variants = Array.isArray(item.variants) ? item.variants : [];
+      if (!variants.length) return Number(item.stock || 0) > 0;
+      return variants.some(variant =>
+        Number(variant.unlimited_stock) === 1 || Number(variant.stock) > 0
+      );
+    }
+
+    function renderCompleteLook(product, products) {
+      const currentGroup = getComplementaryGroup(product.category_name);
+      if (!currentGroup) return;
+
+      const allowedGroups = {
+        tops: ["bottoms", "accessories"],
+        bottoms: ["tops", "accessories"],
+        accessories: ["tops", "bottoms"],
+        footwear: ["tops", "bottoms", "accessories"]
+      };
+
+      const recommendations = products.filter(item => {
+        if (!item || item.id === product.id || item.slug === product.slug) return false;
+        if (String(item.category_id) === String(product.category_id)) return false;
+        if (!productHasAvailableStock(item)) return false;
+        return allowedGroups[currentGroup].includes(getComplementaryGroup(item.category_name));
+      }).slice(0, 8);
+
+      if (!recommendations.length) return;
+
+      const section = document.createElement("section");
+      section.className = "complete-look";
+      section.setAttribute("aria-label", "productos para completar el look");
+
+      const heading = document.createElement("h2");
+      heading.className = "complete-look-heading";
+      heading.textContent = "completá el look";
+
+      const subtitle = document.createElement("p");
+      subtitle.className = "complete-look-subtitle";
+      subtitle.textContent = "combiná esta pieza con otras del catálogo";
+
+      const track = document.createElement("div");
+      track.className = "complete-look-track";
+
+      recommendations.forEach(item => {
+        const link = document.createElement("a");
+        link.className = "complete-look-card";
+        link.href = `producto-01.html?slug=${encodeURIComponent(item.slug)}`;
+
+        const image = document.createElement("img");
+        image.src = item.image || "";
+        image.alt = item.name || "producto";
+        image.loading = "lazy";
+        image.onerror = () => { link.remove(); };
+
+        const name = document.createElement("span");
+        name.className = "complete-look-name";
+        name.textContent = item.name || "";
+
+        const price = document.createElement("span");
+        price.className = "complete-look-price";
+        price.textContent = formatPrice(item.price);
+
+        link.append(image, name, price);
+        track.appendChild(link);
+      });
+
+      section.append(heading, subtitle, track);
+      page.appendChild(section);
     }
 
     /* CARGAR PRODUCTO */
@@ -896,6 +998,7 @@ category.textContent = `/${product.category_name || ""}`;
 
         const data = await response.json();
         const products = data.products || [];
+        window.__mmAllProducts = products;
 
         const product = products.find(item => item.slug === slug);
 
