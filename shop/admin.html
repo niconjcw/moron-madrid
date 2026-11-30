@@ -1539,8 +1539,8 @@ button.textContent="Importando...";
 try{
 const raw=await file.text();
 const emails=raw
-.replace(/^\\uFEFF/,"")
-.split(/\\r?\\n/)
+.replace(/^\uFEFF/,"")
+.split(/\r?\n/)
 .map(line=>line.trim().replace(/^"|"$/g,""))
 .filter((line,index)=>line&&!(index===0&&line.toLowerCase()==="email"));
 
