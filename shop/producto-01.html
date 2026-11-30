@@ -903,11 +903,11 @@ category.textContent = `/${product.category_name || ""}`;
 
     /* PRODUCTOS COMPLEMENTARIOS: COMPLETÁ EL LOOK */
     function getComplementaryGroup(categoryName) {
-      const name = String(categoryName || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+      const name = String(categoryName || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       if (/accesor|aros|anillo|collar|pulsera|cartera|bolso|cinto|cinturon|sombrero|gorro|pañuelo|lentes/.test(name)) return "accessories";
       if (/calzad|zapato|bota|botin|sandalia|zapatilla/.test(name)) return "footwear";
-      if (/pantal|jean|denim|pollera|falda|short|bermuda|legging|calza/.test(name)) return "bottoms";
-      if (/remera|top|camisa|blusa|buzo|sweater|tejido|chaleco|corset|body|musculosa|vestido/.test(name)) return "tops";
+      if (/parte.?s? de abajo|pantal|jean|denim|pollera|falda|short|bermuda|legging|calza/.test(name)) return "bottoms";
+      if (/parte.?s? de arriba|remera|top|camisa|blusa|buzo|sweater|tejido|chaleco|corset|body|musculosa|vestido/.test(name)) return "tops";
       return null;
     }
 
