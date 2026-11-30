@@ -287,6 +287,11 @@
         width: 210px;
       }
 
+      /* Acercar "suscribite" al campo en mobile para mantenerlo dentro del corazón */
+      .custom-submit-btn {
+        margin-top: 10px;
+      }
+
       .contact-modal {
         padding: 38px 24px 28px;
       }
