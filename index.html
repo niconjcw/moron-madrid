@@ -503,6 +503,7 @@
       height: 105px;
       padding: 0 30px;
       display: grid;
+      transition: height .25s ease;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       background: #f5f5f5;
@@ -557,6 +558,7 @@
       width: 90px;
       justify-self: center;
       grid-column: 2;
+      transition: width .25s ease;
     }
     .home-logo img,
     .home-mobile-logo img {
@@ -569,6 +571,9 @@
     .home-mobile-logo:hover { opacity: 1; }
     .home-logo:hover img,
     .home-mobile-logo:hover img { transform: rotate(360deg) scale(1.05); }
+    /* HEADER COMPACTO AL HACER SCROLL — MISMO COMPORTAMIENTO QUE LA TIENDA */
+    .home-header.is-compact { height: 76px; }
+    .home-header.is-compact .home-logo { width: 66px; }
     .home-mobile-header,
     .home-mobile-menu { display: none; }
     main { padding-top: 0; }
@@ -603,7 +608,9 @@
         height: 70px;
         padding: 0 14px;
         display: block;
+        transition: height .25s ease;
       }
+      .home-header.is-compact { height: 54px; }
       .home-header > .home-nav,
       .home-header > .home-logo { display: none; }
       .home-mobile-header {
@@ -638,7 +645,9 @@
         transform: translateX(-50%);
         display: block;
         width: 58px;
+        transition: width .25s ease;
       }
+      .home-header.is-compact .home-mobile-logo { width: 44px; }
       .home-mobile-menu {
         position: fixed !important;
         top: 0;
@@ -974,6 +983,15 @@
     /* PORTFOLIO DINÁMICO + FILTROS */
     (() => {
       const grid = document.getElementById("portfolioGrid");
+      const header = document.querySelector(".home-header");
+
+      // Mantener el header sticky y compactarlo al bajar, igual que en la tienda.
+      const updateHeaderOnScroll = () => {
+        if (header) header.classList.toggle("is-compact", window.scrollY > 30);
+      };
+      window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
+      updateHeaderOnScroll();
+
       const filters = [...document.querySelectorAll("[data-portfolio-filter]")];
       let activeCategory = "todos";
 
