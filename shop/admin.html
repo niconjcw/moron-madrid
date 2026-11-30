@@ -790,6 +790,16 @@ button{font-size:10px;padding:10px 13px}
 <label for="description">Descripción</label>
 <textarea id="description"></textarea>
 
+<label for="product-label">Etiqueta del producto</label>
+<select id="product-label" class="category-select">
+<option value="">Sin etiqueta</option>
+<option value="nuevo">nuevo</option>
+<option value="últimas unidades">últimas unidades</option>
+<option value="archivo">archivo</option>
+<option value="re edición">re edición</option>
+<option value="sold out">sold out</option>
+</select>
+
 <!-- CARGA UNIFICADA DE FOTOS -->
 
 <label for="photos">Fotografías del producto</label>
@@ -1825,6 +1835,7 @@ currentImage=null;
 currentGallery=[];
 
 document.getElementById("category").value="";
+document.getElementById("product-label").value="";
 document.getElementById("photos").value="";
 
 variantsContainer.replaceChildren();
@@ -1864,6 +1875,7 @@ document.getElementById("name").value=product.name||"";
 document.getElementById("slug").value=product.slug||"";
 document.getElementById("price").value=product.price;
 document.getElementById("description").value=product.description||"";
+document.getElementById("product-label").value=product.label||"";
 document.getElementById("category").value=product.category_id||"";
 
 const variants=product.variants||[];
@@ -1972,6 +1984,7 @@ name:document.getElementById("name").value.trim(),
 slug:document.getElementById("slug").value.trim(),
 price:Number(document.getElementById("price").value),
 description:document.getElementById("description").value,
+label:document.getElementById("product-label").value,
 category_id:document.getElementById("category").value||null,
 image,
 image_hover:null,
