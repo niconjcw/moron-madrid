@@ -1923,10 +1923,12 @@ function renderProductImport(){
 
   const included=productImportItems.filter(item=>item.include);
   const missingStock=included.reduce((total,item)=>total+item.variants.filter(v=>v.stock===null).length,0);
+  const unlimitedCount=included.reduce((total,item)=>total+item.variants.filter(v=>v.unlimited_stock).length,0);
   const duplicateCount=included.filter(item=>productImportExistingSlugs.has(item.slug)).length;
   [
     productImportItems.length+" productos encontrados",
     included.length+" seleccionados",
+    unlimitedCount+" variantes con stock ilimitado",
     missingStock+" stocks por completar",
     duplicateCount+" identificadores ya existentes"
   ].forEach(value=>{
@@ -1991,14 +1993,15 @@ function renderProductImport(){
       const stockLabel=document.createElement("span");
       stockLabel.textContent="Stock";
       const stock=document.createElement("input");
-      stock.type="number";
-      stock.min="0";
-      stock.step="1";
-      stock.placeholder="Completar";
-      stock.value=variant.stock===null?"":String(variant.stock);
+      stock.type="text";
+      stock.inputMode="numeric";
+      stock.placeholder="∞ o cantidad";
+      stock.value=variant.unlimited_stock?"∞":(variant.stock===null?"":String(variant.stock));
       stock.setAttribute("aria-label","Stock de "+item.name+" / "+variant.size);
       stock.addEventListener("input",()=>{
-        variant.stock=stock.value===""?null:Number(stock.value);
+        const value=stock.value.trim();
+        variant.unlimited_stock=value==="∞";
+        variant.stock=variant.unlimited_stock?0:(value===""?null:Number(value));
         button.disabled=!canImportProducts();
       });
       row.append(label,stockLabel,stock);
@@ -2015,12 +2018,6 @@ function renderProductImport(){
       const warning=document.createElement("p");
       warning.className="importer-error";
       warning.textContent="Ya existe un producto con este identificador. Desmarcalo o revisá el producto existente; no se sobrescribirá.";
-      card.append(warning);
-    }
-    if(item.variants.some(v=>v.stock===null)){
-      const warning=document.createElement("p");
-      warning.className="importer-warning";
-      warning.textContent="Hay variantes sin stock informado. Completá cada cantidad antes de importar.";
       card.append(warning);
     }
     const photosLabel=document.createElement("label");
@@ -2056,7 +2053,7 @@ function canImportProducts(){
     Boolean(item.categoryId)&&
     Number.isSafeInteger(item.price)&&item.price>=0&&
     item.variants.length>0&&
-    item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0)&&
+    item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0&&typeof v.unlimited_stock==="boolean")&&
     getImportImageUrls(item).length>0&&
     getImportImageUrls(item).length<=31&&
     getImportImageUrls(item).every(url=>/^https:\/\//i.test(url))
@@ -2167,15 +2164,24 @@ async function prepareProductImport(){
         if(value)attrs.push(value);
       }
       const size=attrs.length?attrs.join(" / "):"Único";
-      const stock=importNumber(importCell(row,"Stock"));
+      const rawStock=importCell(row,"Stock");
+      const stockText=importText(rawStock);
+      const unlimited_stock=stockText===""||stockText==="∞";
+      const parsedStock=unlimited_stock?0:importNumber(rawStock);
+      const stock=parsedStock;
+      const stockWasProvided=!unlimited_stock&&stock!==null;
       const sku=importText(importCell(row,"SKU"));
       const key=importKey(size);
       const existing=item.variants.find(v=>importKey(v.size)===key);
       if(existing){
-        if(existing.stock===null&&stock!==null)existing.stock=stock;
+        if(!existing.stockWasProvided&&stockWasProvided){
+          existing.stock=stock;
+          existing.unlimited_stock=false;
+          existing.stockWasProvided=true;
+        }
         if(!existing.sku&&sku)existing.sku=sku;
       }else{
-        item.variants.push({size,sku,stock});
+        item.variants.push({size,sku,stock,unlimited_stock,stockWasProvided});
       }
     });
 
@@ -2191,7 +2197,7 @@ async function prepareProductImport(){
       if(productImportExistingSlugs.has(importKey(item.slug)))item.include=false;
     });
     renderProductImport();
-    results.textContent="Vista previa lista. Revisá categorías, completá los stocks vacíos y agregá las URLs de las fotos antes de importar.";
+    results.textContent="Vista previa lista. Revisá categorías y agregá las URLs de las fotos antes de importar. Los stocks vacíos se interpretaron como ilimitados (∞).";
   }catch(error){
     productImportItems=[];
     renderProductImport();
@@ -2230,7 +2236,7 @@ document.getElementById("confirm-product-import").addEventListener("click",async
       image:getImportImageUrls(item)[0],
       image_hover:null,
       gallery:getImportImageUrls(item).slice(1).map(url=>({image_url:url,alt_text:item.name})),
-      variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock}))
+      variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock,unlimited_stock:variant.unlimited_stock}))
     };
     try{
       const response=await fetch(API+"/admin/products",{
