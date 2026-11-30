@@ -2077,8 +2077,56 @@ async function prepareProductImport(){
   try{
     const buffer=await file.arrayBuffer();
     const workbook=XLSX.read(buffer,{type:"array"});
-    const sheet=workbook.Sheets[workbook.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:true});
+    const reviewProductsSheet=workbook.Sheets["Productos visibles"];
+    const reviewVariantsSheet=workbook.Sheets["Variantes visibles"];
+    let rows=[];
+    if(reviewProductsSheet){
+      const productRows=XLSX.utils.sheet_to_json(reviewProductsSheet,{defval:"",raw:true});
+      const variantRows=reviewVariantsSheet?XLSX.utils.sheet_to_json(reviewVariantsSheet,{defval:"",raw:true}):[];
+      if(!productRows.length)throw new Error("La hoja Productos visibles está vacía.");
+      const variantsByProduct=new Map();
+      variantRows.forEach(row=>{
+        const id=importText(importCell(row,"IDProduct"));
+        if(!id)return;
+        if(!variantsByProduct.has(id))variantsByProduct.set(id,[]);
+        variantsByProduct.get(id).push({
+          "IDProduct":id,
+          "Nombre":importCell(row,"Nombre"),
+          "Stock":importCell(row,"Stock"),
+          "SKU":importCell(row,"SKU"),
+          "Valor atributo 1":importCell(row,"Valor atributo 1"),
+          "Valor atributo 2":importCell(row,"Valor atributo 2"),
+          "Valor atributo 3":importCell(row,"Valor atributo 3")
+        });
+      });
+      productRows.forEach(product=>{
+        const id=importText(importCell(product,"IDProduct"));
+        const variants=variantsByProduct.get(id)||[];
+        if(variants.length){
+          variants.forEach(variant=>rows.push({
+            ...product,
+            ...variant,
+            "Precio oferta":importCell(product,"Precio_oferta"),
+            "Categorías":importCell(product,"Categoria"),
+            "Descripción":importCell(product,"Descripcion_HTML"),
+            "Mostrar en tienda":importCell(product,"Mostrar_en_tienda")
+          }));
+        }else{
+          rows.push({
+            ...product,
+            "Precio oferta":importCell(product,"Precio_oferta"),
+            "Categorías":importCell(product,"Categoria"),
+            "Descripción":importCell(product,"Descripcion_HTML"),
+            "Mostrar en tienda":importCell(product,"Mostrar_en_tienda"),
+            "Stock":"",
+            "Valor atributo 1":""
+          });
+        }
+      });
+    }else{
+      const sheet=workbook.Sheets[workbook.SheetNames[0]];
+      rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:true});
+    }
     if(!rows.length)throw new Error("El Excel no contiene filas de productos.");
 
     const groups=new Map();
