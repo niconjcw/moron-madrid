@@ -203,6 +203,17 @@
     const infoDropdown = document.getElementById("info-dropdown");
     const mobilePanel = document.getElementById("mobile-panel");
 
+    /* HEADER: CAMBIO SUAVE CON UMBRAL DE RETORNO */
+    const siteHeader = document.querySelector(".site-header");
+    const headerScrollHandler = () => {
+      if (!siteHeader) return;
+      const compact = siteHeader.classList.contains("is-compact");
+      if (!compact && window.scrollY > 40) siteHeader.classList.add("is-compact");
+      else if (compact && window.scrollY < 18) siteHeader.classList.remove("is-compact");
+    };
+    window.addEventListener("scroll", headerScrollHandler, { passive: true });
+    headerScrollHandler();
+
     function formatPrice(price) {
       return "$ " + Number(price).toLocaleString("es-AR");
     }
