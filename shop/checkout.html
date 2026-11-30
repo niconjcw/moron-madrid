@@ -46,6 +46,10 @@
       font-size: .7rem;
     }
 
+    .checkout-mobile-menu-button {
+      display: none;
+    }
+
     .checkout-site-header {
       position: sticky;
       top: 0;
@@ -67,7 +71,8 @@
       gap: 28px;
     }
 
-    .checkout-header-right { justify-content: flex-end; }
+    .checkout-header-left { grid-column: 1; justify-self: start; }
+    .checkout-header-right { grid-column: 3; justify-self: end; justify-content: flex-end; }
 
     .checkout-site-header a,
     .checkout-info-toggle {
