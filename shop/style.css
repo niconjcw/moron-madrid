@@ -928,19 +928,25 @@ a:hover {
 
 /* =========================================
    ZONA CONTINUA DE HOVER EN LA NAVEGACIÓN
-   El grupo ocupa toda la altura del header para
-   que no haya un hueco entre el botón y el menú.
+   Solo se estiran los grupos desplegables.
+   Los enlaces simples conservan su centrado.
 ========================================= */
 @media (min-width: 701px) {
   .site-header > .header-left,
   .site-header > .header-right {
     height: 100%;
-    align-items: stretch;
+    align-items: center;
   }
 
-  .site-header .nav-group {
+  .site-header > .header-left > .nav-group,
+  .site-header > .header-right > .nav-group {
     height: 100%;
+    align-self: stretch;
     align-items: center;
+  }
+
+  .site-header .nav-group > .header-dropdown {
+    top: calc(100% - 1px);
   }
 }
 
