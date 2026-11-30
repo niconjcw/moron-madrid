@@ -133,6 +133,20 @@
 
     mount.innerHTML = header;
 
+    // Header compacto al desplazarse: mantiene sticky y reduce el alto.
+    if (window.__mmHeaderScrollHandler) {
+      window.removeEventListener("scroll", window.__mmHeaderScrollHandler);
+    }
+
+    window.__mmHeaderScrollHandler = () => {
+      const siteHeader = mount.querySelector(".site-header");
+      if (!siteHeader) return;
+      siteHeader.classList.toggle("is-compact", window.scrollY > 30);
+    };
+
+    window.addEventListener("scroll", window.__mmHeaderScrollHandler, { passive: true });
+    window.__mmHeaderScrollHandler();
+
     /*
       En el catálogo, index.html conserva el control de:
       - menú desktop
