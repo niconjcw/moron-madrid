@@ -30,6 +30,7 @@
     .size-guide-table th,.size-guide-table td{padding:11px 10px;border-bottom:1px solid #dedede;white-space:nowrap}
     .size-guide-table thead th{font-weight:500;color:#777}
     .size-guide-table tbody th{font-weight:500}
+    .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -735,6 +736,10 @@ category.textContent = `/${product.category_name || ""}`;
         });
         table.append(thead, tbody);
         guidePanel.appendChild(table);
+        const guideNote = document.createElement("p");
+        guideNote.className = "size-guide-note";
+        guideNote.textContent = "Las medidas se realizan con la prenda extendida sobre una superficie plana y pueden variar entre 1 y 2 cm. Para elegir la tuya, te recomendamos medir de la misma manera una prenda que ya tengas y comparar sus medidas con las de esta tabla como referencia.";
+        guidePanel.appendChild(guideNote);
       } else {
         guideTab.hidden = true;
       }
