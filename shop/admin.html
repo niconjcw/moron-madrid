@@ -55,6 +55,13 @@ button.secondary{background:transparent;color:#000}
 .remove-variant{width:42px;height:43px;padding:0;margin:0;background:transparent;color:#000;border:1px solid #ccc;font-size:18px}
 #add-variant{margin-top:8px}
 .variant-empty{color:#777;font-size:12px;margin:15px 0}
+.guide-measure-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.guide-measure-fields input{margin:0;min-width:0}
+.size-guide-row{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-top:10px}
+.size-guide-row strong{font-size:12px;font-weight:500}
+.size-guide-row input{margin:0;min-width:0}
+.size-guide-empty{color:#888;font-size:12px;padding:12px 0}
+@media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{grid-template-columns:55px repeat(4,minmax(0,1fr));gap:5px}.size-guide-row input{padding:9px 5px;font-size:11px}}
 .category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ddd}
 .category-actions{display:flex;gap:8px}
 .category-actions button{width:auto;min-width:76px;margin:0;padding:9px 12px}
@@ -872,6 +879,19 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 </div>
 </div>
 
+<div class="variants-section size-guide-admin">
+<h2>Guía de talles</h2>
+<p class="hint">Completá entre 3 y 4 medidas. Cada fila corresponde a uno de los talles cargados arriba.</p>
+<div class="guide-measure-fields">
+  <div><label for="guide-measure-1">Medida 1</label><input id="guide-measure-1" type="text" maxlength="40" placeholder="Ej. ancho"></div>
+  <div><label for="guide-measure-2">Medida 2</label><input id="guide-measure-2" type="text" maxlength="40" placeholder="Ej. largo"></div>
+  <div><label for="guide-measure-3">Medida 3</label><input id="guide-measure-3" type="text" maxlength="40" placeholder="Ej. hombros"></div>
+  <div><label for="guide-measure-4">Medida 4</label><input id="guide-measure-4" type="text" maxlength="40" placeholder="Opcional"></div>
+</div>
+<div id="size-guide-rows" class="size-guide-rows"></div>
+<p class="hint">Las medidas se expresan en centímetros. Si no completás ninguna medida, la guía no aparecerá en la tienda.</p>
+</div>
+
 <button type="submit" id="save-button">Guardar producto</button>
 <button type="button" id="cancel-edit" class="secondary" hidden>Cancelar edición</button>
 </form>
@@ -1265,6 +1285,8 @@ const noSizesCheckbox=document.getElementById("no-sizes");
 const singleStock=document.getElementById("single-stock");
 const sizesSection=document.getElementById("sizes-section");
 const stockQuantity=document.getElementById("stock-quantity");
+const sizeGuideRows=document.getElementById("size-guide-rows");
+const sizeGuideMeasureInputs=[1,2,3,4].map(index=>document.getElementById("guide-measure-"+index));
 
 let editingId=null;
 let editingSingleVariantId=null;
@@ -1772,7 +1794,7 @@ input.required=!withoutSizes&&input.classList.contains("variant-stock");
 });
 }
 
-noSizesCheckbox.addEventListener("change",updateStockMode);
+noSizesCheckbox.addEventListener("change",()=>{updateStockMode();renderSizeGuideRows();});
 
 function updateVariantsEmpty(){
 variantsEmpty.hidden=variantsContainer.children.length>0;
@@ -1819,6 +1841,49 @@ updateVariantsEmpty();
 row.append(size,sku,stock,remove);
 variantsContainer.append(row);
 updateVariantsEmpty();
+renderSizeGuideRows();
+}
+
+function getSizeGuideValues(){
+const measures=sizeGuideMeasureInputs.map(input=>input.value.trim());
+const activeIndexes=measures.map((value,index)=>value?index:-1).filter(index=>index>=0);
+if(activeIndexes.length===0)return null;
+if(activeIndexes.length<3)throw new Error("Completá al menos 3 nombres de medidas para la guía de talles.");
+const rows=[];
+sizeGuideRows.querySelectorAll(".size-guide-row").forEach(row=>{
+const size=row.dataset.size;
+const values=activeIndexes.map(index=>row.querySelector('[data-measure="'+index+'"]').value.trim());
+if(values.some(Boolean))rows.push({size,values});
+});
+return {measurements:activeIndexes.map(index=>measures[index]),sizes:rows};
+}
+
+function renderSizeGuideRows(guide=null){
+if(!sizeGuideRows)return;
+const previous=new Map();
+sizeGuideRows.querySelectorAll(".size-guide-row").forEach(row=>{
+previous.set(row.dataset.size,[...row.querySelectorAll("input")].map(input=>input.value));
+});
+sizeGuideRows.replaceChildren();
+const variants=Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean);
+if(noSizesCheckbox.checked||variants.length===0){
+const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles para completar sus medidas.";sizeGuideRows.append(empty);return;
+}
+const guideMap=new Map((guide?.sizes||[]).map(item=>[String(item.size),item.values||[]]));
+variants.forEach(size=>{
+const row=document.createElement("div");row.className="size-guide-row";row.dataset.size=size;
+const title=document.createElement("strong");title.textContent=size;row.append(title);
+const saved=previous.get(size)||guideMap.get(size)||[];
+for(let index=0;index<4;index++){
+const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",size+" medida "+(index+1));input.dataset.measure=String(index);input.value=saved[index]||"";row.append(input);
+}
+sizeGuideRows.append(row);
+});
+}
+
+function setSizeGuide(guide){
+sizeGuideMeasureInputs.forEach((input,index)=>input.value=guide?.measurements?.[index]||"");
+renderSizeGuideRows(guide||null);
 }
 
 function parseStockValue(value){
@@ -2501,6 +2566,8 @@ document.getElementById("product-label").value="";
 document.getElementById("photos").value="";
 
 variantsContainer.replaceChildren();
+sizeGuideMeasureInputs.forEach(input=>input.value="");
+sizeGuideRows.replaceChildren();
 noSizesCheckbox.checked=false;
 stockQuantity.value="∞";
 
@@ -2539,6 +2606,7 @@ document.getElementById("price").value=product.price;
 document.getElementById("description").value=product.description||"";
 document.getElementById("product-label").value=product.label||"";
 document.getElementById("category").value=product.category_id||"";
+setSizeGuide(product.size_guide||null);
 
 const variants=product.variants||[];
 const isSingleStock=variants.length===1&&String(variants[0].size).toLowerCase()==="único";
@@ -2549,6 +2617,7 @@ stockQuantity.value=isSingleStock?(Number(variants[0].unlimited_stock)===1?"∞"
 variantsContainer.replaceChildren();
 
 if(!isSingleStock)variants.forEach(variant=>addVariantRow(variant));
+renderSizeGuideRows(product.size_guide||null);
 
 updateVariantsEmpty();
 updateStockMode();
@@ -2647,6 +2716,7 @@ name:document.getElementById("name").value.trim(),
 slug:document.getElementById("slug").value.trim(),
 price:Number(document.getElementById("price").value),
 description:document.getElementById("description").value,
+size_guide:getSizeGuideValues(),
 label:document.getElementById("product-label").value,
 category_id:document.getElementById("category").value||null,
 image,
