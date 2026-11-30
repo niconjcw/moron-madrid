@@ -130,11 +130,11 @@ a:hover {
 
 /* HEADER COMPACTO AL HACER SCROLL */
 .site-header.is-compact {
-  height: 76px;
+  height: 68px;
 }
 
 .site-header.is-compact .logo {
-  width: 66px;
+  width: 60px;
 }
 
 /* CARRITO */
@@ -673,7 +673,7 @@ a:hover {
   }
 
   .site-header.is-compact {
-    height: 54px;
+    height: 50px;
   }
 
   .site-header > .logo,
@@ -721,7 +721,7 @@ a:hover {
   }
 
   .site-header.is-compact .mobile-logo {
-    width: 44px;
+    width: 40px;
   }
 
   .mobile-logo img {
