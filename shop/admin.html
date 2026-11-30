@@ -1101,6 +1101,7 @@ const sizesSection=document.getElementById("sizes-section");
 const stockQuantity=document.getElementById("stock-quantity");
 
 let editingId=null;
+let editingSingleVariantId=null;
 let currentImage=null;
 let currentGallery=[];
 let photoItems=[];
@@ -1566,6 +1567,7 @@ variantsEmpty.hidden=variantsContainer.children.length>0;
 function addVariantRow(variant={}){
 const row=document.createElement("div");
 row.className="variant-row";
+row.dataset.variantId=variant.id||"";
 
 function field(title,className,placeholder,value,type="text"){
 const wrapper=document.createElement("div");
@@ -1608,7 +1610,7 @@ const value=stockQuantity.value;
 if(value===""||!Number.isSafeInteger(Number(value))||Number(value)<0){
 throw new Error("El stock debe ser un número entero igual o mayor a cero.");
 }
-return[{size:"Único",sku:"",stock:Number(value)}];
+return[{id:editingSingleVariantId||undefined,size:"Único",sku:"",stock:Number(value)}];
 }
 
 const variants=[];
@@ -1621,7 +1623,7 @@ if(!size)throw new Error("Completá el talle de cada variante.");
 if(stockValue===""||!Number.isSafeInteger(Number(stockValue))||Number(stockValue)<0){
 throw new Error("El stock debe ser un número entero igual o mayor a cero.");
 }
-variants.push({size,sku,stock:Number(stockValue)});
+variants.push({id:row.dataset.variantId||undefined,size,sku,stock:Number(stockValue)});
 }
 
 const sizes=variants.map(v=>v.size.toLowerCase());
@@ -1831,6 +1833,7 @@ clearPhotoItems();
 productForm.reset();
 
 editingId=null;
+editingSingleVariantId=null;
 currentImage=null;
 currentGallery=[];
 
@@ -1880,6 +1883,7 @@ document.getElementById("category").value=product.category_id||"";
 
 const variants=product.variants||[];
 const isSingleStock=variants.length===1&&String(variants[0].size).toLowerCase()==="único";
+editingSingleVariantId=isSingleStock?variants[0].id||null:null;
 
 noSizesCheckbox.checked=isSingleStock;
 stockQuantity.value=isSingleStock?variants[0].stock:0;
