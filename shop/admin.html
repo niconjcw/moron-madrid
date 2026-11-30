@@ -905,7 +905,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
     <label for="product-import-file">Archivo de productos (.xlsx o .xls)</label>
     <input id="product-import-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
     <div class="importer-help">
-      Se agrupan las filas de variantes por producto, se conservan los SKU y se combinan atributos como color y talle. Los stocks vacíos quedan pendientes para que los completes. Las fotos no vienen incluidas en el Excel: se incorporarán en un paso posterior. Los productos se crean como borradores de trabajo en la tienda y no se reemplaza ningún producto existente.
+      Se agrupan las filas de variantes por producto, se conservan los SKU y se combinan atributos como color y talle. Los stocks vacíos quedan pendientes para que los completes. Las fotos no vienen incluidas en el Excel: agregá las URLs de las imágenes en cada producto antes de importar. Los productos se crean en el catálogo público; no se reemplaza ningún producto existente.
     </div>
     <div class="importer-toolbar">
       <button type="button" id="prepare-product-import">Preparar vista previa</button>
@@ -2029,6 +2029,10 @@ function renderProductImport(){
   button.disabled=!canImportProducts();
 }
 
+function getImportImageUrls(item){
+  return String(item.imageUrls||"").split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+}
+
 function canImportProducts(){
   const selected=productImportItems.filter(item=>item.include);
   return selected.length>0&&selected.every(item=>
@@ -2137,7 +2141,7 @@ document.getElementById("confirm-product-import").addEventListener("click",async
     document.getElementById("product-import-results").textContent="Revisá los identificadores, las categorías y los stocks antes de importar.";
     return;
   }
-  if(!confirm("Se van a crear "+selected.length+" productos en la tienda. No se importarán las fotos en esta etapa. ¿Continuar?"))return;
+  if(!confirm("Se van a crear "+selected.length+" productos con sus fotos y variantes en el catálogo público. ¿Continuar?"))return;
 
   const button=document.getElementById("confirm-product-import");
   const results=document.getElementById("product-import-results");
@@ -2176,7 +2180,7 @@ document.getElementById("confirm-product-import").addEventListener("click",async
   }
   results.textContent="Importación: "+created+" producto(s) creados."+(errors.length?" Error: "+errors.join(" · "):"");
   if(created){
-    productImportItems=productImportItems.filter(item=>!selected.includes(item)||errors.length&&item!==selected[created]);
+    productImportItems=productImportItems.filter(item=>!selected.slice(0,created).includes(item));
     await loadProducts();
     renderProductImport();
   }
