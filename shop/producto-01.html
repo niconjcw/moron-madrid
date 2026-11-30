@@ -4,7 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Morón Madrid — Producto</title>
+  <title>Producto | Morón Madrid</title>
+  <meta name="description" content="Conocé los productos de Morón Madrid: diseño independiente argentino, indumentaria de autor y accesorios producidos en pequeñas cantidades.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Morón Madrid">
+  <meta property="og:title" content="Producto | Morón Madrid">
+  <meta property="og:description" content="Diseño independiente argentino e indumentaria de autor.">
+  <meta property="og:image" content="https://moronmadrid.com/sticker.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Producto | Morón Madrid">
+  <meta name="twitter:description" content="Diseño independiente argentino e indumentaria de autor.">
+  <meta name="twitter:image" content="https://moronmadrid.com/sticker.png">
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -351,8 +362,71 @@
 
     /* PRODUCTO */
 
+    function updateProductSEO(product) {
+      const categoryName = product.category_name || "diseño independiente";
+      const cleanDescription = String(product.description || "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const description = (cleanDescription ||
+        product.name + " de Morón Madrid. Diseño independiente argentino e indumentaria de autor, producido en pequeñas cantidades.")
+        .slice(0, 300);
+      const title = product.name + " | Morón Madrid";
+
+      document.title = title;
+
+      const setMeta = (selector, key, value) => {
+        let element = document.head.querySelector(selector);
+        if (!element) {
+          element = document.createElement("meta");
+          element.setAttribute(key, selector.includes("property=") ? selector.match(/property="([^"]+)"/)[1] : selector.match(/name="([^"]+)"/)[1]);
+          document.head.appendChild(element);
+        }
+        element.setAttribute("content", value);
+      };
+
+      setMeta('meta[name="description"]', "name", description);
+      setMeta('meta[property="og:title"]', "property", title);
+      setMeta('meta[property="og:description"]', "property", description);
+      setMeta('meta[property="og:url"]', "property", window.location.href);
+      setMeta('meta[property="og:type"]', "property", "product");
+      setMeta('meta[property="og:image"]', "property", product.image || "https://moronmadrid.com/sticker.png");
+      setMeta('meta[name="twitter:title"]', "name", title);
+      setMeta('meta[name="twitter:description"]', "name", description);
+      setMeta('meta[name="twitter:image"]', "name", product.image || "https://moronmadrid.com/sticker.png");
+
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": product.name,
+        "description": description,
+        "image": [...new Set([product.image, product.image_hover, ...(product.gallery || []).map(item => item.image_url)].filter(Boolean))],
+        "brand": { "@type": "Brand", "name": "Morón Madrid" },
+        "category": categoryName,
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "ARS",
+          "price": String(Number(product.price || 0)),
+          "availability": variants.some(variant => Number(variant.stock) > 0)
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          "url": window.location.href
+        }
+      };
+
+      let structuredData = document.getElementById("product-structured-data");
+      if (!structuredData) {
+        structuredData = document.createElement("script");
+        structuredData.id = "product-structured-data";
+        structuredData.type = "application/ld+json";
+        document.head.appendChild(structuredData);
+      }
+      structuredData.textContent = JSON.stringify(schema);
+    }
+
     function renderProduct(product) {
-      document.title = product.name + " — Morón Madrid";
+      updateProductSEO(product);
       page.replaceChildren();
 
       /* GALERÍA */
