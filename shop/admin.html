@@ -2236,6 +2236,92 @@ function canImportProducts(){
   );
 }
 
+/* EXTRAER MEDIDAS DE LA DESCRIPCIÓN ORIGINAL */
+function extractImportMeasurements(description){
+  const source=String(description||"");
+  const plain=source
+    .replace(/<\/(p|div|li|br)>/gi,"\n")
+    .replace(/<br\s*\/?\s*>/gi,"\n")
+    .replace(/<[^>]*>/g," ")
+    .replace(/&nbsp;/gi," ")
+    .replace(/&amp;/gi,"&")
+    .replace(/\s*\/\s*/g," / ");
+  const lines=plain.split(/\r?\n/).map(line=>line.replace(/\s+/g," ").trim()).filter(Boolean);
+  const labelMap=[
+    [/hombro(?:s)?\s+a\s+hombro/i,"Hombro a hombro"],
+    [/sisa\s+a\s+sisa/i,"Sisa a sisa"],
+    [/ancho\s+de\s+cadera/i,"Ancho de cadera"],
+    [/profundidad/i,"Profundidad"],
+    [/hombro(?:s)?/i,"Hombros"],
+    [/manga(?:s)?/i,"Manga"],
+    [/largo/i,"Largo"],
+    [/ancho/i,"Ancho"],
+    [/alto/i,"Alto"],
+    [/tiro/i,"Tiro"]
+  ];
+  const rows=[];
+  const measurementNames=[];
+  let currentSize=null;
+  let measurementLineIndexes=new Set();
+  const heading=/^(?:talle\s*)?(S|M|L|U|Único|1|2)$/i;
+  const parseValues=line=>{
+    const values=[];
+    const parts=line.split(/\s*\/\s*/);
+    parts.forEach(part=>{
+      const match=part.match(/(.+?)\s*(\d+(?:[.,]\d+)?)\s*cm\.?/i);
+      if(!match)return;
+      const rawLabel=match[1].replace(/[.*]/g,"").trim();
+      const found=labelMap.find(([pattern])=>pattern.test(rawLabel));
+      if(!found)return;
+      const label=found[1];
+      if(!measurementNames.includes(label))measurementNames.push(label);
+      values.push({label,value:match[2].replace(",",".")});
+    });
+    return values;
+  };
+  lines.forEach((line,index)=>{
+    if(/^medidas\s*:?$/i.test(line)){measurementLineIndexes.add(index);return;}
+    const headingMatch=line.match(heading);
+    if(headingMatch){
+      currentSize=headingMatch[1].toUpperCase()==="U"?"Único":headingMatch[1].toUpperCase();
+      measurementLineIndexes.add(index);
+      return;
+    }
+    const parsed=parseValues(line);
+    if(parsed.length){
+      measurementLineIndexes.add(index);
+      const size=currentSize||"Único";
+      let row=rows.find(item=>item.size===size);
+      if(!row){row={size,values:{}};rows.push(row);}
+      parsed.forEach(item=>row.values[item.label]=item.value);
+    }
+    if(/las medidas pueden variar/i.test(line))measurementLineIndexes.add(index);
+  });
+
+  /* Productos con dimensiones escritas en prosa, sin encabezado "Medidas". */
+  if(!rows.length){
+    const combined=lines.join(" ");
+    const bagLabels=[
+      ["Ancho",/(?:ancho)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i],
+      ["Alto",/(?:alto|lo\s*alto)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i],
+      ["Profundidad",/(?:profundidad)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i]
+    ];
+    const values={};
+    bagLabels.forEach(([label,pattern])=>{
+      const match=combined.match(pattern);
+      if(match){values[label]=match[1].replace(",",".");measurementNames.push(label);}
+    });
+    if(Object.keys(values).length)rows.push({size:"Único",values});
+  }
+
+  const guideRows=rows.filter(row=>measurementNames.every(name=>row.values[name]!==undefined));
+  const sizeGuide=guideRows.length&&measurementNames.length>=2
+    ?{measurements:measurementNames,sizes:guideRows.map(row=>({size:row.size,values:measurementNames.map(name=>row.values[name])}))}
+    :null;
+  const cleaned=lines.filter((line,index)=>!measurementLineIndexes.has(index)).join("\n").trim();
+  return {sizeGuide,description:cleaned};
+}
+
 async function prepareProductImport(){
   const file=document.getElementById("product-import-file").files?.[0];
   const results=document.getElementById("product-import-results");
@@ -2325,6 +2411,7 @@ async function prepareProductImport(){
           slug:importSlug(name),
           price,
           description:importText(importCell(row,"Descripción")),
+          sizeGuide:null,
           categoryName,
           categoryId:category?.id||null,
           missingCategory:Boolean(categoryName&&!category),
@@ -2334,6 +2421,11 @@ async function prepareProductImport(){
         });
       }
       const item=groups.get(productId);
+      if(!item.sizeGuide){
+        const extracted=extractImportMeasurements(importCell(row,"Descripción"));
+        item.sizeGuide=extracted.sizeGuide;
+        item.description=extracted.description;
+      }
       const attrs=[];
       for(let i=1;i<=3;i++){
         const value=importText(importCell(row,"Valor atributo "+i));
@@ -2412,6 +2504,7 @@ document.getElementById("confirm-product-import").addEventListener("click",async
       image:getImportImageUrls(item)[0],
       image_hover:null,
       gallery:getImportImageUrls(item).slice(1).map(url=>({image_url:url,alt_text:item.name})),
+      size_guide:item.sizeGuide||null,
       variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock,unlimited_stock:variant.unlimited_stock}))
     };
     try{
