@@ -1867,13 +1867,24 @@ product.slug+" · "+
 Number(product.price).toLocaleString("es-AR")+" · "+
 stockDescription+" · "+photoCount+" fotos";
 
+const actions=document.createElement("div");
+actions.className="product-actions";
+
 const edit=document.createElement("button");
+edit.type="button";
 edit.textContent="Editar";
 edit.addEventListener("click",()=>editProduct(product));
 
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="secondary";
+remove.textContent="Eliminar";
+remove.addEventListener("click",()=>deleteProduct(product.id,product.name));
+
+actions.append(edit,remove);
 info.append(name,details);
 main.append(thumb,info);
-item.append(main,edit);
+item.append(main,actions);
 productsBox.append(item);
 });
 
