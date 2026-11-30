@@ -303,7 +303,7 @@
 
       #custom-form-wrapper {
         width: 210px;
-        transform: rotate(-15deg) translateY(10px) translateX(-5px);
+        transform: rotate(-15deg) translateY(13px) translateX(-5px);
       }
 
       /* Acercar "suscribite" al campo en mobile para mantenerlo dentro del corazón */
