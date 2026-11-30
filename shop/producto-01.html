@@ -711,9 +711,13 @@ category.textContent = `/${product.category_name || ""}`;
         table.className = "size-guide-table";
         const thead = document.createElement("thead");
         const headerRow = document.createElement("tr");
-        const sizeHeading = document.createElement("th");
-        sizeHeading.textContent = "";
-        headerRow.appendChild(sizeHeading);
+        const singleSizeGuide = guide.sizes.length === 1 &&
+          String(guide.sizes[0].size || "").toLowerCase() === "único";
+        if (!singleSizeGuide) {
+          const sizeHeading = document.createElement("th");
+          sizeHeading.textContent = "";
+          headerRow.appendChild(sizeHeading);
+        }
         guide.measurements.forEach(measurement => {
           const th = document.createElement("th");
           th.textContent = measurement;
@@ -723,10 +727,12 @@ category.textContent = `/${product.category_name || ""}`;
         const tbody = document.createElement("tbody");
         guide.sizes.forEach(item => {
           const tr = document.createElement("tr");
-          const sizeCell = document.createElement("th");
-          sizeCell.scope = "row";
-          sizeCell.textContent = item.size;
-          tr.appendChild(sizeCell);
+          if (!singleSizeGuide) {
+            const sizeCell = document.createElement("th");
+            sizeCell.scope = "row";
+            sizeCell.textContent = item.size;
+            tr.appendChild(sizeCell);
+          }
           item.values.forEach(value => {
             const td = document.createElement("td");
             td.textContent = value || "—";
