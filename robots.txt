@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /shop/admin.html
+Disallow: /shop/checkout.html
+
+Sitemap: https://moronmadrid.com/sitemap.xml
