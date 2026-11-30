@@ -682,7 +682,7 @@ category.textContent = `/${product.category_name || ""}`;
 
       heading.append(category, title, price);
 
-      /* DESCRIPCIÓN Y GUÍA DE TALLES */
+      /* DESCRIPCIÓN Y MEDIDAS */
 
       const information = document.createElement("section");
       information.className = "product-information";
@@ -695,7 +695,7 @@ category.textContent = `/${product.category_name || ""}`;
       const guideTab = document.createElement("button");
       guideTab.type = "button";
       guideTab.className = "product-information-tab";
-      guideTab.textContent = "guía de talles";
+      guideTab.textContent = "medidas";
       const description = document.createElement("div");
       description.className = "product-description product-information-panel";
       const descriptionText = document.createElement("p");
