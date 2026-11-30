@@ -85,7 +85,7 @@ function getProductImages(product) {
 function isProductOutOfStock(product) {
   if (Array.isArray(product.variants) && product.variants.length > 0) {
     return product.variants.every(variant =>
-      Number(variant.stock) <= 0
+      Number(variant.unlimited_stock) !== 1 && Number(variant.stock) <= 0
     );
   }
 
