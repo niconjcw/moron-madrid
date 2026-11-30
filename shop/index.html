@@ -115,6 +115,14 @@ function createProduct(product) {
   imageLink.setAttribute("aria-label", "Ver " + product.name);
   images.appendChild(imageLink);
 
+  /* ETIQUETA EDITORIAL */
+  if (product.label) {
+    const productLabel = document.createElement("div");
+    productLabel.className = "product-label";
+    productLabel.textContent = product.label;
+    images.appendChild(productLabel);
+  }
+
   /* ETIQUETA SIN STOCK */
 
   if (outOfStock) {
