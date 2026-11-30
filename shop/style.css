@@ -940,13 +940,23 @@ a:hover {
 
   .site-header > .header-left > .nav-group,
   .site-header > .header-right > .nav-group {
+    position: relative;
+    z-index: 130;
     height: 100%;
     align-self: stretch;
     align-items: center;
   }
 
+  /* El menú se superpone apenas al encabezado: no queda
+     una línea de fondo que interrumpa el recorrido del mouse. */
   .site-header .nav-group > .header-dropdown {
-    top: calc(100% - 1px);
+    top: calc(100% - 3px);
+    z-index: 200;
+  }
+
+  .site-header .nav-group:hover,
+  .site-header .nav-group:focus-within {
+    z-index: 130;
   }
 }
 
