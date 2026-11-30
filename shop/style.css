@@ -961,3 +961,25 @@ a:hover {
 .catalog-sort .header-dropdown button{display:block;width:auto;padding:0;border:0;background:transparent;color:#000;text-align:right;font:inherit;font-size:.7rem;font-weight:500;text-transform:lowercase;white-space:nowrap;cursor:pointer}
 .catalog-sort .header-dropdown button:hover{opacity:.65}
 @media(max-width:700px){.catalog-toolbar{padding:10px 14px 5px}.catalog-sort .header-dropdown{right:0}}
+
+/* ETIQUETAS TRANSPARENTES CON TEXTO EN GRADIENTE ANIMADO */
+.product-label{
+  background:transparent;
+  color:transparent;
+  -webkit-background-clip:text;
+  background-clip:text;
+  background-image:linear-gradient(90deg,#000 0%,#fff 25%,#000 50%,#fff 75%,#000 100%);
+  background-size:250% 100%;
+  animation:product-label-gradient 3.5s linear infinite;
+  padding:6px 9px;
+}
+
+@keyframes product-label-gradient{
+  from{background-position:100% 0}
+  to{background-position:0 0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .product-label{animation:none;background-position:50% 0}
+}
+
