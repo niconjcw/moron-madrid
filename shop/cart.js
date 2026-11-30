@@ -603,11 +603,11 @@
       : null;
 
     const stock = selectedVariant
-      ? Number(selectedVariant.stock)
+      ? (Number(selectedVariant.unlimited_stock) === 1 ? null : Number(selectedVariant.stock))
       : Number(product.stock);
 
     const hasStockLimit = selectedVariant
-      ? true
+      ? Number(selectedVariant.unlimited_stock) !== 1
       : Number.isFinite(stock) && product.stock !== undefined;
 
     const key = getItemKey(product.id, variantId);
