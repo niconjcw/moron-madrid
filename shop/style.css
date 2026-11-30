@@ -42,6 +42,9 @@ a:hover {
   text-decoration: none;
 }
 
+/* El contenedor del header no debe limitar el área sticky del encabezado. */
+#site-header { display: contents; }
+
 /* HEADER */
 
 .site-header {
