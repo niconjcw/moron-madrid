@@ -134,6 +134,8 @@ function createProduct(product) {
   }
 
   if (imageElements.length > 1) {
+    images.classList.add("has-carousel");
+
     const controls = document.createElement("div");
     controls.className = "product-carousel-controls";
 
