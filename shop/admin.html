@@ -2311,7 +2311,12 @@ function extractImportMeasurements(description){
       const match=combined.match(pattern);
       if(match){values[label]=match[1].replace(",",".");measurementNames.push(label);}
     });
-    if(Object.keys(values).length)rows.push({size:"Único",values});
+    if(Object.keys(values).length){
+      rows.push({size:"Único",values});
+      lines.forEach((line,index)=>{
+        if(/\\d+(?:[.,]\\d+)?\\s*cm/i.test(line)&&/(ancho|alto|profundidad)/i.test(line))measurementLineIndexes.add(index);
+      });
+    }
   }
 
   const guideRows=rows.filter(row=>measurementNames.every(name=>row.values[name]!==undefined));
