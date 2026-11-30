@@ -32,22 +32,22 @@
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
 
-    /* COMPLETA EL LOOK */
-    .complete-look{grid-column:1/-1;width:100%;padding:42px 30px 50px;box-sizing:border-box}
+    /* COMPLETA EL LOOK: CONTINUIDAD DEL CATÁLOGO */
+    .complete-look{grid-column:1/-1;width:100%;margin:0;padding:24px 0 0;box-sizing:border-box}
     .complete-look[hidden]{display:none}
-    .complete-look-heading{margin:0 0 5px;font-size:1.15rem;font-weight:500;text-transform:lowercase}
-    .complete-look-subtitle{margin:0 0 20px;color:#777;font-size:.72rem}
-    .complete-look-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-    .complete-look-card{display:block;min-width:0;color:#000;text-decoration:none}
-    .complete-look-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}
-    .complete-look-name,.complete-look-price{display:block;font-size:.72rem;line-height:1.45}
+    .complete-look-heading{margin:0;padding:0 30px 18px;font-size:1.15rem;font-weight:500;text-transform:lowercase}
+    .complete-look-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#fff;width:100%;margin:0;padding:0}
+    .complete-look-card{display:block;min-width:0;margin:0;padding:0;color:#000;text-decoration:none;background:#f5f5f5}
+    .complete-look-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#f5f5f5}
+    .complete-look-name,.complete-look-price{display:block;padding:0 10px;font-size:.72rem;line-height:1.45}
     .complete-look-name{margin-top:9px}
-    .complete-look-price{color:#777}
+    .complete-look-price{padding-bottom:12px;color:#777}
     @media(max-width:700px){
-      .complete-look{padding:34px 14px 38px;overflow:hidden}
-      .complete-look-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:5px}
+      .complete-look{padding:22px 0 0;overflow:hidden}
+      .complete-look-heading{padding:0 14px 14px}
+      .complete-look-track{display:flex;gap:1px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 0 0}
       .complete-look-track::-webkit-scrollbar{display:none}
-      .complete-look-card{flex:0 0 calc(50% - 5px);scroll-snap-align:start}
+      .complete-look-card{flex:0 0 calc(50% - .5px);scroll-snap-align:start}
       .complete-look-name,.complete-look-price{font-size:.68rem}
     }
 
@@ -947,10 +947,6 @@ category.textContent = `/${product.category_name || ""}`;
       heading.className = "complete-look-heading";
       heading.textContent = "completá el look";
 
-      const subtitle = document.createElement("p");
-      subtitle.className = "complete-look-subtitle";
-      subtitle.textContent = "combiná esta pieza con otras del catálogo";
-
       const track = document.createElement("div");
       track.className = "complete-look-track";
 
@@ -977,7 +973,7 @@ category.textContent = `/${product.category_name || ""}`;
         track.appendChild(link);
       });
 
-      section.append(heading, subtitle, track);
+      section.append(heading, track);
       page.appendChild(section);
     }
 
