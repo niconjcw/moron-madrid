@@ -190,7 +190,7 @@
       padding: 42px 36px 34px;
       background: #fff;
       color: #000;
-      font-family: Roboto, Arial, sans-serif;
+      font-family: Inter, Arial, sans-serif;
     }
 
     .contact-modal-close {
