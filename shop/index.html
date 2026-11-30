@@ -97,14 +97,26 @@ function getProductImages(product) {
 
 /* CONTROL DE STOCK */
 
-function isProductOutOfStock(product) {
+function getProductAvailableStock(product) {
   if (Array.isArray(product.variants) && product.variants.length > 0) {
-    return product.variants.every(variant =>
-      Number(variant.unlimited_stock) !== 1 && Number(variant.stock) <= 0
-    );
+    if (product.variants.some(variant => Number(variant.unlimited_stock) === 1)) {
+      return Infinity;
+    }
+
+    return product.variants.reduce((total, variant) => {
+      return total + Math.max(0, Number(variant.stock) || 0);
+    }, 0);
   }
 
-  return Number(product.stock) <= 0;
+  return Math.max(0, Number(product.stock) || 0);
+}
+
+function isProductOutOfStock(product) {
+  return getProductAvailableStock(product) <= 0;
+}
+
+function isLastUnitsLabel(label) {
+  return String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "") === "ultimas unidades";
 }
 
 /* CREAR PRODUCTO */
@@ -143,8 +155,14 @@ function createProduct(product) {
   imageLink.setAttribute("aria-label", "Ver " + product.name);
   images.appendChild(imageLink);
 
-  /* ETIQUETA EDITORIAL */
-  if (product.label) {
+  /* ETIQUETA EDITORIAL: ÚLTIMAS UNIDADES SOLO CON 1 O 2 UNIDADES */
+  const availableStock = getProductAvailableStock(product);
+  const showProductLabel = product.label && (
+    !isLastUnitsLabel(product.label) ||
+    (availableStock > 0 && availableStock <= 2)
+  );
+
+  if (showProductLabel) {
     const productLabel = document.createElement("div");
     productLabel.className = "product-label";
     productLabel.textContent = product.label;
