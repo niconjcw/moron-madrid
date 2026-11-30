@@ -628,7 +628,7 @@ category.textContent = `/${product.category_name || ""}`;
 
           if (Number(variant.stock) <= 0) {
             option.disabled = true;
-            option.textContent += " — sin stock";
+            option.textContent += " / sin stock";
           }
 
           sizeSelect.appendChild(option);
