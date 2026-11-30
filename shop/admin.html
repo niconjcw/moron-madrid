@@ -2019,10 +2019,22 @@ function renderProductImport(){
       warning.textContent="Hay variantes sin stock informado. Completá cada cantidad antes de importar.";
       card.append(warning);
     }
-    const photo=document.createElement("p");
-    photo.className="importer-warning";
-    photo.textContent="Fotos pendientes: se agregarán después de recuperar las imágenes de Empretienda.";
-    card.append(photo);
+    const photosLabel=document.createElement("label");
+    photosLabel.textContent="URLs de fotos (una por línea, primera = principal)";
+    photosLabel.style.marginLeft="30px";
+    const photos=document.createElement("textarea");
+    photos.rows=3;
+    photos.placeholder="https://.../foto-principal.jpg\nhttps://.../foto-2.jpg";
+    photos.value=item.imageUrls||"";
+    photos.style.marginLeft="30px";
+    photos.style.width="calc(100% - 30px)";
+    photos.addEventListener("input",()=>{
+      item.imageUrls=photos.value;
+      button.disabled=!canImportProducts();
+    });
+    card.append(photosLabel,photos);
+
+
     list.append(card);
   });
 
@@ -2030,16 +2042,20 @@ function renderProductImport(){
 }
 
 function getImportImageUrls(item){
-  return String(item.imageUrls||"").split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+  return String(item.imageUrls||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
 }
 
 function canImportProducts(){
   const selected=productImportItems.filter(item=>item.include);
   return selected.length>0&&selected.every(item=>
-    !productImportExistingSlugs.has(item.slug)&&
+    !productImportExistingSlugs.has(importKey(item.slug))&&
     Boolean(item.categoryId)&&
+    Number.isSafeInteger(item.price)&&item.price>=0&&
     item.variants.length>0&&
-    item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0)
+    item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0)&&
+    getImportImageUrls(item).length>0&&
+    getImportImageUrls(item).length<=31&&
+    getImportImageUrls(item).every(url=>/^https:\/\//i.test(url))
   );
 }
 
@@ -2087,6 +2103,7 @@ async function prepareProductImport(){
           categoryName,
           categoryId:category?.id||null,
           missingCategory:Boolean(categoryName&&!category),
+          imageUrls:"",
           include:true,
           variants:[]
         });
@@ -2122,7 +2139,7 @@ async function prepareProductImport(){
       if(productImportExistingSlugs.has(importKey(item.slug)))item.include=false;
     });
     renderProductImport();
-    results.textContent="Vista previa lista. Revisá categorías y completá los stocks vacíos antes de importar.";
+    results.textContent="Vista previa lista. Revisá categorías, completá los stocks vacíos y agregá las URLs de las fotos antes de importar.";
   }catch(error){
     productImportItems=[];
     renderProductImport();
@@ -2158,9 +2175,9 @@ document.getElementById("confirm-product-import").addEventListener("click",async
       description:item.description,
       label:"",
       category_id:item.categoryId,
-      image:null,
+      image:getImportImageUrls(item)[0],
       image_hover:null,
-      gallery:[],
+      gallery:getImportImageUrls(item).slice(1).map(url=>({image_url:url,alt_text:item.name})),
       variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock}))
     };
     try{
