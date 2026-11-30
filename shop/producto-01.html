@@ -712,7 +712,7 @@ category.textContent = `/${product.category_name || ""}`;
         const thead = document.createElement("thead");
         const headerRow = document.createElement("tr");
         const sizeHeading = document.createElement("th");
-        sizeHeading.textContent = "talle";
+        sizeHeading.textContent = "";
         headerRow.appendChild(sizeHeading);
         guide.measurements.forEach(measurement => {
           const th = document.createElement("th");
