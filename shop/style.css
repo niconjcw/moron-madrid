@@ -498,7 +498,7 @@ a:hover {
 
 .product-page {
   display: grid;
-  grid-template-columns: 65% 35%;
+  grid-template-columns: 50% 50%;
   min-height: 80vh;
 }
 
@@ -539,7 +539,7 @@ a:hover {
   max-width: none;
   height: auto;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .carousel-controls {
