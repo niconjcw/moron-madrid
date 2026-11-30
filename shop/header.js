@@ -133,6 +133,11 @@
 
     mount.innerHTML = header;
 
+    /* DESPLEGABLES DESKTOP: apertura/cierre por zona completa.
+       Se usa delegación de puntero y un pequeño margen de salida
+       para evitar que un cambio de hit-testing cierre el menú. */
+    initializeDesktopHover(mount);
+
     // Header compacto al desplazarse: mantiene sticky y reduce el alto.
     if (window.__mmHeaderScrollHandler) {
       window.removeEventListener("scroll", window.__mmHeaderScrollHandler);
@@ -162,6 +167,55 @@
       initializeMenu();
       loadCategoryLinks();
     }
+  }
+
+  /* =====================================================
+     HOVER DESKTOP ROBUSTO
+     ===================================================== */
+
+  function initializeDesktopHover(mount) {
+    const closeTimers = new WeakMap();
+
+    mount.querySelectorAll(".site-header .nav-group").forEach(group => {
+      const button = group.querySelector(".nav-button");
+      const dropdown = group.querySelector(".header-dropdown");
+      if (!button || !dropdown) return;
+
+      const open = () => {
+        const timer = closeTimers.get(group);
+        if (timer) clearTimeout(timer);
+        closeTimers.delete(group);
+        dropdown.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+      };
+
+      const close = () => {
+        const timer = setTimeout(() => {
+          dropdown.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+          closeTimers.delete(group);
+        }, 220);
+        closeTimers.set(group, timer);
+      };
+
+      group.addEventListener("pointerover", event => {
+        if (event.pointerType === "touch") return;
+        if (event.relatedTarget && group.contains(event.relatedTarget)) return;
+        open();
+      });
+
+      group.addEventListener("pointerout", event => {
+        if (event.pointerType === "touch") return;
+        if (event.relatedTarget && group.contains(event.relatedTarget)) return;
+        close();
+      });
+
+      group.addEventListener("focusin", open);
+      group.addEventListener("focusout", event => {
+        if (event.relatedTarget && group.contains(event.relatedTarget)) return;
+        close();
+      });
+    });
   }
 
   /* =====================================================
