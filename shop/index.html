@@ -116,7 +116,7 @@ function isProductOutOfStock(product) {
 }
 
 function isLastUnitsLabel(label) {
-  return String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "") === "ultimas unidades";
+  return String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "") === "ultimas unidades";
 }
 
 /* CREAR PRODUCTO */
