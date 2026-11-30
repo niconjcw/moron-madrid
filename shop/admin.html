@@ -881,7 +881,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
 <div class="variants-section size-guide-admin">
 <h2>Guía de talles</h2>
-<p class="hint">Completá entre 3 y 4 medidas. Cada fila corresponde a uno de los talles cargados arriba.</p>
+<p class="hint">Completá entre 3 y 4 medidas. Cada fila corresponde a un talle; si el producto no lleva talle, vas a tener una única fila «Único» para cargar sus medidas.</p>
 <div class="guide-measure-fields">
   <div><label for="guide-measure-1">Medida 1</label><input id="guide-measure-1" type="text" maxlength="40" placeholder="Ej. ancho"></div>
   <div><label for="guide-measure-2">Medida 2</label><input id="guide-measure-2" type="text" maxlength="40" placeholder="Ej. largo"></div>
@@ -1868,11 +1868,12 @@ previous.set(row.dataset.size,[...row.querySelectorAll("input")].map(input=>inpu
 });
 sizeGuideRows.replaceChildren();
 const variants=Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean);
-if(noSizesCheckbox.checked||variants.length===0){
-const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles para completar sus medidas.";sizeGuideRows.append(empty);return;
-}
 const guideMap=new Map((guide?.sizes||[]).map(item=>[String(item.size),item.values||[]]));
-variants.forEach(size=>{
+const guideSizes=noSizesCheckbox.checked?["Único"]:variants;
+if(!guideSizes.length){
+const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles o activá «Este producto no lleva talle» para cargar sus medidas.";sizeGuideRows.append(empty);return;
+}
+guideSizes.forEach(size=>{
 const row=document.createElement("div");row.className="size-guide-row";row.dataset.size=size;
 const title=document.createElement("strong");title.textContent=size;row.append(title);
 const saved=previous.get(size)||guideMap.get(size)||[];
