@@ -928,3 +928,12 @@ a:hover {
 @media (hover:none), (pointer:coarse){
   .product-label{opacity:1}
 }
+
+
+/* ORDEN DEL CATÁLOGO */
+.catalog-toolbar{display:flex;justify-content:flex-end;align-items:center;padding:12px 30px 0;position:relative;z-index:120}
+.catalog-sort{position:relative;height:auto}
+.catalog-sort .header-dropdown{left:auto;right:0;top:100%;min-width:205px;z-index:130}
+.catalog-sort .header-dropdown button{display:block;width:100%;padding:0;border:0;background:transparent;color:#000;text-align:left;font:inherit;font-size:.7rem;font-weight:500;text-transform:lowercase;white-space:nowrap;cursor:pointer}
+.catalog-sort .header-dropdown button:hover{opacity:.65}
+@media(max-width:700px){.catalog-toolbar{padding:10px 14px 0}.catalog-sort .header-dropdown{right:0}}
