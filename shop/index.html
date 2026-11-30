@@ -26,6 +26,20 @@
   <!-- HEADER COMPARTIDO -->
   <div id="site-header"></div>
 
+  <div class="catalog-toolbar">
+    <div class="catalog-sort nav-group">
+      <button class="nav-button" id="sort-toggle" type="button" aria-expanded="false">
+        ordenar por <i class="fas fa-angle-down"></i>
+      </button>
+      <div class="header-dropdown" id="sort-dropdown" hidden>
+        <button type="button" data-sort="price-asc">precio bajo a alto</button>
+        <button type="button" data-sort="price-desc">precio alto a bajo</button>
+        <button type="button" data-sort="newest">más nuevo primero</button>
+        <button type="button" data-sort="oldest">más viejo primero</button>
+      </div>
+    </div>
+  </div>
+
   <main class="catalog" id="catalog">
     <p class="catalog-message">cargando productos...</p>
   </main>
@@ -55,6 +69,7 @@ const mobileCategories = document.getElementById("mobile-categories");
 let allProducts = [];
 const urlParams = new URLSearchParams(window.location.search);
 let selectedCategory = urlParams.get("category") || "all";
+let selectedSort = "manual";
 
 function formatPrice(price) {
   return "$ " + Number(price).toLocaleString("es-AR");
@@ -264,11 +279,16 @@ function createProduct(product) {
 function renderProducts() {
   catalog.replaceChildren();
 
-  const products = selectedCategory === "all"
+  const products = (selectedCategory === "all"
     ? allProducts
     : allProducts.filter(product =>
         String(product.category_id) === String(selectedCategory)
-      );
+      )).slice();
+
+  if (selectedSort === "price-asc") products.sort((a, b) => Number(a.price) - Number(b.price));
+  if (selectedSort === "price-desc") products.sort((a, b) => Number(b.price) - Number(a.price));
+  if (selectedSort === "newest") products.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  if (selectedSort === "oldest") products.sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
 
   if (!products.length) {
     const empty = document.createElement("p");
@@ -284,6 +304,39 @@ function renderProducts() {
     catalog.appendChild(createProduct(product));
   });
 }
+
+/* ORDEN DEL CATÁLOGO */
+const sortToggle = document.getElementById("sort-toggle");
+const sortDropdown = document.getElementById("sort-dropdown");
+
+sortToggle?.addEventListener("click", () => {
+  const opening = sortDropdown.hidden;
+  sortDropdown.hidden = !opening;
+  sortToggle.setAttribute("aria-expanded", String(opening));
+});
+
+sortDropdown?.querySelectorAll("[data-sort]").forEach(option => {
+  option.addEventListener("click", () => {
+    selectedSort = option.dataset.sort;
+    sortDropdown.hidden = true;
+    sortToggle.setAttribute("aria-expanded", "false");
+    renderProducts();
+  });
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".catalog-sort")) {
+    if (sortDropdown) sortDropdown.hidden = true;
+    sortToggle?.setAttribute("aria-expanded", "false");
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && sortDropdown) {
+    sortDropdown.hidden = true;
+    sortToggle?.setAttribute("aria-expanded", "false");
+  }
+});
 
 /* SELECCIONAR CATEGORÍA */
 
