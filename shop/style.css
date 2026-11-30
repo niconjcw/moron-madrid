@@ -10,7 +10,7 @@ body {
   color: #000;
   font-family: Inter, Arial, sans-serif;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -73,7 +73,7 @@ a:hover {
   color: #000;
   text-decoration: none;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   white-space: nowrap;
   transition: opacity .2s ease;
 }
@@ -177,7 +177,7 @@ a:hover {
   background: transparent;
   color: #000;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   text-decoration: none;
   text-align: left;
   text-transform: lowercase;
@@ -334,7 +334,7 @@ a:hover {
   color: #000;
   font-family: Inter, Arial, sans-serif;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   border-top: 1px solid #fff;
 }
 
@@ -354,13 +354,13 @@ a:hover {
 .footer-heading {
   margin: 0 0 5px;
   font-size: .7rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .footer-column a {
   color: #000;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   text-decoration: none;
   transition: opacity .2s ease;
 }
@@ -414,7 +414,7 @@ a:hover {
   margin-top: 75px;
   padding-top: 15px;
   font-size: .7rem;
-  font-weight: 300;
+  font-weight: 500;
   border-top: 1px solid #fff;
 }
 
@@ -466,7 +466,7 @@ a:hover {
   }
 
   .footer-heading {
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .footer-heart {
@@ -572,7 +572,7 @@ a:hover {
 
 .product-details h1 {
   font-size: 1rem;
-  font-weight: 300;
+  font-weight: 500;
   margin: 40px 0 12px;
 }
 
@@ -638,7 +638,7 @@ a:hover {
 .product-options h2,
 .product-options h3 {
   font-size: .7rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* MOBILE */
@@ -748,7 +748,7 @@ a:hover {
     background: transparent;
     color: #000;
     font-size: 30px !important;
-    font-weight: 200;
+    font-weight: 500;
     line-height: 1;
     cursor: pointer;
   }
@@ -764,7 +764,7 @@ a:hover {
     border: 0;
     font-family: inherit;
     font-size: .7rem;
-    font-weight: 300;
+    font-weight: 500;
     text-decoration: none;
     text-transform: lowercase;
     cursor: pointer;
@@ -819,7 +819,7 @@ a:hover {
     color: #000;
     font-family: inherit;
     font-size: .7rem;
-    font-weight: 300;
+    font-weight: 500;
     line-height: 1.2;
     text-align: left;
     text-decoration: none;
@@ -871,7 +871,7 @@ a:hover {
 
   .product-details h1 {
     font-size: 1rem;
-    font-weight: 300;
+    font-weight: 500;
   }
 
   .product-description {
