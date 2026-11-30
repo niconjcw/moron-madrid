@@ -141,7 +141,9 @@
     window.__mmHeaderScrollHandler = () => {
       const siteHeader = mount.querySelector(".site-header");
       if (!siteHeader) return;
-      siteHeader.classList.toggle("is-compact", window.scrollY > 30);
+      const compact = siteHeader.classList.contains("is-compact");
+      if (!compact && window.scrollY > 40) siteHeader.classList.add("is-compact");
+      else if (compact && window.scrollY < 18) siteHeader.classList.remove("is-compact");
     };
 
     window.addEventListener("scroll", window.__mmHeaderScrollHandler, { passive: true });
