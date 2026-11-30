@@ -18,6 +18,18 @@
   <meta name="twitter:image" content="https://moronmadrid.com/sticker.png">
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .product-information{margin:22px 0 28px}
+    .product-information-tabs{display:flex;gap:22px;border-bottom:1px solid #d8d8d8;margin-bottom:16px}
+    .product-information-tab{width:auto;margin:0;padding:0 0 10px;background:transparent;color:#888;border:0;border-bottom:1px solid transparent;font:inherit;font-size:12px;letter-spacing:.02em}
+    .product-information-tab.active{color:#171717;border-bottom-color:#171717}
+    .product-information-panel[hidden]{display:none}
+    .product-size-guide{width:100%;overflow-x:auto}
+    .size-guide-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+    .size-guide-table th,.size-guide-table td{padding:11px 10px;border-bottom:1px solid #dedede;white-space:nowrap}
+    .size-guide-table thead th{font-weight:500;color:#777}
+    .size-guide-table tbody th{font-weight:500}
+  </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
@@ -669,14 +681,72 @@ category.textContent = `/${product.category_name || ""}`;
 
       heading.append(category, title, price);
 
-      /* DESCRIPCIÓN */
+      /* DESCRIPCIÓN Y GUÍA DE TALLES */
 
+      const information = document.createElement("section");
+      information.className = "product-information";
+      const tabs = document.createElement("div");
+      tabs.className = "product-information-tabs";
+      const descriptionTab = document.createElement("button");
+      descriptionTab.type = "button";
+      descriptionTab.className = "product-information-tab active";
+      descriptionTab.textContent = "descripción";
+      const guideTab = document.createElement("button");
+      guideTab.type = "button";
+      guideTab.className = "product-information-tab";
+      guideTab.textContent = "guía de talles";
       const description = document.createElement("div");
-      description.className = "product-description";
-
+      description.className = "product-description product-information-panel";
       const descriptionText = document.createElement("p");
       descriptionText.textContent = product.description || "";
       description.appendChild(descriptionText);
+      const guide = product.size_guide;
+      const guidePanel = document.createElement("div");
+      guidePanel.className = "product-size-guide product-information-panel";
+      guidePanel.hidden = true;
+      if (guide && Array.isArray(guide.measurements) && Array.isArray(guide.sizes) && guide.sizes.length) {
+        const table = document.createElement("table");
+        table.className = "size-guide-table";
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        const sizeHeading = document.createElement("th");
+        sizeHeading.textContent = "talle";
+        headerRow.appendChild(sizeHeading);
+        guide.measurements.forEach(measurement => {
+          const th = document.createElement("th");
+          th.textContent = measurement;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        const tbody = document.createElement("tbody");
+        guide.sizes.forEach(item => {
+          const tr = document.createElement("tr");
+          const sizeCell = document.createElement("th");
+          sizeCell.scope = "row";
+          sizeCell.textContent = item.size;
+          tr.appendChild(sizeCell);
+          item.values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value || "—";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.append(thead, tbody);
+        guidePanel.appendChild(table);
+      } else {
+        guideTab.hidden = true;
+      }
+      const setInformationTab = showGuide => {
+        description.hidden = showGuide;
+        guidePanel.hidden = !showGuide;
+        descriptionTab.classList.toggle("active", !showGuide);
+        guideTab.classList.toggle("active", showGuide);
+      };
+      descriptionTab.addEventListener("click", () => setInformationTab(false));
+      guideTab.addEventListener("click", () => setInformationTab(true));
+      tabs.append(descriptionTab, guideTab);
+      information.append(tabs, description, guidePanel);
 
       /* TALLES Y STOCK */
 
@@ -793,7 +863,7 @@ category.textContent = `/${product.category_name || ""}`;
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      details.append(heading, description, options, back);
+      details.append(heading, information, options, back);
       page.append(gallery, details);
     }
 
