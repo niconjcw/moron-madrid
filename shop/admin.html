@@ -854,7 +854,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
 <div id="single-stock" class="single-stock" hidden>
 <label for="stock-quantity">Stock disponible</label>
-<input id="stock-quantity" type="number" min="0" step="1" value="0">
+<input id="stock-quantity" type="text" inputmode="numeric" value="∞" autocomplete="off">
 <p class="hint">Cantidad total de unidades disponibles de este producto.</p>
 </div>
 
@@ -1693,7 +1693,8 @@ return wrapper;
 
 const size=field("Talle","variant-size","Ej. S, M, L",variant.size||"");
 const sku=field("SKU (opcional)","variant-sku","Código",variant.sku||"");
-const stock=field("Stock","variant-stock","",""+(variant.stock??0),"number");
+const stock=field("Stock","variant-stock","∞",variant.unlimited_stock?"∞":(variant.stock??"∞"),"text");
+stock.querySelector("input").inputMode="numeric";
 
 const remove=document.createElement("button");
 remove.type="button";
@@ -1711,13 +1712,19 @@ variantsContainer.append(row);
 updateVariantsEmpty();
 }
 
+function parseStockValue(value){
+const raw=String(value??"").trim();
+if(raw==="∞")return{stock:0,unlimited_stock:true};
+if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<0){
+throw new Error("Ingresá ∞ para stock ilimitado o un número entero igual o mayor a cero.");
+}
+return{stock:Number(raw),unlimited_stock:false};
+}
+
 function getVariants(){
 if(noSizesCheckbox.checked){
-const value=stockQuantity.value;
-if(value===""||!Number.isSafeInteger(Number(value))||Number(value)<0){
-throw new Error("El stock debe ser un número entero igual o mayor a cero.");
-}
-return[{id:editingSingleVariantId||undefined,size:"Único",sku:"",stock:Number(value)}];
+const stock=parseStockValue(stockQuantity.value);
+return[{id:editingSingleVariantId||undefined,size:"Único",sku:"",...stock}];
 }
 
 const variants=[];
@@ -1727,10 +1734,8 @@ const sku=row.querySelector(".variant-sku").value.trim();
 const stockValue=row.querySelector(".variant-stock").value;
 if(!size&&!sku&&!stockValue)continue;
 if(!size)throw new Error("Completá el talle de cada variante.");
-if(stockValue===""||!Number.isSafeInteger(Number(stockValue))||Number(stockValue)<0){
-throw new Error("El stock debe ser un número entero igual o mayor a cero.");
-}
-variants.push({id:row.dataset.variantId||undefined,size,sku,stock:Number(stockValue)});
+const stock=parseStockValue(stockValue);
+variants.push({id:row.dataset.variantId||undefined,size,sku,...stock});
 }
 
 const sizes=variants.map(v=>v.size.toLowerCase());
@@ -2292,7 +2297,7 @@ name.textContent=product.name;
 const variants=product.variants||[];
 const isSingleStock=variants.length===1&&String(variants[0].size).toLowerCase()==="único";
 const stockDescription=isSingleStock
-?variants[0].stock+" unidades"
+?(Number(variants[0].unlimited_stock)===1?"∞ (ilimitado)":variants[0].stock+" unidades")
 :variants.length+(variants.length===1?" talle":" talles");
 
 const galleryCount=Array.isArray(product.gallery)?product.gallery.length:0;
@@ -2349,7 +2354,7 @@ document.getElementById("photos").value="";
 
 variantsContainer.replaceChildren();
 noSizesCheckbox.checked=false;
-stockQuantity.value="0";
+stockQuantity.value="∞";
 
 updateVariantsEmpty();
 updateStockMode();
@@ -2392,7 +2397,7 @@ const isSingleStock=variants.length===1&&String(variants[0].size).toLowerCase()=
 editingSingleVariantId=isSingleStock?variants[0].id||null:null;
 
 noSizesCheckbox.checked=isSingleStock;
-stockQuantity.value=isSingleStock?variants[0].stock:0;
+stockQuantity.value=isSingleStock?(Number(variants[0].unlimited_stock)===1?"∞":variants[0].stock):"∞";
 variantsContainer.replaceChildren();
 
 if(!isSingleStock)variants.forEach(variant=>addVariantRow(variant));
