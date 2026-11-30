@@ -2135,7 +2135,7 @@ function renderProductImport(){
     title.textContent=item.name;
     const meta=document.createElement("div");
     meta.className="importer-product-meta";
-    meta.textContent=item.slug+" · $"+Number(item.price).toLocaleString("es-AR")+" · "+item.variants.length+" variantes · "+(item.categoryName||"sin categoría");
+    meta.textContent=item.slug+" · $"+Number(item.price).toLocaleString("es-AR")+" · "+item.variants.length+" variantes · "+(item.categoryName||"sin categoría")+(item.sizeGuide?" · medidas detectadas":"");
     info.append(title,meta);
     head.append(check,info);
     card.append(head);
@@ -2302,9 +2302,9 @@ function extractImportMeasurements(description){
   if(!rows.length){
     const combined=lines.join(" ");
     const bagLabels=[
-      ["Ancho",/(?:ancho)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i],
-      ["Alto",/(?:alto|lo\s*alto)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i],
-      ["Profundidad",/(?:profundidad)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*cm/i]
+      ["Ancho",/(\d+(?:[.,]\d+)?)\s*cm\.?\s*(?:de\s*)?(?:en\s*)?(?:el\s*)?ancho/i],
+      ["Alto",/(\d+(?:[.,]\d+)?)\s*cm\.?\s*(?:de\s*)?(?:en\s*)?(?:lo\s*)?(?:el\s*)?alto/i],
+      ["Profundidad",/(\d+(?:[.,]\d+)?)\s*cm\.?\s*(?:de\s*)?(?:en\s*)?(?:la\s*)?profundidad/i]
     ];
     const values={};
     bagLabels.forEach(([label,pattern])=>{
@@ -2415,7 +2415,18 @@ async function prepareProductImport(){
           categoryName,
           categoryId:category?.id||null,
           missingCategory:Boolean(categoryName&&!category),
-          imageUrls:"",
+          imageUrls:({
+            "chomba-chanfleada-x2":[
+              "https://64.media.tumblr.com/20bf1f72cd9540d293a3a5f2589300f8/b910be1e9e13a462-63/s1280x1920/4e32f0c8ff8a87a2488b8f826d9772c37877f000.jpg"
+            ],
+            "chomba-celestita":[
+              "https://64.media.tumblr.com/da45c17c9ff93d3f7ffb41ee7197fa1e/b910be1e9e13a462-3e/s1280x1920/393d0edc6f0994bc0bf73049ae985834c53c4b0c.jpg",
+              "https://64.media.tumblr.com/542ec942672bc31ca2bb1a6df3c1616a/b910be1e9e13a462-c7/s1280x1920/be3e7c23f3744e04fb723cb63169286c723d8d66.jpg"
+            ],
+            "chomba-colorida":[
+              "https://64.media.tumblr.com/dcf087c664cdfce99e9ea5cae867881b/ea89e6bec8adfe75-ab/s640x960/455329ecbca374308af843b0bd8fc4591adf4ab3.jpg"
+            ]
+          })[importSlug(name)]?.join("\\n")||"",
           include:true,
           variants:[]
         });
