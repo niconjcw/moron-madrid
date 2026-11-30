@@ -124,7 +124,7 @@
         flex-direction: column;
         transform: translateX(100%);
         transition: transform .35s ease;
-        font-family: Roboto, Arial, sans-serif;
+        font-family: Inter, Arial, sans-serif;
         font-size: .8rem;
         font-weight: 300;
       }
