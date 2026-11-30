@@ -132,6 +132,24 @@
       text-transform: uppercase;
     }
 
+    /* Mantener el autocompletado del navegador integrado al diseño del corazón */
+    #custom-form input.input:-webkit-autofill,
+    #custom-form input.input:-webkit-autofill:hover,
+    #custom-form input.input:-webkit-autofill:focus,
+    #custom-form input.input:-webkit-autofill:active {
+      -webkit-text-fill-color: #fff !important;
+      caret-color: #fff;
+      -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+      box-shadow: 0 0 0 1000px transparent inset !important;
+      transition: background-color 999999s ease-out 0s;
+    }
+
+    #custom-form input.input:-moz-autofill {
+      color: #fff !important;
+      background: transparent !important;
+      filter: none;
+    }
+
     .custom-submit-btn {
       display: block;
       width: auto;
