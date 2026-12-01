@@ -355,7 +355,7 @@ a:hover {
 
 .site-footer {
   width: 100%;
-  padding: 35px 30px 16px;
+  padding: 16px 30px 16px;
   background: #f5f5f5;
   color: #000;
   font-family: Inter, Arial, sans-serif;
@@ -492,7 +492,7 @@ a:hover {
 
 @media (max-width: 700px) {
   .site-footer {
-    padding: 30px 14px 16px;
+    padding: 16px 14px 16px;
   }
 
   .footer-columns {
