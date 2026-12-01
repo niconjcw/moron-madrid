@@ -899,10 +899,11 @@
       const shareButton = document.createElement("button");
       shareButton.type = "button";
       shareButton.className = "product-share-link";
-      shareButton.innerHTML = '<i class="fas fa-share-alt" aria-hidden="true"></i><span>compartir producto</span>';
+      shareButton.innerHTML = '<i class="fas fa-share-alt" aria-hidden="true"></i>';
+      shareButton.setAttribute("aria-label", "compartir producto");
+      shareButton.title = "compartir producto";
       shareButton.addEventListener("click", async () => {
         const shareUrl = `https://moron-madrid-api.moronmadrid.workers.dev/share/${encodeURIComponent(product.slug)}`;
-        const label = shareButton.querySelector("span");
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(shareUrl);
@@ -917,12 +918,20 @@
             temporaryInput.remove();
             if (!copied) throw new Error("No se pudo copiar el enlace.");
           }
-          label.textContent = "enlace copiado";
-          setTimeout(() => { label.textContent = "compartir producto"; }, 2200);
+          shareButton.setAttribute("aria-label", "enlace copiado");
+          shareButton.title = "enlace copiado";
+          setTimeout(() => {
+            shareButton.setAttribute("aria-label", "compartir producto");
+            shareButton.title = "compartir producto";
+          }, 2200);
         } catch (error) {
           console.error("No se pudo copiar el enlace:", error);
-          label.textContent = "no se pudo copiar";
-          setTimeout(() => { label.textContent = "compartir producto"; }, 2200);
+          shareButton.setAttribute("aria-label", "no se pudo copiar");
+          shareButton.title = "no se pudo copiar";
+          setTimeout(() => {
+            shareButton.setAttribute("aria-label", "compartir producto");
+            shareButton.title = "compartir producto";
+          }, 2200);
         }
       });
 
