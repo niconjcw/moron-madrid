@@ -631,7 +631,7 @@ a:hover {
 .product-details h1 {
   font-size: 1rem;
   font-weight: 500;
-  margin: 28px 0 12px;
+  margin: 0 0 12px;
 }
 
 .product-price {
@@ -711,7 +711,7 @@ a:hover {
   color: #000;
   text-decoration: none;
   font-size: .7rem;
-  margin-top: 50px;
+  margin: auto 0 0;
   transition: opacity .2s ease;
 }
 
