@@ -665,9 +665,14 @@ a:hover {
   width: 50%;
   box-sizing: border-box;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 36px 0 12px;
   border: 1px solid #000;
-  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
   font: inherit;
 }
 
