@@ -388,7 +388,23 @@ function renderCategoryMenu(categories) {
   allButton.addEventListener("click", () => selectCategory("all"));
   dynamicCategories.appendChild(allButton);
 
-  categories.forEach(category => {
+  const categoryOrder = [
+    "partes de arriba",
+    "partes de abajo",
+    "accesorios",
+    "prendas unicas"
+  ];
+
+  const orderedCategories = [...categories].sort((a, b) => {
+    const nameA = String(a.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+    const nameB = String(b.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+    const indexA = categoryOrder.indexOf(nameA);
+    const indexB = categoryOrder.indexOf(nameB);
+    return (indexA === -1 ? categoryOrder.length : indexA) -
+           (indexB === -1 ? categoryOrder.length : indexB);
+  });
+
+  orderedCategories.forEach(category => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "category-filter";
