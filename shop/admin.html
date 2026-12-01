@@ -1895,7 +1895,7 @@ const row=document.createElement("div");row.className="size-guide-row"+(singleSi
 if(!singleSizeMode){
 const title=document.createElement("strong");title.textContent=size;row.append(title);
 }
-const saved=previous.get(size)||guideMap.get(size)||[];
+const saved=guideMap.has(size)?guideMap.get(size):(previous.get(size)||[]);
 for(let index=0;index<4;index++){
 const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(index+1));input.dataset.measure=String(index);input.value=saved[index]||"";row.append(input);
 }
@@ -2920,7 +2920,6 @@ document.getElementById("price").value=product.price;
 document.getElementById("description").value=product.description||"";
 document.getElementById("product-label").value=product.label||"";
 document.getElementById("category").value=product.category_id||"";
-setSizeGuide(product.size_guide||null);
 
 const variants=product.variants||[];
 const isSingleStock=variants.length===1&&String(variants[0].size).toLowerCase()==="único";
@@ -2931,7 +2930,7 @@ stockQuantity.value=isSingleStock?(Number(variants[0].unlimited_stock)===1?"∞"
 variantsContainer.replaceChildren();
 
 if(!isSingleStock)variants.forEach(variant=>addVariantRow(variant));
-renderSizeGuideRows(product.size_guide||null);
+setSizeGuide(product.size_guide||null);
 
 updateVariantsEmpty();
 updateStockMode();
