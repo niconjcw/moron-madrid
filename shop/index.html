@@ -27,6 +27,8 @@
   <div id="site-header"></div>
 
   <div class="catalog-toolbar">
+    <nav class="catalog-categories" id="dynamic-categories" aria-label="categorías del catálogo"></nav>
+
     <div class="catalog-sort nav-group">
       <button class="nav-button" id="sort-toggle" type="button" aria-expanded="false">
         ordenar por <i class="fas fa-angle-down"></i>
@@ -62,9 +64,7 @@
 const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
 
 const catalog = document.getElementById("catalog");
-const productsDropdown = document.getElementById("products-dropdown");
 const dynamicCategories = document.getElementById("dynamic-categories");
-const mobileCategories = document.getElementById("mobile-categories");
 
 let allProducts = [];
 const urlParams = new URLSearchParams(window.location.search);
@@ -375,29 +375,18 @@ function selectCategory(categoryId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* BOTÓN VER TODO DESKTOP */
-
-const desktopAllButton = document.querySelector(
-  '#products-dropdown [data-category="all"]'
-);
-
-desktopAllButton.addEventListener("click", () => {
-  selectCategory("all");
-});
-
-/* CATEGORÍAS */
+/* CATEGORÍAS EN LA BARRA DEL CATÁLOGO */
 
 function renderCategoryMenu(categories) {
   dynamicCategories.replaceChildren();
-  mobileCategories.replaceChildren();
 
   const allButton = document.createElement("button");
   allButton.type = "button";
-  allButton.className = "mobile-category";
+  allButton.className = "category-filter";
   allButton.dataset.category = "all";
   allButton.textContent = "ver todo";
   allButton.addEventListener("click", () => selectCategory("all"));
-  mobileCategories.appendChild(allButton);
+  dynamicCategories.appendChild(allButton);
 
   categories.forEach(category => {
     const button = document.createElement("button");
@@ -407,14 +396,6 @@ function renderCategoryMenu(categories) {
     button.textContent = category.name.toLowerCase();
     button.addEventListener("click", () => selectCategory(category.id));
     dynamicCategories.appendChild(button);
-
-    const mobileButton = document.createElement("button");
-    mobileButton.type = "button";
-    mobileButton.className = "mobile-category";
-    mobileButton.dataset.category = category.id;
-    mobileButton.textContent = category.name.toLowerCase();
-    mobileButton.addEventListener("click", () => selectCategory(category.id));
-    mobileCategories.appendChild(mobileButton);
   });
 
   updateCategoryButtons();
