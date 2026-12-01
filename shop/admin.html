@@ -934,7 +934,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
     <label for="product-import-file">Archivo de productos (.xlsx o .xls)</label>
     <input id="product-import-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
     <div class="importer-help">
-      Se agrupan las filas de variantes por producto, se conservan los SKU y se combinan atributos como color y talle. Los stocks vacíos quedan pendientes para que los completes. Las fotos no vienen incluidas en el Excel: agregá las URLs de las imágenes en cada producto antes de importar. Los productos se crean en el catálogo público; no se reemplaza ningún producto existente.
+      Se agrupan las filas de variantes por producto, se conservan los SKU y se combinan atributos como color y talle. Los stocks vacíos quedan pendientes para que los completes. Las fotos disponibles se completan automáticamente cuando están identificadas; si falta alguna, podés agregarla después desde Editar producto. Los productos se crean en el catálogo público; no se reemplaza ningún producto existente.
     </div>
     <div class="importer-toolbar">
       <button type="button" id="prepare-product-import">Preparar vista previa</button>
@@ -2202,7 +2202,7 @@ function renderProductImport(){
       card.append(warning);
     }
     const photosLabel=document.createElement("label");
-    photosLabel.textContent="URLs de fotos (una por línea, primera = principal)";
+    photosLabel.textContent="URLs de fotos (opcional; una por línea, primera = principal)";
     photosLabel.style.marginLeft="30px";
     const photos=document.createElement("textarea");
     photos.rows=3;
@@ -2235,7 +2235,6 @@ function canImportProducts(){
     Number.isSafeInteger(item.price)&&item.price>=0&&
     item.variants.length>0&&
     item.variants.every(v=>Number.isSafeInteger(v.stock)&&v.stock>=0&&typeof v.unlimited_stock==="boolean")&&
-    getImportImageUrls(item).length>0&&
     getImportImageUrls(item).length<=31&&
     getImportImageUrls(item).every(url=>/^https:\/\//i.test(url))
   );
@@ -2427,16 +2426,71 @@ async function prepareProductImport(){
           missingCategory:Boolean(categoryName&&!category),
           imageUrls:({
             "chomba-chanfleada-x2":[
-              "https://64.media.tumblr.com/20bf1f72cd9540d293a3a5f2589300f8/b910be1e9e13a462-63/s1280x1920/4e32f0c8ff8a87a2488b8f826d9772c37877f000.jpg"
+              "https://d22fxaf9t8d39k.cloudfront.net/83ed86ac7de4fd1c0ba23a15378295424437f3b3755ca26ed5d9bfc5eed310379970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/5da6f0ba98f017081aaa515a3df0ecc3c20153f37a90847fd2867e97dc0e7b8f9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/d2329b1e3f37de9ee22408c87c4c76430495aac73c54dd9cf3d1411e117905649970.jpg"
+            ],
+            "chomba-chanfleada":[
+              "https://d22fxaf9t8d39k.cloudfront.net/f351c90c21f2883235886c207802da6baac572b3d0bbad0b07f113350cce5c8f9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/28a9395d222e1975fc30abaf1cdd53437695792b5623ce70d5ad044a536c13129970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/1df650274c28ca37007c8cc70cc76c5f8427713fc89167ca976413d644a8defd9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/3d9cf3275bab554f86835f7e3c583ccf6dd582853a7f16b035d86f9335fb84329970.jpg"
+            ],
+            "camiseta-de-patchwork-3":[
+              "https://d22fxaf9t8d39k.cloudfront.net/045542c9d80521e2aec4b60b4bd34792dfac299c6964e454fec35132a45e0b729970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/3c0d1c246e406c1d735327df88e13b3a9323746347a3e8059db1de5898ec682b9970.jpg"
+            ],
+            "camiseta-de-patchwork-2":[
+              "https://d22fxaf9t8d39k.cloudfront.net/4f6582ce58c027d230f5523e0f8394e5f78bd17361766fcc0615f05ad86ac85c9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/8d0e027445575c09e5290a2b13372a26a27fe42d93ebe36613cc304877fac2e89970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/7cb9dfd19db5c0cc84637945afc20a43bdbb978afe46b5f76a409dcd34bdde999970.jpg"
+            ],
+            "camiseta-de-patchwork-1":[
+              "https://d22fxaf9t8d39k.cloudfront.net/a39c1a12f10cc09ce7017e1e6c05b90e01dbf1642beb66b7021e540c7a31c70a9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/9240f2cfba234427048295b66b86d8b0765bf232a786bb17871723f9402c67289970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/85dbe06d15dcc92dbe72269d47e35afe30c21aac79a3b32101715530c76ee9f19970.jpg"
+            ],
+            "chomba-x3":[
+              "https://d22fxaf9t8d39k.cloudfront.net/d8e9ec842932cdda1f9d66367bde90279a67bef601c12197f4f174b46b9af7489970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/0e532aec48ee020a1ec031fe21d7d677c1f22b8beb9d852b3081fb9a758e260f9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/b15492a1d93c3cb4edfe621c02e76914d9d43db8ec0349f6b624c175dc9bcd0a9970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/962290f13409766905a10485732646f9928c7fa30517659be5a0d3f66cc9df899970.jpg",
+              "https://d22fxaf9t8d39k.cloudfront.net/9a98626ee40fd3610b0873de9087e537f717fa64a17f62ee8272927a6dc05a779970.jpg"
+            ],
+            "cartera-chata-tyr":[
+              "https://d22fxaf9t8d39k.cloudfront.net/b72ba245059c4865ae4ec6c668333a8cbee0602819e149d0cb83b2df8ca9c51b9970.jpg"
+            ],
+            "cartera-chata-byn":[
+              "https://d22fxaf9t8d39k.cloudfront.net/70e3522aeb7eed9cc3233b18acd8a50f673c4afeb1239a7e898d217b2c9faefb9970.jpg"
             ],
             "chomba-celestita":[
-              "https://64.media.tumblr.com/da45c17c9ff93d3f7ffb41ee7197fa1e/b910be1e9e13a462-3e/s1280x1920/393d0edc6f0994bc0bf73049ae985834c53c4b0c.jpg",
-              "https://64.media.tumblr.com/542ec942672bc31ca2bb1a6df3c1616a/b910be1e9e13a462-c7/s1280x1920/be3e7c23f3744e04fb723cb63169286c723d8d66.jpg"
+              "https://d22fxaf9t8d39k.cloudfront.net/bb07243dd9b5797f38173ee7b951e207300ba09a8044a87e8bc36cf9ff860c129970.jpg"
             ],
             "chomba-colorida":[
-              "https://64.media.tumblr.com/dcf087c664cdfce99e9ea5cae867881b/ea89e6bec8adfe75-ab/s640x960/455329ecbca374308af843b0bd8fc4591adf4ab3.jpg"
+              "https://d22fxaf9t8d39k.cloudfront.net/7d6c426160a97f2983050c4473df3d62af4a778263b85d77ae7f3cb3b79ca8729970.jpg"
+            ],
+            "cartera-plateada":[
+              "https://d22fxaf9t8d39k.cloudfront.net/363d4e0acde783cdf29f0d737709454f8d986cc85213c62506e4e636ced0bd009970.png"
+            ],
+            "cartera-jean":[
+              "https://d22fxaf9t8d39k.cloudfront.net/b45884bfb620d603f342bb487d65e38226562ea4976254469b886d8b8a1a59c29970.png"
+            ],
+            "bermuda-zigzag":[
+              "https://d22fxaf9t8d39k.cloudfront.net/45d66c0863254ab99c73348544cc96cec3602cf78d401901c6b96073a1352d0e9970.jpg"
+            ],
+            "cartera-cierre-ar":[
+              "https://d22fxaf9t8d39k.cloudfront.net/74e02bffe512111a30116ec8d0fc7c4169c3d7e4f78477151ed07d60a93facb69970.jpg"
+            ],
+            "cartera-cierre-vc":[
+              "https://d22fxaf9t8d39k.cloudfront.net/e1584443e138aa54328b55fe55749d34b83cd1289f8cf30c35e032831ba6f15c9970.jpg"
+            ],
+            "cartera-patchwork-bn":[
+              "https://d22fxaf9t8d39k.cloudfront.net/d86a80a62dd2904b8de00e47857970e47047d10e809fcf0c748131fdc67099f79970.jpg"
+            ],
+            "cartera-patchwork-colores":[
+              "https://d22fxaf9t8d39k.cloudfront.net/4c0641b90325ad1c6f0a034f2555718aedcaac1aab047eb3c07e42e2d6da7a4e9970.jpg"
             ]
-          })[importSlug(name)]?.join("\\n")||"",
+          })[importSlug(name)]?.join("\n")||"",
           include:true,
           variants:[]
         });
@@ -2486,7 +2540,7 @@ async function prepareProductImport(){
       if(productImportExistingSlugs.has(importKey(item.slug)))item.include=false;
     });
     renderProductImport();
-    results.textContent="Vista previa lista. Revisá categorías y agregá las URLs de las fotos antes de importar. Los stocks vacíos se interpretaron como ilimitados (∞).";
+    results.textContent="Vista previa lista. Revisá categorías y variantes. Las fotos disponibles se cargaron automáticamente; las faltantes podés agregarlas después desde Editar producto. Los stocks vacíos se interpretaron como ilimitados (∞).";
   }catch(error){
     productImportItems=[];
     renderProductImport();
