@@ -2583,12 +2583,26 @@ document.getElementById("confirm-product-import").addEventListener("click",async
       variants:item.variants.map(variant=>({size:variant.size,sku:variant.sku||"",stock:variant.stock,unlimited_stock:variant.unlimited_stock}))
     };
     try{
-      const response=await fetch(API+"/admin/products",{
+      let response=await fetch(API+"/admin/products",{
         method:"POST",
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
         body:JSON.stringify(body)
       });
-      const data=await response.json();
+      let data=await response.json();
+
+      if(!response.ok&&/ya existe un producto con ese identificador, aunque esté desactivado/i.test(data.error||"")){
+        response=await fetch(API+"/admin/products/restore",{
+          method:"POST",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+          body:JSON.stringify(body)
+        });
+        data=await response.json();
+        if(!response.ok)throw new Error(data.error||"No se pudo restaurar el producto existente.");
+        created++;
+        productImportExistingSlugs.add(importKey(item.slug));
+        continue;
+      }
+
       if(!response.ok)throw new Error(data.error||"No se pudo crear el producto.");
       created++;
       productImportExistingSlugs.add(importKey(item.slug));
