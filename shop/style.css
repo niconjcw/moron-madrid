@@ -1016,6 +1016,7 @@ a:hover {
 /* BARRA DE CATEGORÍAS Y ORDEN DEL CATÁLOGO */
 .catalog-toolbar{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 30px 10px;position:relative;z-index:120;width:100%;box-sizing:border-box}
 .catalog-categories{display:flex;align-items:center;gap:24px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#dynamic-categories{flex-direction:row;align-items:center;gap:24px;flex:1 1 auto}
 .catalog-categories::-webkit-scrollbar{display:none}
 .catalog-categories .category-filter{flex:0 0 auto;padding:0;border:0;background:transparent;color:#000;font:inherit;font-size:.7rem;font-weight:500;text-transform:lowercase;white-space:nowrap;cursor:pointer;transition:opacity .2s ease}
 .catalog-categories .category-filter:hover,.catalog-categories .category-filter.active{opacity:.6}
@@ -1026,6 +1027,7 @@ a:hover {
 @media(max-width:700px){
   .catalog-toolbar{gap:14px;padding:10px 14px 8px}
   .catalog-categories{gap:16px;flex:1 1 auto}
+  #dynamic-categories{gap:16px}
   .catalog-categories .category-filter{font-size:.65rem}
   .catalog-sort .nav-button{font-size:.65rem}
   .catalog-sort .header-dropdown{right:0}
