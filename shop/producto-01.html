@@ -70,17 +70,6 @@
 
     <div class="header-left">
       <a href="./">inicio</a>
-
-      <div class="nav-group">
-        <button type="button" class="nav-button" id="products-toggle" aria-expanded="false">
-          productos <i class="fas fa-angle-down"></i>
-        </button>
-
-        <div class="header-dropdown" id="products-dropdown" hidden>
-          <a href="/">ver todo</a>
-          <div id="dynamic-categories"></div>
-        </div>
-      </div>
     </div>
 
     <a href="./" class="logo" aria-label="Morón Madrid — Inicio">
@@ -159,19 +148,6 @@
     <button
       type="button"
       class="mobile-section-button"
-      id="mobile-products-toggle"
-      aria-expanded="false"
-    >
-      productos <i class="fas fa-angle-down"></i>
-    </button>
-
-    <div class="mobile-submenu" id="mobile-categories">
-      <a href="./">ver todo</a>
-    </div>
-
-    <button
-      type="button"
-      class="mobile-section-button"
       id="mobile-info-toggle"
       aria-expanded="false"
     >
@@ -242,7 +218,6 @@
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("slug");
 
-    const productsDropdown = document.getElementById("products-dropdown");
     const infoDropdown = document.getElementById("info-dropdown");
     const mobilePanel = document.getElementById("mobile-panel");
 
@@ -316,35 +291,18 @@
 
     /* MENÚ DESKTOP */
 
-    const productsToggle = document.getElementById("products-toggle");
     const infoToggle = document.getElementById("info-toggle");
-
-    productsToggle.addEventListener("click", () => {
-      const opening = productsDropdown.hidden;
-
-      productsDropdown.hidden = !opening;
-      infoDropdown.hidden = true;
-
-      productsToggle.setAttribute("aria-expanded", String(opening));
-      infoToggle.setAttribute("aria-expanded", "false");
-    });
 
     infoToggle.addEventListener("click", () => {
       const opening = infoDropdown.hidden;
 
       infoDropdown.hidden = !opening;
-      productsDropdown.hidden = true;
-
       infoToggle.setAttribute("aria-expanded", String(opening));
-      productsToggle.setAttribute("aria-expanded", "false");
     });
 
     document.addEventListener("click", event => {
       if (!event.target.closest(".nav-group")) {
-        productsDropdown.hidden = true;
         infoDropdown.hidden = true;
-
-        productsToggle.setAttribute("aria-expanded", "false");
         infoToggle.setAttribute("aria-expanded", "false");
       }
     });
@@ -393,7 +351,6 @@
       });
     }
 
-    toggleMobileSection("mobile-products-toggle", "mobile-categories");
     toggleMobileSection("mobile-info-toggle", "mobile-info-links");
 
     document.addEventListener("keydown", event => {
@@ -407,48 +364,6 @@
         infoToggle.setAttribute("aria-expanded", "false");
       }
     });
-
-    /* CATEGORÍAS */
-
-    async function loadCategories() {
-      try {
-        const response = await fetch(`${API_URL}/categories`);
-
-        if (!response.ok) {
-          throw new Error("No se pudieron cargar las categorías.");
-        }
-
-        const data = await response.json();
-
-        const categories = Array.isArray(data.categories)
-          ? data.categories
-          : [];
-
-        const desktop = document.getElementById("dynamic-categories");
-        const mobile = document.getElementById("mobile-categories");
-
-        desktop.replaceChildren();
-        mobile.replaceChildren();
-
-        categories.forEach(category => {
-          const href = `./?category=${encodeURIComponent(category.id)}`;
-
-          const desktopLink = document.createElement("a");
-          desktopLink.href = href;
-          desktopLink.textContent = category.name.toLowerCase();
-
-          const mobileLink = document.createElement("a");
-          mobileLink.href = href;
-          mobileLink.textContent = category.name.toLowerCase();
-
-          desktop.appendChild(desktopLink);
-          mobile.appendChild(mobileLink);
-        });
-
-      } catch (error) {
-        console.error("Error al cargar categorías:", error);
-      }
-    }
 
     function variantHasStock(variant) {
       return Number(variant?.unlimited_stock) === 1 || Number(variant?.stock) > 0;
@@ -1051,7 +966,6 @@
       }
     }
 
-    loadCategories();
     loadProduct();
   </script>
 
