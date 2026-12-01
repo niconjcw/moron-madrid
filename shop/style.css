@@ -1130,3 +1130,56 @@ a:hover {
   .product-label{animation:none;background-position:50% 0}
 }
 
+/* MOBILE: EVITAR QUE EL CONTENIDO ENSANCHE EL VIEWPORT */
+@media (max-width: 700px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .product-page,
+  .product-details,
+  .product-information,
+  .product-size-guide,
+  .complete-look,
+  .site-footer,
+  .footer-columns,
+  .catalog,
+  .catalog-toolbar {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .product-details,
+  .product-information,
+  .product-size-guide {
+    width: 100%;
+  }
+
+  .product-size-guide {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .product-purchase-benefits {
+    max-width: 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .product-purchase-benefit {
+    min-width: 0;
+  }
+
+  .product-purchase-benefit span {
+    overflow-wrap: anywhere;
+  }
+
+  .footer-column,
+  .footer-bottom {
+    min-width: 0;
+  }
+}
+
