@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="Diseño independiente argentino e indumentaria de autor.">
   <meta name="twitter:image" content="https://moronmadrid.com/sticker.png">
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
-  <link rel="stylesheet" href="style.css?v=20261130-2">
+  <link rel="stylesheet" href="style.css?v=20261201-2">
   <style>
     .product-catalog-toolbar{position:relative;z-index:1;border-bottom:1px solid #fff}
     .product-catalog-toolbar .catalog-categories a{color:#000;text-decoration:none}
@@ -276,6 +276,34 @@
     };
     window.addEventListener("scroll", headerScrollHandler, { passive: true });
     headerScrollHandler();
+
+    function enableProductNameMarquee(name) {
+      if (!name || name.dataset.marqueeReady) return;
+      name.dataset.marqueeReady = "true";
+      const apply = () => {
+        if (window.innerWidth > 700 || !name.isConnected || name.querySelector(".marquee-track")) return;
+        if (name.scrollWidth <= name.clientWidth + 2) return;
+        const label = name.textContent.trim();
+        if (!label) return;
+        name.textContent = "";
+        const track = document.createElement("span");
+        track.className = "marquee-track";
+        const first = document.createElement("span");
+        const second = document.createElement("span");
+        first.textContent = label;
+        second.textContent = label;
+        second.setAttribute("aria-hidden", "true");
+        track.append(first, second);
+        name.appendChild(track);
+        track.style.setProperty("--marquee-duration", Math.max(7, label.length * 0.32) + "s");
+      };
+      requestAnimationFrame(apply);
+      if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(apply);
+        observer.observe(name);
+      }
+    }
+
 
     function formatPrice(price) {
       return "$ " + Number(price).toLocaleString("es-AR");
@@ -1055,6 +1083,7 @@
         info.append(name, price);
         link.append(image, info);
         track.appendChild(link);
+        enableProductNameMarquee(name);
       });
 
       section.append(heading, track);
