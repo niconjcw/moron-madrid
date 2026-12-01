@@ -1892,6 +1892,8 @@ saved.push({size:"",variant_size:"__extra__:"+nextIndex,values:[]});
 renderSizeGuideRows({sizes:saved});
 });
 
+sizeGuideMeasureInputs.forEach(input=>input.addEventListener("input",()=>renderSizeGuideRows()));
+
 function renderSizeGuideRows(guide=null){
 if(!sizeGuideRows)return;
 const previous=new Map();
