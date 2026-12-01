@@ -868,10 +868,7 @@
 
       const shippingCalculator = document.createElement("section");
       shippingCalculator.className = "product-shipping-calculator";
-      shippingCalculator.setAttribute("aria-label", "calcular costo de envío");
-      const shippingTitle = document.createElement("p");
-      shippingTitle.className = "product-shipping-title";
-      shippingTitle.textContent = "calculá el costo de envío";
+      shippingCalculator.setAttribute("aria-label", "calcular envío");
       const shippingRow = document.createElement("div");
       shippingRow.className = "product-shipping-row";
       const postalCodeInput = document.createElement("input");
@@ -883,14 +880,14 @@
       postalCodeInput.setAttribute("aria-label", "código postal");
       const shippingButton = document.createElement("button");
       shippingButton.type = "button";
-      shippingButton.textContent = "calcular";
+      shippingButton.textContent = "calcular envío";
       shippingButton.disabled = true;
       shippingButton.setAttribute("aria-label", "cálculo de envío próximamente");
       shippingRow.append(postalCodeInput, shippingButton);
       const shippingNote = document.createElement("p");
       shippingNote.className = "product-shipping-note";
       shippingNote.textContent = "cálculo de envío próximamente";
-      shippingCalculator.append(shippingTitle, shippingRow, shippingNote);
+      shippingCalculator.append(shippingRow, shippingNote);
 
       const shareButton = document.createElement("button");
       shareButton.type = "button";
