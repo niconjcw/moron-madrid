@@ -7,18 +7,8 @@
 (() => {
   "use strict";
 
-  const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
-
   function renderHeader() {
     const isCatalogPage = Boolean(document.getElementById("catalog"));
-
-    const categoryAll = isCatalogPage
-      ? `<button type="button" class="category-filter active" data-category="all">ver todo</button>`
-      : `<a href="./">ver todo</a>`;
-
-    const mobileCategoryAll = isCatalogPage
-      ? `<button type="button" class="mobile-category active" data-category="all">ver todo</button>`
-      : `<a href="./">ver todo</a>`;
 
     const header = `
       <div class="announcement-bar" style="background-color: #dcd63b;">
@@ -29,18 +19,6 @@
 
         <div class="header-left">
           <a href="./">inicio</a>
-
-          <div class="nav-group">
-            <button class="nav-button" id="products-toggle"
-              type="button" aria-expanded="false">
-              productos <i class="fas fa-angle-down"></i>
-            </button>
-
-            <div class="header-dropdown" id="products-dropdown" hidden>
-              ${categoryAll}
-              <div id="dynamic-categories"></div>
-            </div>
-          </div>
         </div>
 
         <a href="./" class="logo" aria-label="Morón Madrid">
@@ -100,15 +78,6 @@
 
         <a href="./">inicio</a>
 
-        <button class="mobile-section-button" id="mobile-products-toggle"
-          type="button" aria-expanded="false">
-          productos <i class="fas fa-angle-down"></i>
-        </button>
-
-        <div class="mobile-submenu" id="mobile-categories">
-          ${mobileCategoryAll}
-        </div>
-
         <button class="mobile-section-button" id="mobile-info-toggle"
           type="button" aria-expanded="false">
           información <i class="fas fa-angle-down"></i>
@@ -154,19 +123,9 @@
     window.addEventListener("scroll", window.__mmHeaderScrollHandler, { passive: true });
     window.__mmHeaderScrollHandler();
 
-    /*
-      En el catálogo, index.html conserva el control de:
-      - menú desktop
-      - menú mobile
-      - filtros de categorías
-
-      En las páginas internas, este archivo controla el menú.
-    */
-
-    if (!isCatalogPage) {
-      initializeMenu();
-      loadCategoryLinks();
-    }
+    /* El header conserva el menú de información y el menú mobile.
+       Las categorías viven en la barra propia del catálogo. */
+    initializeMenu();
   }
 
   /* =====================================================
@@ -219,92 +178,28 @@
   }
 
   /* =====================================================
-     CATEGORÍAS EN PÁGINAS INTERNAS
-     ===================================================== */
-
-  async function loadCategoryLinks() {
-    const desktop = document.getElementById("dynamic-categories");
-    const mobile = document.getElementById("mobile-categories");
-
-    if (!desktop || !mobile) return;
-
-    try {
-      const response = await fetch(`${API_URL}/categories`);
-
-      if (!response.ok) {
-        throw new Error("No se pudieron cargar las categorías.");
-      }
-
-      const data = await response.json();
-
-      const categories = Array.isArray(data.categories)
-        ? data.categories
-        : [];
-
-      categories.forEach(category => {
-        const href = `./?category=${encodeURIComponent(category.id)}`;
-
-        const desktopLink = document.createElement("a");
-        desktopLink.href = href;
-        desktopLink.textContent = String(category.name).toLowerCase();
-
-        const mobileLink = document.createElement("a");
-        mobileLink.href = href;
-        mobileLink.textContent = String(category.name).toLowerCase();
-
-        desktop.appendChild(desktopLink);
-        mobile.appendChild(mobileLink);
-      });
-
-    } catch (error) {
-      console.error("Error al cargar categorías:", error);
-    }
-  }
-
-  /* =====================================================
      MENÚ DE PÁGINAS INTERNAS
      ===================================================== */
 
   function initializeMenu() {
-    const productsToggle = document.getElementById("products-toggle");
     const infoToggle = document.getElementById("info-toggle");
-
-    const productsDropdown = document.getElementById("products-dropdown");
     const infoDropdown = document.getElementById("info-dropdown");
 
     const mobilePanel = document.getElementById("mobile-panel");
     const mobileMenuButton = document.getElementById("mobile-menu-toggle");
     const mobileCloseButton = document.getElementById("mobile-close");
 
-    /* DESPLEGABLES DESKTOP */
-
-    productsToggle?.addEventListener("click", () => {
-      const opening = productsDropdown.hidden;
-
-      productsDropdown.hidden = !opening;
-      infoDropdown.hidden = true;
-
-      productsToggle.setAttribute("aria-expanded", String(opening));
-      infoToggle.setAttribute("aria-expanded", "false");
-    });
+    /* DESPLEGABLE DE INFORMACIÓN */
 
     infoToggle?.addEventListener("click", () => {
       const opening = infoDropdown.hidden;
-
       infoDropdown.hidden = !opening;
-      productsDropdown.hidden = true;
-
       infoToggle.setAttribute("aria-expanded", String(opening));
-      productsToggle.setAttribute("aria-expanded", "false");
     });
 
     document.addEventListener("click", event => {
-      if (event.target.closest(".nav-group")) return;
-
-      if (productsDropdown) productsDropdown.hidden = true;
+      if (event.target.closest("#info-toggle, #info-dropdown")) return;
       if (infoDropdown) infoDropdown.hidden = true;
-
-      productsToggle?.setAttribute("aria-expanded", "false");
       infoToggle?.setAttribute("aria-expanded", "false");
     });
 
@@ -358,11 +253,6 @@
     }
 
     toggleMobileSection(
-      "mobile-products-toggle",
-      "mobile-categories"
-    );
-
-    toggleMobileSection(
       "mobile-info-toggle",
       "mobile-info-links"
     );
@@ -374,10 +264,7 @@
 
       closeMobileMenu();
 
-      if (productsDropdown) productsDropdown.hidden = true;
       if (infoDropdown) infoDropdown.hidden = true;
-
-      productsToggle?.setAttribute("aria-expanded", "false");
       infoToggle?.setAttribute("aria-expanded", "false");
     });
   }
