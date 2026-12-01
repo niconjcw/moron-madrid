@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Ropa de diseño independiente e indumentaria de autor. Envíos a todo el país.">
   <meta name="twitter:image" content="https://moronmadrid.com/sticker.png">
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
-  <link rel="stylesheet" href="style.css?v=20261130-2">
+  <link rel="stylesheet" href="style.css?v=20261201-2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
@@ -70,6 +70,33 @@ let allProducts = [];
 const urlParams = new URLSearchParams(window.location.search);
 let selectedCategory = urlParams.get("category") || "all";
 let selectedSort = urlParams.get("sort") || "manual";
+
+function enableProductNameMarquee(name) {
+  if (!name || name.dataset.marqueeReady) return;
+  name.dataset.marqueeReady = "true";
+  const apply = () => {
+    if (window.innerWidth > 700 || !name.isConnected || name.querySelector(".marquee-track")) return;
+    if (name.scrollWidth <= name.clientWidth + 2) return;
+    const label = name.textContent.trim();
+    if (!label) return;
+    name.textContent = "";
+    const track = document.createElement("span");
+    track.className = "marquee-track";
+    const first = document.createElement("span");
+    const second = document.createElement("span");
+    first.textContent = label;
+    second.textContent = label;
+    second.setAttribute("aria-hidden", "true");
+    track.append(first, second);
+    name.appendChild(track);
+    track.style.setProperty("--marquee-duration", Math.max(7, label.length * 0.32) + "s");
+  };
+  requestAnimationFrame(apply);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(apply);
+    observer.observe(name);
+  }
+}
 
 function formatPrice(price) {
   return "$ " + Number(price).toLocaleString("es-AR");
@@ -289,6 +316,7 @@ function createProduct(product) {
 
   info.append(name, price);
   article.append(images, info);
+  enableProductNameMarquee(name);
 
   return article;
 }
