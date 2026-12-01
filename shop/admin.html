@@ -63,6 +63,9 @@ button.secondary{background:transparent;color:#000}
 .size-guide-row input{margin:0;min-width:0}
 .size-guide-empty{color:#888;font-size:12px;padding:12px 0}
 @media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{grid-template-columns:55px repeat(4,minmax(0,1fr));gap:5px}.size-guide-row.single-size-guide-row{grid-template-columns:repeat(4,minmax(0,1fr))}.size-guide-row input{padding:9px 5px;font-size:11px}}
+.category-manager-tabs{display:flex;gap:22px;margin:0 0 24px;border-bottom:1px solid #ddd}
+.category-manager-tab{width:auto;margin:0;padding:10px 0;background:transparent;color:#888;border:0;border-bottom:2px solid transparent;font-size:11px}
+.category-manager-tab.active{color:#000;border-bottom-color:#000}
 .category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ddd}
 .category-actions{display:flex;gap:8px}
 .category-actions button{width:auto;min-width:76px;margin:0;padding:9px 12px}
@@ -839,12 +842,6 @@ button{font-size:10px;padding:10px 13px}
 <label for="product-label">Etiqueta del producto</label>
 <select id="product-label" class="category-select">
 <option value="">Sin etiqueta</option>
-<option value="nuevo">nuevo</option>
-<option value="últimas unidades">últimas unidades</option>
-<option value="archivo">archivo</option>
-<option value="re edición">re edición</option>
-<option value="sold out">sold out</option>
-<option value="única">única</option>
 </select>
 
 <!-- CARGA UNIFICADA DE FOTOS -->
@@ -917,6 +914,11 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
 <section id="categories-panel" hidden>
 <div class="category-manager" style="margin-top:0">
+<nav class="category-manager-tabs" aria-label="Administrar categorías y etiquetas">
+<button type="button" class="category-manager-tab active" data-category-manager-tab="category-manager-categories">CATEGORÍAS</button>
+<button type="button" class="category-manager-tab" data-category-manager-tab="category-manager-labels">ETIQUETAS</button>
+</nav>
+<section id="category-manager-categories">
 <h2 style="margin-top:0">Categorías</h2>
 <p class="hint">Creá y administrá las categorías de la tienda. Cada producto puede pertenecer a una sola categoría.</p>
 <div id="categories-list"></div>
@@ -924,6 +926,16 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <input id="new-category-name" type="text" maxlength="80" placeholder="Nueva categoría" required>
 <button type="submit">Agregar</button>
 </form>
+</section>
+<section id="category-manager-labels" hidden>
+<h2 style="margin-top:0">Etiquetas</h2>
+<p class="hint">Creá, renombrá o eliminá las etiquetas que podés asignar a los productos.</p>
+<div id="product-labels-list"></div>
+<form id="product-label-form" class="category-add">
+<input id="new-product-label-name" type="text" maxlength="40" placeholder="Nueva etiqueta" required>
+<button type="submit">Agregar</button>
+</form>
+</section>
 </div>
 </section>
 
@@ -1296,6 +1308,7 @@ let currentImage=null;
 let currentGallery=[];
 let photoItems=[];
 let categories=[];
+let productLabels=[];
 let newsletterSubscribers=[];
 let discountCodes=[];
 let discountProducts=[];
@@ -1321,6 +1334,7 @@ loginSection.hidden=true;
 dashboard.hidden=false;
 setActiveTab("summary-panel");
 await loadCategories();
+await loadProductLabels();
 await loadProducts();
 await loadOrders();
 }
@@ -1383,7 +1397,7 @@ button.addEventListener("click",async()=>{
 const target=button.dataset.productSubtab;
 setProductSubtab(target);
 if(target==="products-list-panel")await loadProducts();
-if(target==="categories-panel")await loadCategories();
+if(target==="categories-panel"){await loadCategories();await loadProductLabels();}
 });
 });
 
@@ -1440,7 +1454,7 @@ function renderAdminSummary(items){
 document.querySelectorAll("[data-go-tab]").forEach(button=>{
   button.addEventListener("click",async()=>{
     const target=button.dataset.goTab;
-    if(["new-product-panel","products-list-panel","categories-panel"].includes(target)){setActiveTab("products-panel");setProductSubtab(target);if(target==="products-list-panel")await loadProducts();if(target==="categories-panel")await loadCategories();return;}
+    if(["new-product-panel","products-list-panel","categories-panel"].includes(target)){setActiveTab("products-panel");setProductSubtab(target);if(target==="products-list-panel")await loadProducts();if(target==="categories-panel"){await loadCategories();await loadProductLabels();}return;}
     setActiveTab(target);
     if(target==="orders-panel")await loadOrders();
     if(target==="products-panel")await loadProducts();
@@ -1936,6 +1950,121 @@ categories=data.categories||[];
 renderCategories();
 renderCategorySelect();
 }
+
+async function loadProductLabels(){
+const response=await fetch(API+"/admin/product-labels",{headers:{Authorization:"Bearer "+token()}});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"No se pudieron cargar las etiquetas.");
+productLabels=data.labels||[];
+renderProductLabels();
+renderProductLabelSelect(document.getElementById("product-label").value);
+}
+
+function renderProductLabelSelect(selectedValue=""){
+const select=document.getElementById("product-label");
+select.replaceChildren();
+const empty=document.createElement("option");
+empty.value="";
+empty.textContent="Sin etiqueta";
+select.append(empty);
+productLabels.forEach(item=>{
+const option=document.createElement("option");
+option.value=item.name;
+option.textContent=item.name;
+select.append(option);
+});
+select.value=selectedValue||"";
+}
+
+function renderProductLabels(){
+const box=document.getElementById("product-labels-list");
+box.replaceChildren();
+if(!productLabels.length){
+const empty=document.createElement("p");
+empty.className="hint";
+empty.textContent="Todavía no hay etiquetas.";
+box.append(empty);
+return;
+}
+productLabels.forEach(item=>{
+const row=document.createElement("div");
+row.className="category-row";
+const name=document.createElement("span");
+name.textContent=item.name;
+const actions=document.createElement("div");
+actions.className="category-actions";
+const edit=document.createElement("button");
+edit.type="button";
+edit.className="secondary";
+edit.textContent="Renombrar";
+edit.addEventListener("click",()=>renameProductLabel(item));
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="secondary";
+remove.textContent="Eliminar";
+remove.addEventListener("click",()=>deleteProductLabel(item));
+actions.append(edit,remove);
+row.append(name,actions);
+box.append(row);
+});
+}
+
+document.querySelectorAll(".category-manager-tab").forEach(button=>{
+button.addEventListener("click",()=>{
+const target=button.dataset.categoryManagerTab;
+["category-manager-categories","category-manager-labels"].forEach(id=>{
+document.getElementById(id).hidden=id!==target;
+});
+document.querySelectorAll(".category-manager-tab").forEach(tab=>{
+tab.classList.toggle("active",tab===button);
+});
+});
+});
+
+async function renameProductLabel(item){
+const name=prompt("Nuevo nombre de la etiqueta:",item.name);
+if(name===null)return;
+const cleanName=name.trim();
+if(!cleanName){message.textContent="El nombre no puede quedar vacío.";return;}
+const response=await fetch(API+"/admin/product-labels/"+item.id,{
+method:"PUT",
+headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+body:JSON.stringify({name:cleanName})
+});
+const data=await response.json();
+if(!response.ok){message.textContent=data.error||"No se pudo renombrar la etiqueta.";return;}
+await loadProductLabels();
+message.textContent="Etiqueta actualizada.";
+}
+
+async function deleteProductLabel(item){
+if(!confirm('¿Eliminar la etiqueta "'+item.name+'"? Los productos que la tengan asignada quedarán sin etiqueta.'))return;
+const response=await fetch(API+"/admin/product-labels/"+item.id,{
+method:"DELETE",
+headers:{Authorization:"Bearer "+token()}
+});
+const data=await response.json();
+if(!response.ok){message.textContent=data.error||"No se pudo eliminar la etiqueta.";return;}
+await loadProductLabels();
+message.textContent="Etiqueta eliminada.";
+}
+
+document.getElementById("product-label-form").addEventListener("submit",async event=>{
+event.preventDefault();
+const input=document.getElementById("new-product-label-name");
+const name=input.value.trim();
+if(!name)return;
+const response=await fetch(API+"/admin/product-labels",{
+method:"POST",
+headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+body:JSON.stringify({name})
+});
+const data=await response.json();
+if(!response.ok){message.textContent=data.error||"No se pudo crear la etiqueta.";return;}
+input.value="";
+await loadProductLabels();
+message.textContent="Etiqueta creada.";
+});
 
 function renderCategorySelect(selectedId=document.getElementById("category").value){
 const select=document.getElementById("category");
