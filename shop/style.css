@@ -595,7 +595,7 @@ a:hover {
 }
 
 .product-details {
-  padding: 5px 40px 5px 20px;
+  padding: 5px 40px 5px 10px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
