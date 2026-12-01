@@ -986,8 +986,12 @@ a:hover {
 
   .product-details {
     padding: var(--page-gutter);
-    min-height: 450px;
+    min-height: 0;
     font-size: .7rem;
+  }
+
+  .product-details .back-link {
+    margin: 12px 0 0;
   }
 
   .product-details h1 {
