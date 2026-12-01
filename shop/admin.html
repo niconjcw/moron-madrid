@@ -2324,7 +2324,7 @@ function extractImportMeasurements(description){
   }
 
   const guideRows=rows.filter(row=>measurementNames.every(name=>row.values[name]!==undefined));
-  const sizeGuide=guideRows.length&&measurementNames.length>=2
+  const sizeGuide=guideRows.length&&measurementNames.length>=3&&measurementNames.length<=4
     ?{measurements:measurementNames,sizes:guideRows.map(row=>({size:row.size,values:measurementNames.map(name=>row.values[name])}))}
     :null;
   const cleaned=lines.filter((line,index)=>!measurementLineIndexes.has(index)).join("\n").trim();
@@ -2594,7 +2594,7 @@ document.getElementById("confirm-product-import").addEventListener("click",async
       productImportExistingSlugs.add(importKey(item.slug));
     }catch(error){
       errors.push(item.name+": "+error.message);
-      break;
+      continue;
     }
   }
   results.textContent="Importación: "+created+" producto(s) creados."+(errors.length?" Error: "+errors.join(" · "):"");
