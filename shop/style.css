@@ -607,7 +607,7 @@ a:hover {
 }
 
 .product-details {
-  padding: 5px 40px 5px 10px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -638,21 +638,46 @@ a:hover {
 
 .product-options {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
   margin-top: 24px;
-  gap: 12px;
+  gap: 1px;
+  background: #fff;
   font-size: .7rem;
 }
 
+.product-options label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .product-options select {
-  padding: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 50%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid #000;
   background: transparent;
   font: inherit;
 }
 
 .product-options button {
-  padding: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 50%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
   background: #000;
   color: #fff;
   border: none;
@@ -925,7 +950,7 @@ a:hover {
   }
 
   .product-details {
-    padding: 35px 20px;
+    padding: 20px;
     min-height: 450px;
     font-size: .7rem;
   }
