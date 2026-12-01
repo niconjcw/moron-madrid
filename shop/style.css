@@ -668,9 +668,10 @@ a:hover {
 }
 
 .product-options select {
-  flex: 1 1 0;
+  flex: 0 0 50%;
   min-width: 0;
   width: 50%;
+  max-width: 50%;
   box-sizing: border-box;
   height: 44px;
   padding: 0 36px 0 12px;
@@ -685,9 +686,10 @@ a:hover {
 }
 
 .product-options button {
-  flex: 1 1 0;
+  flex: 0 0 50%;
   min-width: 0;
   width: 50%;
+  max-width: 50%;
   box-sizing: border-box;
   height: 44px;
   padding: 0 14px;
