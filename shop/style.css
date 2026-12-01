@@ -361,7 +361,7 @@ a:hover {
   font-family: Inter, Arial, sans-serif;
   font-size: .7rem;
   font-weight: 500;
-  border-top: 1px solid #fff;
+  border-top: 0;
 }
 
 .footer-columns {
