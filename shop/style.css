@@ -1185,3 +1185,14 @@ a:hover {
   }
 }
 
+
+/* CATÁLOGO MOBILE: precios en una sola línea y nombres largos en marquesina */
+@media (max-width: 700px) {
+  .product-info { display:flex; align-items:center; gap:8px; min-width:0; overflow:hidden; }
+  .product-info > span:first-child { display:block; flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:clip; }
+  .product-info > span:last-child { flex:0 0 auto; white-space:nowrap; word-break:keep-all; overflow-wrap:normal; }
+  .product-info .marquee-track { display:inline-flex; width:max-content; min-width:max-content; animation:mm-product-marquee var(--marquee-duration,8s) linear infinite; will-change:transform; }
+  .product-info .marquee-track > span { flex:0 0 auto; padding-right:2.5em; white-space:nowrap; }
+  @keyframes mm-product-marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion:reduce) { .product-info .marquee-track { animation:none; } }
+}
