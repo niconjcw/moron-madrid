@@ -180,6 +180,19 @@
     <button
       type="button"
       class="mobile-section-button"
+      id="mobile-products-toggle"
+      aria-expanded="false"
+    >
+      productos <i class="fas fa-angle-down"></i>
+    </button>
+
+    <div class="mobile-submenu" id="mobile-products-links">
+      <a href="./">ver todo</a>
+    </div>
+
+    <button
+      type="button"
+      class="mobile-section-button"
       id="mobile-info-toggle"
       aria-expanded="false"
     >
@@ -294,12 +307,17 @@
         if (!response.ok) throw new Error("No se pudieron cargar las categorías.");
         const data = await response.json();
         const categories = Array.isArray(data.categories) ? data.categories : [];
+        const mobileProductsLinks = document.getElementById("mobile-products-links");
 
         const allLink = document.createElement("a");
         allLink.className = "category-filter";
         allLink.href = "./";
         allLink.textContent = "ver todo";
         productCategoryFilters.appendChild(allLink);
+        if (mobileProductsLinks) {
+          const mobileAllLink = allLink.cloneNode(true);
+          mobileProductsLinks.appendChild(mobileAllLink);
+        }
 
         const categoryOrder = ["accesorios", "partes de arriba", "partes de abajo", "prendas unicas"];
         const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
@@ -313,6 +331,11 @@
           link.href = `./?category=${encodeURIComponent(category.id)}`;
           link.textContent = String(category.name || "").toLowerCase();
           productCategoryFilters.appendChild(link);
+
+          if (mobileProductsLinks) {
+            const mobileLink = link.cloneNode(true);
+            mobileProductsLinks.appendChild(mobileLink);
+          }
         });
       } catch (error) {
         console.error("Error al cargar categorías:", error);
@@ -383,6 +406,7 @@
       });
     }
 
+    toggleMobileSection("mobile-products-toggle", "mobile-products-links");
     toggleMobileSection("mobile-info-toggle", "mobile-info-links");
 
     document.addEventListener("keydown", event => {
