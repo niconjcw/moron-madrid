@@ -642,8 +642,8 @@ a:hover {
   align-items: stretch;
   width: 100%;
   margin-top: 24px;
-  gap: 1px;
-  background: #fff;
+  gap: 0;
+  background: transparent;
   font-size: .7rem;
 }
 
