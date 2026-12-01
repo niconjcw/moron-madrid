@@ -954,6 +954,15 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
+  /* En mobile, completá el look queda inmediatamente debajo de la galería. */
+  .product-page > .complete-look {
+    grid-row: 2;
+  }
+
+  .product-page > .product-details {
+    grid-row: 3;
+  }
+
   .product-details {
     padding: 20px;
     min-height: 450px;
