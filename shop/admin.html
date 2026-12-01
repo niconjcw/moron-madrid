@@ -60,7 +60,7 @@ button.secondary{background:transparent;color:#000}
 .size-guide-row{display:grid;gap:8px;align-items:center;margin-top:10px}
 .size-guide-row strong{font-size:12px;font-weight:500}
 .size-guide-value-wrap{position:relative;min-width:0}.size-guide-row input{margin:0;min-width:0;padding-right:27px}.size-guide-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#777;pointer-events:none}
-.size-guide-empty{color:#888;font-size:12px;padding:12px 0}
+.size-guide-empty{color:#888;font-size:12px;padding:12px 0}.remove-size-guide{width:28px;height:32px;padding:0;margin:0;background:transparent;color:#777;border:0;font-size:18px;justify-self:end}
 @media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{gap:5px}.size-guide-row input{padding:9px 5px;font-size:11px}}
 .category-manager-tabs{display:flex;gap:22px;margin:0 0 24px;border-bottom:1px solid #ddd}
 .category-manager-tab{width:auto;margin:0;padding:10px 0;background:transparent;color:#888;border:0;border-bottom:2px solid transparent;font-size:11px}
@@ -1300,6 +1300,7 @@ const sizesSection=document.getElementById("sizes-section");
 const stockQuantity=document.getElementById("stock-quantity");
 const sizeGuideRows=document.getElementById("size-guide-rows");
 const sizeGuideMeasureInputs=[1,2,3,4].map(index=>document.getElementById("guide-measure-"+index));
+let sizeGuideExcludedSizes=new Set();
 
 let editingId=null;
 let editingSingleVariantId=null;
@@ -1884,17 +1885,17 @@ row.querySelectorAll("input[data-measure]").forEach(input=>values.set(input.data
 previous.set(row.dataset.size,values);
 });
 sizeGuideRows.replaceChildren();
-const variants=Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean);
+const variants=[...new Set(Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean))];
 const guideMap=new Map((guide?.sizes||[]).map(item=>[String(item.size),item.values||[]]));
 const singleSizeMode=noSizesCheckbox.checked;
-const guideSizes=singleSizeMode?["Único"]:variants;
+const guideSizes=(singleSizeMode?["Único"]:variants).filter(size=>!sizeGuideExcludedSizes.has(String(size)));
 const activeIndexes=sizeGuideMeasureInputs.map((input,index)=>input.value.trim()?index:-1).filter(index=>index>=0);
 if(!guideSizes.length){
 const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles o activá «Este producto no lleva talle» para cargar sus medidas.";sizeGuideRows.append(empty);return;
 }
 guideSizes.forEach(size=>{
 const row=document.createElement("div");row.className="size-guide-row";row.dataset.size=size;
-const columns=activeIndexes.length+(singleSizeMode?0:1);
+const columns=activeIndexes.length+(singleSizeMode?0:1)+1;
 row.style.gridTemplateColumns="repeat("+columns+",minmax(0,1fr))";
 if(!singleSizeMode){
 const title=document.createElement("strong");title.textContent=size;row.append(title);
@@ -1908,12 +1909,16 @@ input.value=String(previousValue||"").replace(/\s*cm\s*$/i,"");
 const unit=document.createElement("span");unit.className="size-guide-unit";unit.textContent="cm";
 wrap.append(input,unit);row.append(wrap);
 });
+const remove=document.createElement("button");remove.type="button";remove.className="remove-size-guide";remove.textContent="×";remove.title="Quitar talle de la guía de medidas";remove.setAttribute("aria-label","Quitar "+size+" de la guía de medidas");remove.addEventListener("click",()=>{sizeGuideExcludedSizes.add(String(size));row.remove();if(!sizeGuideRows.querySelector(".size-guide-row")){const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="No hay talles incluidos en la guía de medidas.";sizeGuideRows.append(empty);}});row.append(remove);
 sizeGuideRows.append(row);
 });
 }
 
 function setSizeGuide(guide){
 sizeGuideMeasureInputs.forEach((input,index)=>input.value=guide?.measurements?.[index]||"");
+const variants=[...new Set(Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean))];
+const included=new Set((guide?.sizes||[]).map(item=>String(item.size)));
+sizeGuideExcludedSizes=new Set(guide?variants.filter(size=>!included.has(size)):[]);
 renderSizeGuideRows(guide||null);
 }
 
@@ -2890,6 +2895,7 @@ document.getElementById("photos").value="";
 
 variantsContainer.replaceChildren();
 sizeGuideMeasureInputs.forEach(input=>input.value="");
+sizeGuideExcludedSizes=new Set();
 sizeGuideRows.replaceChildren();
 noSizesCheckbox.checked=false;
 stockQuantity.value="∞";
