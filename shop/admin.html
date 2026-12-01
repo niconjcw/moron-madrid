@@ -60,7 +60,7 @@ button.secondary{background:transparent;color:#000}
 .size-guide-row{display:grid;gap:8px;align-items:center;margin-top:10px}
 .size-guide-row strong{font-size:12px;font-weight:500}.size-guide-size{width:100%;min-width:0;margin:0;padding:9px 6px;font-size:12px;font-weight:500;background:#fff;border:1px solid #ccc}
 .size-guide-value-wrap{position:relative;min-width:0}.size-guide-row input{margin:0;min-width:0;padding-right:27px}.size-guide-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#777;pointer-events:none}
-.size-guide-empty{color:#888;font-size:12px;padding:12px 0}.remove-size-guide{width:28px;height:32px;padding:0;margin:0;background:transparent;color:#777;border:0;font-size:18px;justify-self:end}
+.size-guide-empty{color:#888;font-size:12px;padding:12px 0}.size-guide-add-row{width:auto;margin:12px 0 0;padding:9px 13px}.remove-size-guide{width:28px;height:32px;padding:0;margin:0;background:transparent;color:#777;border:0;font-size:18px;justify-self:end}
 @media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{gap:5px}.size-guide-row input{padding:9px 5px;font-size:11px}}
 .category-manager-tabs{display:flex;gap:22px;margin:0 0 24px;border-bottom:1px solid #ddd}
 .category-manager-tab{width:auto;margin:0;padding:10px 0;background:transparent;color:#888;border:0;border-bottom:2px solid transparent;font-size:11px}
@@ -887,6 +887,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
   <div><label for="guide-measure-4">Medida 4</label><input id="guide-measure-4" type="text" maxlength="40" placeholder="Opcional"></div>
 </div>
 <div id="size-guide-rows" class="size-guide-rows"></div>
+<button type="button" id="add-size-guide-row" class="secondary size-guide-add-row">+ Agregar línea</button>
 <p class="hint">Las medidas se expresan en centímetros. Si no completás ninguna medida, la guía no aparecerá en la tienda.</p>
 </div>
 
@@ -1878,6 +1879,19 @@ if(values.some(Boolean))rows.push({size,variant_size:variantSize,values});
 return {measurements:activeIndexes.map(index=>measures[index]),sizes:rows};
 }
 
+document.getElementById("add-size-guide-row")?.addEventListener("click",()=>{
+const rows=[...sizeGuideRows.querySelectorAll(".size-guide-row")];
+const existingExtras=rows.filter(row=>String(row.dataset.variantSize||"").startsWith("__extra__:"));
+const nextIndex=existingExtras.reduce((max,row)=>Math.max(max,Number(String(row.dataset.variantSize).split(":")[1])||0),0)+1;
+const saved=rows.map(row=>({
+size:row.dataset.size,
+variant_size:row.dataset.variantSize,
+values:sizeGuideMeasureInputs.map((input,index)=>row.querySelector('[data-measure="'+index+'"]')?.value||"")
+}));
+saved.push({size:"",variant_size:"__extra__:"+nextIndex,values:[]});
+renderSizeGuideRows({sizes:saved});
+});
+
 function renderSizeGuideRows(guide=null){
 if(!sizeGuideRows)return;
 const previous=new Map();
@@ -1888,33 +1902,49 @@ previous.set(row.dataset.variantSize||row.dataset.size,{label:row.dataset.size,v
 });
 sizeGuideRows.replaceChildren();
 const variants=[...new Set(Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean))];
-const guideMap=new Map((guide?.sizes||[]).map((item,index)=>[String(item.variant_size||variants[index]||item.size),item]));
+const guideItems=guide?.sizes||[];
+const guideMap=new Map(guideItems.map((item,index)=>[String(item.variant_size||variants[index]||item.size),item]));
 const singleSizeMode=noSizesCheckbox.checked;
 const guideSizes=(singleSizeMode?["Único"]:variants).filter(size=>!sizeGuideExcludedSizes.has(String(size)));
+const extraItems=guideItems.filter(item=>String(item.variant_size||"").startsWith("__extra__:"));
 const activeIndexes=sizeGuideMeasureInputs.map((input,index)=>input.value.trim()?index:-1).filter(index=>index>=0);
-if(!guideSizes.length){
-const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles o activá «Este producto no lleva talle» para cargar sus medidas.";sizeGuideRows.append(empty);return;
+if(!guideSizes.length&&!extraItems.length){
+const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles o activá «Este producto no lleva talle» para cargar sus medidas.";sizeGuideRows.append(empty);
 }
-guideSizes.forEach(size=>{
-const row=document.createElement("div");row.className="size-guide-row";row.dataset.size=size;row.dataset.variantSize=size;
+const appendRow=(key,defaultLabel,saved,isExtra=false)=>{
+const row=document.createElement("div");row.className="size-guide-row";row.dataset.variantSize=key;
 const columns=activeIndexes.length+(singleSizeMode?0:1)+1;
 row.style.gridTemplateColumns="repeat("+columns+",minmax(0,1fr))";
-const saved=guideMap.has(size)?guideMap.get(size):(previous.get(size)||{label:size,values:new Map()});
-row.dataset.size=String(saved.label||size);
-if(!singleSizeMode){
-const title=document.createElement("input");title.type="text";title.className="size-guide-size";title.value=String(saved.label||size);title.setAttribute("aria-label","Nombre del talle en la guía");title.addEventListener("input",()=>{row.dataset.size=title.value.trim()||size;});row.append(title);
+const prior=previous.get(key);
+const item=saved||(prior?{size:prior.label,values:prior.values}:null);
+const label=String(item?.size||defaultLabel);
+row.dataset.size=label;
+if(!singleSizeMode||isExtra){
+const title=document.createElement("input");title.type="text";title.className="size-guide-size";title.value=label;title.placeholder=isExtra?"Nombre de la línea":"Nombre del talle";title.setAttribute("aria-label",isExtra?"Nombre de la línea":"Nombre del talle en la guía");title.addEventListener("input",()=>{row.dataset.size=title.value.trim()||defaultLabel;});row.append(title);
 }
 activeIndexes.forEach((index,position)=>{
 const wrap=document.createElement("div");wrap.className="size-guide-value-wrap";
-const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(position+1));input.dataset.measure=String(index);
-const savedValues=saved.values||saved;
+const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode&&!isExtra?"Medida ":label+" medida ")+(position+1));input.dataset.measure=String(index);
+const savedValues=item?.values||item||{};
 const previousValue=savedValues instanceof Map?savedValues.get(String(index)):savedValues[position];
 input.value=String(previousValue||"").replace(/\s*cm\s*$/i,"");
 const unit=document.createElement("span");unit.className="size-guide-unit";unit.textContent="cm";
 wrap.append(input,unit);row.append(wrap);
 });
-const remove=document.createElement("button");remove.type="button";remove.className="remove-size-guide";remove.textContent="×";remove.title="Quitar talle de la guía de medidas";remove.setAttribute("aria-label","Quitar "+size+" de la guía de medidas");remove.addEventListener("click",()=>{sizeGuideExcludedSizes.add(String(size));row.remove();if(!sizeGuideRows.querySelector(".size-guide-row")){const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="No hay talles incluidos en la guía de medidas.";sizeGuideRows.append(empty);}});row.append(remove);
+const remove=document.createElement("button");remove.type="button";remove.className="remove-size-guide";remove.textContent="×";remove.title=isExtra?"Eliminar línea adicional":"Quitar talle de la guía de medidas";remove.setAttribute("aria-label",remove.title);remove.addEventListener("click",()=>{
+if(isExtra){row.remove();}
+else{sizeGuideExcludedSizes.add(String(defaultLabel));row.remove();}
+if(!sizeGuideRows.querySelector(".size-guide-row")){const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="No hay líneas en la guía de medidas.";sizeGuideRows.append(empty);}
+});row.append(remove);
 sizeGuideRows.append(row);
+};
+guideSizes.forEach(size=>{
+const saved=guideMap.get(size)||(previous.get(size)?{size:previous.get(size).label,values:previous.get(size).values}:null);
+appendRow(size,size,saved,false);
+});
+extraItems.forEach((item,index)=>{
+const key=String(item.variant_size);
+appendRow(key,item.size||("Línea "+(index+1)),item,true);
 });
 }
 
