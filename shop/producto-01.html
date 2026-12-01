@@ -38,6 +38,11 @@
     .size-guide-table thead th{font-weight:500;color:#777}
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
+    .product-options.without-size-selector button{flex:1 1 100%;width:100%;max-width:100%}
+    .product-purchase-benefits{display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:.68rem;line-height:1.3}
+    .product-purchase-benefit{display:flex;align-items:center;gap:9px}
+    .product-purchase-benefit i{width:13px;text-align:center;font-size:.72rem}
+    @media(max-width:700px){.product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}}
 
     /* COMPLETA EL LOOK: CONTINUIDAD DEL CATÁLOGO */
     .complete-look{grid-column:1/-1;width:100%;max-width:100%;margin:0;padding:0px 0 0;box-sizing:border-box;border-top:1px solid #fff}
@@ -788,6 +793,8 @@
         options.append(label, sizeSelect);
       }
 
+      if (!sizeSelect) options.classList.add("without-size-selector");
+
       /* COMPRAR */
 
       const buyButton = document.createElement("button");
@@ -840,6 +847,10 @@
 
       options.appendChild(buyButton);
 
+      const purchaseBenefits = document.createElement("div");
+      purchaseBenefits.className = "product-purchase-benefits";
+      purchaseBenefits.innerHTML = '<div class="product-purchase-benefit"><i class="fas fa-truck" aria-hidden="true"></i><span>envíos a todo el país</span></div><div class="product-purchase-benefit"><i class="far fa-credit-card" aria-hidden="true"></i><span>3 cuotas sin interés</span></div><div class="product-purchase-benefit"><i class="fas fa-percent" aria-hidden="true"></i><span>5% de descuento por transferencia</span></div>';
+
       /* VOLVER */
 
       const back = document.createElement("a");
@@ -847,7 +858,7 @@
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      details.append(heading, information, options, back);
+      details.append(heading, information, options, purchaseBenefits, back);
       page.append(gallery, details);
       renderCompleteLook(product, window.__mmAllProducts || []);
     }
