@@ -69,7 +69,7 @@ const dynamicCategories = document.getElementById("dynamic-categories");
 let allProducts = [];
 const urlParams = new URLSearchParams(window.location.search);
 let selectedCategory = urlParams.get("category") || "all";
-let selectedSort = "manual";
+let selectedSort = urlParams.get("sort") || "manual";
 
 function formatPrice(price) {
   return "$ " + Number(price).toLocaleString("es-AR");
