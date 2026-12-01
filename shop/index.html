@@ -115,7 +115,8 @@ function isProductOutOfStock(product) {
   return getProductAvailableStock(product) <= 0;
 }
 
-function isLastUnitsLabel(label) {
+function isLastUnitsLabel(label, labelId) {
+  if (labelId) return labelId === "ultimas-unidades";
   return String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "") === "ultimas unidades";
 }
 
@@ -158,7 +159,7 @@ function createProduct(product) {
   /* ETIQUETA EDITORIAL: ÚLTIMAS UNIDADES SOLO CON 1 O 2 UNIDADES */
   const availableStock = getProductAvailableStock(product);
   const showProductLabel = product.label && (
-    !isLastUnitsLabel(product.label) ||
+    !isLastUnitsLabel(product.label, product.label_id) ||
     (availableStock > 0 && availableStock <= 2)
   );
 
