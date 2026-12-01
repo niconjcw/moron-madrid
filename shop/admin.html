@@ -57,12 +57,11 @@ button.secondary{background:transparent;color:#000}
 .variant-empty{color:#777;font-size:12px;margin:15px 0}
 .guide-measure-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .guide-measure-fields input{margin:0;min-width:0}
-.size-guide-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:center;margin-top:10px}
-.size-guide-row.single-size-guide-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.size-guide-row{display:grid;gap:8px;align-items:center;margin-top:10px}
 .size-guide-row strong{font-size:12px;font-weight:500}
 .size-guide-value-wrap{position:relative;min-width:0}.size-guide-row input{margin:0;min-width:0;padding-right:27px}.size-guide-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#777;pointer-events:none}
 .size-guide-empty{color:#888;font-size:12px;padding:12px 0}
-@media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.size-guide-row.single-size-guide-row{grid-template-columns:repeat(4,minmax(0,1fr))}.size-guide-row input{padding:9px 5px;font-size:11px}}
+@media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{gap:5px}.size-guide-row input{padding:9px 5px;font-size:11px}}
 .category-manager-tabs{display:flex;gap:22px;margin:0 0 24px;border-bottom:1px solid #ddd}
 .category-manager-tab{width:auto;margin:0;padding:10px 0;background:transparent;color:#888;border:0;border-bottom:2px solid transparent;font-size:11px}
 .category-manager-tab.active{color:#000;border-bottom-color:#000}
@@ -1880,28 +1879,35 @@ function renderSizeGuideRows(guide=null){
 if(!sizeGuideRows)return;
 const previous=new Map();
 sizeGuideRows.querySelectorAll(".size-guide-row").forEach(row=>{
-previous.set(row.dataset.size,[...row.querySelectorAll("input")].map(input=>input.value));
+const values=new Map();
+row.querySelectorAll("input[data-measure]").forEach(input=>values.set(input.dataset.measure,input.value));
+previous.set(row.dataset.size,values);
 });
 sizeGuideRows.replaceChildren();
 const variants=Array.from(variantsContainer.children).map(row=>row.querySelector(".variant-size")?.value.trim()).filter(Boolean);
 const guideMap=new Map((guide?.sizes||[]).map(item=>[String(item.size),item.values||[]]));
 const singleSizeMode=noSizesCheckbox.checked;
 const guideSizes=singleSizeMode?["Único"]:variants;
+const activeIndexes=sizeGuideMeasureInputs.map((input,index)=>input.value.trim()?index:-1).filter(index=>index>=0);
 if(!guideSizes.length){
 const empty=document.createElement("p");empty.className="size-guide-empty";empty.textContent="Agregá talles o activá «Este producto no lleva talle» para cargar sus medidas.";sizeGuideRows.append(empty);return;
 }
 guideSizes.forEach(size=>{
-const row=document.createElement("div");row.className="size-guide-row"+(singleSizeMode?" single-size-guide-row":"");row.dataset.size=size;
+const row=document.createElement("div");row.className="size-guide-row";row.dataset.size=size;
+const columns=activeIndexes.length+(singleSizeMode?0:1);
+row.style.gridTemplateColumns="repeat("+columns+",minmax(0,1fr))";
 if(!singleSizeMode){
 const title=document.createElement("strong");title.textContent=size;row.append(title);
 }
-const saved=guideMap.has(size)?guideMap.get(size):(previous.get(size)||[]);
-for(let index=0;index<4;index++){
+const saved=guideMap.has(size)?guideMap.get(size):(previous.get(size)||new Map());
+activeIndexes.forEach((index,position)=>{
 const wrap=document.createElement("div");wrap.className="size-guide-value-wrap";
-const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(index+1));input.dataset.measure=String(index);input.value=String(saved[index]||"").replace(/\s*cm\s*$/i,"");
+const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(position+1));input.dataset.measure=String(index);
+const previousValue=saved instanceof Map?saved.get(String(index)):saved[position];
+input.value=String(previousValue||"").replace(/\s*cm\s*$/i,"");
 const unit=document.createElement("span");unit.className="size-guide-unit";unit.textContent="cm";
 wrap.append(input,unit);row.append(wrap);
-}
+});
 sizeGuideRows.append(row);
 });
 }
