@@ -19,6 +19,18 @@
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
   <link rel="stylesheet" href="style.css?v=20261130-1">
   <style>
+    .product-catalog-toolbar{border-bottom:1px solid #fff}
+    .product-catalog-toolbar .catalog-sort .header-dropdown{display:flex;flex-direction:column;gap:14px}
+    .product-catalog-toolbar .catalog-sort .header-dropdown[hidden]{display:none!important}
+    .product-catalog-toolbar .catalog-sort .header-dropdown a{color:#000;text-decoration:none;font-size:.7rem;font-weight:500;white-space:nowrap}
+    .product-catalog-toolbar .catalog-sort .header-dropdown a:hover{opacity:.65}
+    .product-catalog-toolbar .catalog-categories a{color:#000;text-decoration:none}
+    @media(max-width:700px){
+      .product-catalog-toolbar{gap:14px;padding:10px 14px 8px}
+      .product-catalog-toolbar .catalog-categories{gap:16px}
+      .product-catalog-toolbar .catalog-categories a{font-size:.65rem}
+      .product-catalog-toolbar .catalog-sort .nav-button{font-size:.65rem}
+    }
     .product-information{margin:22px 0 28px}
     .product-information .product-description{margin:16px 0 0}
     .product-information-tabs{display:flex;gap:22px;border-bottom:0;margin-bottom:16px}
@@ -180,6 +192,21 @@
 
   </nav>
 
+  <div class="catalog-toolbar product-catalog-toolbar">
+    <nav class="catalog-categories" id="product-category-filters" aria-label="categorías del catálogo"></nav>
+    <div class="catalog-sort nav-group">
+      <button class="nav-button" id="product-sort-toggle" type="button" aria-expanded="false">
+        ordenar por <i class="fas fa-angle-down"></i>
+      </button>
+      <div class="header-dropdown" id="product-sort-dropdown" hidden>
+        <a href="./?sort=price-asc">precio bajo a alto</a>
+        <a href="./?sort=price-desc">precio alto a bajo</a>
+        <a href="./?sort=newest">más nuevo primero</a>
+        <a href="./?sort=oldest">más viejo primero</a>
+      </div>
+    </div>
+  </div>
+
   <!-- /* PRODUCTO */ -->
   <main class="product-page" id="product-page">
     <p id="loading-message">cargando producto...</p>
@@ -265,6 +292,58 @@
 
     updateFooterClock();
     setInterval(updateFooterClock, 1000);
+
+    /* BARRA DE CATEGORÍAS Y ORDEN DEL CATÁLOGO */
+    const productCategoryFilters = document.getElementById("product-category-filters");
+    const productSortToggle = document.getElementById("product-sort-toggle");
+    const productSortDropdown = document.getElementById("product-sort-dropdown");
+
+    productSortToggle?.addEventListener("click", () => {
+      const opening = productSortDropdown.hidden;
+      productSortDropdown.hidden = !opening;
+      productSortToggle.setAttribute("aria-expanded", String(opening));
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".product-catalog-toolbar .catalog-sort")) {
+        if (productSortDropdown) productSortDropdown.hidden = true;
+        productSortToggle?.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    async function loadProductCategoryFilters() {
+      if (!productCategoryFilters) return;
+      try {
+        const response = await fetch(`${API_URL}/categories`);
+        if (!response.ok) throw new Error("No se pudieron cargar las categorías.");
+        const data = await response.json();
+        const categories = Array.isArray(data.categories) ? data.categories : [];
+
+        const allLink = document.createElement("a");
+        allLink.className = "category-filter";
+        allLink.href = "./";
+        allLink.textContent = "ver todo";
+        productCategoryFilters.appendChild(allLink);
+
+        const categoryOrder = ["accesorios", "partes de arriba", "partes de abajo", "prendas unicas"];
+        const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+        categories.sort((a, b) => {
+          const ai = categoryOrder.indexOf(normalize(a.name));
+          const bi = categoryOrder.indexOf(normalize(b.name));
+          return (ai < 0 ? categoryOrder.length : ai) - (bi < 0 ? categoryOrder.length : bi);
+        }).forEach(category => {
+          const link = document.createElement("a");
+          link.className = "category-filter";
+          link.href = `./?category=${encodeURIComponent(category.id)}`;
+          link.textContent = String(category.name || "").toLowerCase();
+          productCategoryFilters.appendChild(link);
+        });
+      } catch (error) {
+        console.error("Error al cargar categorías:", error);
+      }
+    }
+
+    loadProductCategoryFilters();
 
     /* MENÚ DESKTOP */
 
