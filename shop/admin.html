@@ -60,7 +60,7 @@ button.secondary{background:transparent;color:#000}
 .size-guide-row{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-top:10px}
 .size-guide-row.single-size-guide-row{grid-template-columns:repeat(4,minmax(0,1fr))}
 .size-guide-row strong{font-size:12px;font-weight:500}
-.size-guide-row input{margin:0;min-width:0}
+.size-guide-value-wrap{position:relative;min-width:0}.size-guide-row input{margin:0;min-width:0;padding-right:27px}.size-guide-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#777;pointer-events:none}
 .size-guide-empty{color:#888;font-size:12px;padding:12px 0}
 @media(max-width:650px){.guide-measure-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.size-guide-row{grid-template-columns:55px repeat(4,minmax(0,1fr));gap:5px}.size-guide-row.single-size-guide-row{grid-template-columns:repeat(4,minmax(0,1fr))}.size-guide-row input{padding:9px 5px;font-size:11px}}
 .category-manager-tabs{display:flex;gap:22px;margin:0 0 24px;border-bottom:1px solid #ddd}
@@ -1897,7 +1897,10 @@ const title=document.createElement("strong");title.textContent=size;row.append(t
 }
 const saved=guideMap.has(size)?guideMap.get(size):(previous.get(size)||[]);
 for(let index=0;index<4;index++){
-const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(index+1));input.dataset.measure=String(index);input.value=saved[index]||"";row.append(input);
+const wrap=document.createElement("div");wrap.className="size-guide-value-wrap";
+const input=document.createElement("input");input.type="text";input.inputMode="decimal";input.placeholder="—";input.setAttribute("aria-label",(singleSizeMode?"Medida ":size+" medida ")+(index+1));input.dataset.measure=String(index);input.value=String(saved[index]||"").replace(/\s*cm\s*$/i,"");
+const unit=document.createElement("span");unit.className="size-guide-unit";unit.textContent="cm";
+wrap.append(input,unit);row.append(wrap);
 }
 sizeGuideRows.append(row);
 });
