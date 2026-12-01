@@ -482,25 +482,18 @@ a:hover {
 }
 
 .footer-clock {
-  position: absolute;
-  right: var(--page-gutter);
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
-  margin: 0;
+  position: static;
+  transform: none;
+  margin: 0 0 0 auto;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 700px) {
   .footer-bottom {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    align-items: center;
     width: 100%;
-  }
-
-  .footer-clock {
-    right: var(--page-gutter);
   }
 }
 /* FOOTER MOBILE */
