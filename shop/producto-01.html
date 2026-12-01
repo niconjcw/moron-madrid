@@ -730,11 +730,6 @@
 
       const heading = document.createElement("div");
 
-      const category = document.createElement("a");
-category.className = "product-category";
-category.href = `index.html?category=${encodeURIComponent(product.category_id)}`;
-category.textContent = `/${product.category_name || ""}`;
-      
       const title = document.createElement("h1");
       title.textContent = product.name;
 
@@ -742,7 +737,7 @@ category.textContent = `/${product.category_name || ""}`;
       price.className = "product-price";
       price.textContent = formatPrice(product.price);
 
-      heading.append(category, title, price);
+      heading.append(title, price);
 
       /* DESCRIPCIÓN Y MEDIDAS */
 
