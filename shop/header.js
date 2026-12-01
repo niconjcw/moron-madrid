@@ -78,6 +78,15 @@
 
         <a href="./">inicio</a>
 
+        <button class="mobile-section-button" id="mobile-products-toggle"
+          type="button" aria-expanded="false">
+          productos <i class="fas fa-angle-down"></i>
+        </button>
+
+        <div class="mobile-submenu" id="mobile-products-links">
+          <a href="./">ver todo</a>
+        </div>
+
         <button class="mobile-section-button" id="mobile-info-toggle"
           type="button" aria-expanded="false">
           información <i class="fas fa-angle-down"></i>
@@ -256,6 +265,52 @@
       "mobile-info-toggle",
       "mobile-info-links"
     );
+
+    toggleMobileSection(
+      "mobile-products-toggle",
+      "mobile-products-links"
+    );
+
+    /* CATEGORÍAS DINÁMICAS DEL CATÁLOGO */
+    async function loadMobileCategories() {
+      const submenu = document.getElementById("mobile-products-links");
+      if (!submenu) return;
+
+      try {
+        const response = await fetch("https://moron-madrid-api.moronmadrid.workers.dev/categories");
+        if (!response.ok) throw new Error("No se pudieron cargar las categorías.");
+        const data = await response.json();
+        const categories = Array.isArray(data.categories) ? data.categories : [];
+
+        const categoryOrder = [
+          "accesorios",
+          "partes de arriba",
+          "partes de abajo",
+          "prendas unicas"
+        ];
+        const normalize = value => String(value || "")
+          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+          .toLowerCase().trim();
+
+        categories.sort((a, b) => {
+          const indexA = categoryOrder.indexOf(normalize(a.name));
+          const indexB = categoryOrder.indexOf(normalize(b.name));
+          return (indexA < 0 ? categoryOrder.length : indexA) -
+            (indexB < 0 ? categoryOrder.length : indexB);
+        });
+
+        categories.forEach(category => {
+          const link = document.createElement("a");
+          link.href = "./?category=" + encodeURIComponent(category.id);
+          link.textContent = String(category.name || "").toLowerCase();
+          submenu.appendChild(link);
+        });
+      } catch (error) {
+        console.error("Error al cargar categorías del menú mobile:", error);
+      }
+    }
+
+    loadMobileCategories();
 
     /* CERRAR CON ESCAPE */
 
