@@ -3068,6 +3068,7 @@ message.textContent=wasEditing
 
 resetForm();
 await loadProducts();
+if(wasEditing)setProductSubtab("products-list-panel");
 
 }catch(error){
 message.textContent=error.message||"Ocurrió un error.";
