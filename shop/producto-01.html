@@ -27,6 +27,13 @@
       .product-catalog-toolbar .catalog-categories a{font-size:.65rem}
     }
     .product-information{margin:22px 0 28px}
+    .product-details{height:100%;min-height:0;box-sizing:border-box;overflow:hidden}
+    .product-information{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+    .product-information-tabs{flex:0 0 auto}
+    .product-information-panel:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+    .product-information .product-size-guide{overflow:auto}
+    .product-options,.product-shipping-calculator,.product-purchase-benefits,.back-link{flex-shrink:0}
+    .back-link{margin:48px 0 0}
     .product-information .product-description{margin:16px 0 0}
     .product-information-tabs{display:flex;gap:22px;border-bottom:0;margin-bottom:16px}
     .product-information-tab{width:auto;margin:0;padding:0 0 2px;background:transparent;color:#888;border:0;border-bottom:1px solid transparent;font:inherit;font-size:12px;letter-spacing:.02em;line-height:1.2}
@@ -55,6 +62,7 @@
     .product-share-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:18px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:.68rem;cursor:pointer;text-transform:lowercase}
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
+      .product-details{height:min(78vh,680px);min-height:420px}
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
       .product-purchase-benefits{gap:3px;font-size:.58rem}
       .product-purchase-benefit{gap:3px}
