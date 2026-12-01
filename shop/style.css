@@ -956,12 +956,12 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
-  /* En mobile, completá el look queda inmediatamente debajo de la galería. */
-  .product-page > .complete-look {
+  /* En mobile, completá el look aparece después de toda la información del producto. */
+  .product-page > .product-details {
     grid-row: 2;
   }
 
-  .product-page > .product-details {
+  .product-page > .complete-look {
     grid-row: 3;
   }
 
