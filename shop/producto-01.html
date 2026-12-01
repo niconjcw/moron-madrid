@@ -49,6 +49,9 @@
     .product-shipping-row input{padding:0 12px;border:1px solid #000;border-right:0;border-radius:0;background:transparent;color:#000}
     .product-shipping-row button{padding:0 14px;border:0;border-radius:0;background:#000;color:#fff;opacity:.45;cursor:not-allowed}
     .product-shipping-note{margin:7px 0 0;font-size:.58rem;line-height:1.4;color:#777}
+    .product-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+    .product-heading-row h1{min-width:0;margin:0}
+    .product-heading-row .product-share-link{flex:0 0 auto;align-self:center;margin:0 0 0 auto;white-space:nowrap}
     .product-share-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:18px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:.68rem;cursor:pointer;text-transform:lowercase}
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
@@ -673,7 +676,11 @@
       price.className = "product-price";
       price.textContent = formatPrice(product.price);
 
-      heading.append(title, price);
+      const titleRow = document.createElement("div");
+      titleRow.className = "product-heading-row";
+      titleRow.append(title);
+
+      heading.append(titleRow, price);
 
       /* DESCRIPCIÓN Y MEDIDAS */
 
@@ -919,6 +926,8 @@
         }
       });
 
+      titleRow.append(shareButton);
+
       /* VOLVER */
 
       const back = document.createElement("a");
@@ -926,7 +935,7 @@
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      details.append(heading, information, options, shippingCalculator, purchaseBenefits, shareButton, back);
+      details.append(heading, information, options, shippingCalculator, purchaseBenefits, back);
       page.append(gallery, details);
       renderCompleteLook(product, window.__mmAllProducts || []);
     }
