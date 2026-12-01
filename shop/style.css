@@ -965,6 +965,19 @@ a:hover {
     grid-row: 3;
   }
 
+  .product-page > .complete-look {
+    grid-row: 3;
+    padding-top: 0;
+  }
+
+  .product-options select,
+  .product-options button {
+    flex: 0 0 50%;
+    width: 50%;
+    max-width: 50%;
+    box-sizing: border-box;
+  }
+
   .product-details {
     padding: 20px;
     min-height: 450px;
