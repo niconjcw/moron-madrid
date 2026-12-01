@@ -42,6 +42,13 @@
     .product-purchase-benefits{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin-top:14px;font-size:.68rem;line-height:1.3}
     .product-purchase-benefit{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
     .product-purchase-benefit i{width:13px;flex:0 0 13px;text-align:center;font-size:.72rem}
+    .product-shipping-calculator{margin-top:18px}
+    .product-shipping-title{margin:0 0 8px;font-size:.68rem;font-weight:500;line-height:1.3}
+    .product-shipping-row{display:flex;width:100%;gap:0}
+    .product-shipping-row input,.product-shipping-row button{flex:0 0 50%;width:50%;min-width:0;max-width:50%;height:44px;box-sizing:border-box;font:inherit;font-size:.68rem}
+    .product-shipping-row input{padding:0 12px;border:1px solid #000;border-right:0;border-radius:0;background:transparent;color:#000}
+    .product-shipping-row button{padding:0 14px;border:0;border-radius:0;background:#000;color:#fff;opacity:.45;cursor:not-allowed}
+    .product-shipping-note{margin:7px 0 0;font-size:.58rem;line-height:1.4;color:#777}
     .product-share-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:18px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:.68rem;cursor:pointer;text-transform:lowercase}
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
@@ -859,6 +866,32 @@
       purchaseBenefits.className = "product-purchase-benefits";
       purchaseBenefits.innerHTML = '<div class="product-purchase-benefit"><i class="fas fa-truck" aria-hidden="true"></i><span>envíos a todo el país</span></div><div class="product-purchase-benefit"><i class="far fa-credit-card" aria-hidden="true"></i><span>3 cuotas sin interés</span></div><div class="product-purchase-benefit"><i class="fas fa-percent" aria-hidden="true"></i><span>5% por transferencia</span></div>';
 
+      const shippingCalculator = document.createElement("section");
+      shippingCalculator.className = "product-shipping-calculator";
+      shippingCalculator.setAttribute("aria-label", "calcular costo de envío");
+      const shippingTitle = document.createElement("p");
+      shippingTitle.className = "product-shipping-title";
+      shippingTitle.textContent = "calculá el costo de envío";
+      const shippingRow = document.createElement("div");
+      shippingRow.className = "product-shipping-row";
+      const postalCodeInput = document.createElement("input");
+      postalCodeInput.type = "text";
+      postalCodeInput.inputMode = "numeric";
+      postalCodeInput.autocomplete = "postal-code";
+      postalCodeInput.maxLength = 8;
+      postalCodeInput.placeholder = "código postal";
+      postalCodeInput.setAttribute("aria-label", "código postal");
+      const shippingButton = document.createElement("button");
+      shippingButton.type = "button";
+      shippingButton.textContent = "calcular";
+      shippingButton.disabled = true;
+      shippingButton.setAttribute("aria-label", "cálculo de envío próximamente");
+      shippingRow.append(postalCodeInput, shippingButton);
+      const shippingNote = document.createElement("p");
+      shippingNote.className = "product-shipping-note";
+      shippingNote.textContent = "cálculo de envío próximamente";
+      shippingCalculator.append(shippingTitle, shippingRow, shippingNote);
+
       const shareButton = document.createElement("button");
       shareButton.type = "button";
       shareButton.className = "product-share-link";
@@ -896,7 +929,7 @@
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      details.append(heading, information, options, purchaseBenefits, shareButton, back);
+      details.append(heading, information, options, purchaseBenefits, shippingCalculator, shareButton, back);
       page.append(gallery, details);
       renderCompleteLook(product, window.__mmAllProducts || []);
     }
