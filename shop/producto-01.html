@@ -839,12 +839,6 @@
       if (isSingleProduct) {
         selectedVariant = variants[0];
 
-        if (!variantHasStock(selectedVariant)) {
-          const stockMessage = document.createElement("p");
-          stockMessage.className = "product-stock";
-          stockMessage.textContent = "sin stock";
-          options.appendChild(stockMessage);
-        }
 
       } else if (variants.length > 0) {
         const label = document.createElement("label");
