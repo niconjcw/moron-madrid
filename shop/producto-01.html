@@ -261,7 +261,7 @@
 
     const page = document.getElementById("product-page");
     const params = new URLSearchParams(window.location.search);
-    const slug = params.get("slug");
+    const pathSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";\n    const slug = params.get("slug") || (pathSlug && pathSlug !== "producto-01.html" ? decodeURIComponent(pathSlug) : "");
 
     const infoDropdown = document.getElementById("info-dropdown");
     const mobilePanel = document.getElementById("mobile-panel");
@@ -958,7 +958,7 @@
       shareButton.setAttribute("aria-label", "compartir producto");
       shareButton.title = "compartir producto";
       shareButton.addEventListener("click", async () => {
-        const shareUrl = `https://moron-madrid-api.moronmadrid.workers.dev/share/${encodeURIComponent(product.slug)}`;
+        const shareUrl = `${window.location.origin}/${encodeURIComponent(product.slug)}`;
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(shareUrl);
@@ -1057,7 +1057,7 @@
       recommendations.forEach(item => {
         const link = document.createElement("a");
         link.className = "complete-look-card";
-        link.href = `producto-01.html?slug=${encodeURIComponent(item.slug)}`;
+        link.href = `/${encodeURIComponent(item.slug)}`;
 
         const image = document.createElement("img");
         image.src = item.image || "";
