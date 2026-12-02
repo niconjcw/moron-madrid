@@ -1111,25 +1111,15 @@ a:hover {
   .catalog-sort .header-dropdown{right:0}
 }
 
-/* ETIQUETAS TRANSPARENTES CON TEXTO EN GRADIENTE ANIMADO */
+/* ETIQUETAS TRANSPARENTES CON TEXTO NEGRO */
 .product-label{
   background:transparent;
-  color:transparent;
-  -webkit-background-clip:text;
-  background-clip:text;
-  background-image:linear-gradient(90deg,#000 0%,#fff 25%,#000 50%,#fff 75%,#000 100%);
-  background-size:250% 100%;
-  animation:product-label-gradient 3.5s linear infinite;
+  color:#000;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  background-image:none;
+  animation:none;
   padding:6px 9px;
-}
-
-@keyframes product-label-gradient{
-  from{background-position:100% 0}
-  to{background-position:0 0}
-}
-
-@media(prefers-reduced-motion:reduce){
-  .product-label{animation:none;background-position:50% 0}
 }
 
 /* MOBILE: EVITAR QUE EL CONTENIDO ENSANCHE EL VIEWPORT */
