@@ -588,6 +588,8 @@
           img.src = url;
           img.alt = product.name + " — vista " + (index + 1);
           img.loading = index < 2 ? "eager" : "lazy";
+          img.style.cursor = "zoom-in";
+          img.addEventListener("click", () => openProductLightbox(index));
 
           img.onerror = () => {
             slide.remove();
