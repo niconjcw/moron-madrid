@@ -179,7 +179,7 @@ function createProduct(product) {
 
   const imageLink = document.createElement("a");
   imageLink.className = "product-image-link";
-  imageLink.href = `producto-01.html?slug=${encodeURIComponent(product.slug)}`;
+  imageLink.href = `${"/"}${encodeURIComponent(product.slug)}`;
   imageLink.setAttribute("aria-label", "Ver " + product.name);
   images.appendChild(imageLink);
 
@@ -306,7 +306,7 @@ function createProduct(product) {
 
   const info = document.createElement("a");
   info.className = "product-info";
-  info.href = `producto-01.html?slug=${encodeURIComponent(product.slug)}`;
+  info.href = `${"/"}${encodeURIComponent(product.slug)}`;
 
   const name = document.createElement("span");
   name.textContent = product.name;
