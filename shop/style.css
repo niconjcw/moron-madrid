@@ -940,7 +940,7 @@ a:hover {
   }
 
   .product-info {
-    padding: 10px var(--page-gutter) 14px;
+    padding: 8px var(--page-gutter) 12px;
     font-size: .7rem;
   }
 
