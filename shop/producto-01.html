@@ -261,7 +261,8 @@
 
     const page = document.getElementById("product-page");
     const params = new URLSearchParams(window.location.search);
-    const pathSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";\n    const slug = params.get("slug") || (pathSlug && pathSlug !== "producto-01.html" ? decodeURIComponent(pathSlug) : "");
+    const pathSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
+    const slug = params.get("slug") || (pathSlug && pathSlug !== "producto-01.html" ? decodeURIComponent(pathSlug) : "");
 
     const infoDropdown = document.getElementById("info-dropdown");
     const mobilePanel = document.getElementById("mobile-panel");
