@@ -27,6 +27,20 @@
       .product-catalog-toolbar .catalog-categories a{font-size:.65rem}
     }
     .product-gallery{box-sizing:border-box;border-right:1px solid #fff}
+
+    .product-image-zoom{position:absolute;top:12px;right:12px;z-index:5;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#111;font-size:14px;cursor:zoom-in}
+    .carousel-slide{position:relative}
+    .product-lightbox{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:5vh 5vw;box-sizing:border-box;background:rgba(245,245,245,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .product-lightbox[hidden]{display:none}
+    .product-lightbox-image{max-width:90vw;max-height:90vh;width:auto;height:auto;object-fit:contain;transform:scale(1);transition:transform .18s ease;user-select:none;-webkit-user-drag:none}
+    .product-lightbox-close,.product-lightbox-arrow,.product-lightbox-zoom{position:absolute;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#111;font-size:18px;cursor:pointer}
+    .product-lightbox-close{top:20px;right:20px;font-size:25px}
+    .product-lightbox-arrow{top:50%;transform:translateY(-50%)}
+    .product-lightbox-prev{left:20px}.product-lightbox-next{right:20px}
+    .product-lightbox-zoom{right:20px;bottom:20px;font-size:15px}
+    .product-lightbox-count{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);font-size:12px;color:#111}
+    @media(max-width:700px){.product-image-zoom{top:10px;right:10px;width:34px;height:34px}.product-lightbox{padding:4vh 3vw}.product-lightbox-image{max-width:94vw;max-height:86vh}.product-lightbox-close{top:12px;right:12px}.product-lightbox-prev{left:8px}.product-lightbox-next{right:8px}.product-lightbox-arrow{width:36px;height:36px}.product-lightbox-zoom{right:12px;bottom:12px}}
+
     .product-information{margin:22px 0 28px}
     .product-details{height:100%;min-height:0;box-sizing:border-box;overflow:hidden}
     .product-information{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
@@ -581,10 +595,108 @@
           };
 
           slide.appendChild(img);
+          const zoomButton = document.createElement("button");
+          zoomButton.type = "button";
+          zoomButton.className = "product-image-zoom";
+          zoomButton.innerHTML = '<i class="fas fa-search-plus" aria-hidden="true"></i>';
+          zoomButton.setAttribute("aria-label", "ampliar imagen " + (index + 1));
+          zoomButton.addEventListener("click", () => openProductLightbox(index));
+          slide.appendChild(zoomButton);
           track.appendChild(slide);
         });
 
         gallery.appendChild(track);
+
+        /* VISOR AMPLIADO */
+        const lightbox = document.createElement("div");
+        lightbox.className = "product-lightbox";
+        lightbox.hidden = true;
+        lightbox.setAttribute("role", "dialog");
+        lightbox.setAttribute("aria-modal", "true");
+        lightbox.setAttribute("aria-label", "galería de imágenes ampliadas");
+        const lightboxImage = document.createElement("img");
+        lightboxImage.className = "product-lightbox-image";
+        const closeLightbox = document.createElement("button");
+        closeLightbox.className = "product-lightbox-close";
+        closeLightbox.type = "button";
+        closeLightbox.textContent = "×";
+        closeLightbox.setAttribute("aria-label", "cerrar");
+        const lightboxPrev = document.createElement("button");
+        lightboxPrev.className = "product-lightbox-arrow product-lightbox-prev";
+        lightboxPrev.type = "button";
+        lightboxPrev.innerHTML = '<i class="fas fa-angle-left"></i>';
+        lightboxPrev.setAttribute("aria-label", "imagen anterior");
+        const lightboxNext = document.createElement("button");
+        lightboxNext.className = "product-lightbox-arrow product-lightbox-next";
+        lightboxNext.type = "button";
+        lightboxNext.innerHTML = '<i class="fas fa-angle-right"></i>';
+        lightboxNext.setAttribute("aria-label", "imagen siguiente");
+        const zoomControl = document.createElement("button");
+        zoomControl.className = "product-lightbox-zoom";
+        zoomControl.type = "button";
+        zoomControl.innerHTML = '<i class="fas fa-search-plus"></i>';
+        zoomControl.setAttribute("aria-label", "acercar imagen");
+        const lightboxCount = document.createElement("span");
+        lightboxCount.className = "product-lightbox-count";
+        lightbox.append(lightboxImage, closeLightbox, lightboxPrev, lightboxNext, zoomControl, lightboxCount);
+        document.body.appendChild(lightbox);
+        let lightboxIndex = 0;
+        let lightboxZoom = 1;
+        function updateLightbox() {
+          lightboxImage.src = uniqueImages[lightboxIndex];
+          lightboxImage.alt = product.name + " — vista " + (lightboxIndex + 1);
+          lightboxImage.style.transform = "scale(" + lightboxZoom + ")";
+          lightboxCount.textContent = (lightboxIndex + 1) + " / " + uniqueImages.length;
+          lightboxPrev.hidden = uniqueImages.length < 2;
+          lightboxNext.hidden = uniqueImages.length < 2;
+          zoomControl.innerHTML = lightboxZoom > 1 ? '<i class="fas fa-search-minus"></i>' : '<i class="fas fa-search-plus"></i>';
+        }
+        function openProductLightbox(index) {
+          lightboxIndex = index;
+          lightboxZoom = 1;
+          updateLightbox();
+          lightbox.hidden = false;
+          document.body.style.overflow = "hidden";
+          closeLightbox.focus();
+        }
+        function hideProductLightbox() {
+          lightbox.hidden = true;
+          document.body.style.overflow = "";
+        }
+        function changeLightboxImage(direction) {
+          lightboxIndex = (lightboxIndex + direction + uniqueImages.length) % uniqueImages.length;
+          lightboxZoom = 1;
+          updateLightbox();
+        }
+        closeLightbox.addEventListener("click", hideProductLightbox);
+        lightboxPrev.addEventListener("click", () => changeLightboxImage(-1));
+        lightboxNext.addEventListener("click", () => changeLightboxImage(1));
+        zoomControl.addEventListener("click", () => {
+          lightboxZoom = lightboxZoom > 1 ? 1 : 2;
+          updateLightbox();
+        });
+        lightbox.addEventListener("click", event => {
+          if (event.target === lightbox) hideProductLightbox();
+        });
+        lightboxImage.addEventListener("dblclick", () => {
+          lightboxZoom = lightboxZoom > 1 ? 1 : 2;
+          updateLightbox();
+        });
+        let lightboxTouchX = 0;
+        lightbox.addEventListener("touchstart", event => {
+          lightboxTouchX = event.changedTouches[0].clientX;
+        }, {passive:true});
+        lightbox.addEventListener("touchend", event => {
+          if (lightboxZoom > 1 || uniqueImages.length < 2) return;
+          const delta = event.changedTouches[0].clientX - lightboxTouchX;
+          if (Math.abs(delta) > 45) changeLightboxImage(delta < 0 ? 1 : -1);
+        }, {passive:true});
+        document.addEventListener("keydown", event => {
+          if (lightbox.hidden) return;
+          if (event.key === "Escape") hideProductLightbox();
+          if (event.key === "ArrowRight") changeLightboxImage(1);
+          if (event.key === "ArrowLeft") changeLightboxImage(-1);
+        });
 
         const controls = document.createElement("div");
         controls.className = "carousel-controls";
