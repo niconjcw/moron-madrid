@@ -1106,8 +1106,8 @@ a:hover {
   .catalog-toolbar{gap:14px;padding:10px 14px 8px}
   .catalog-categories{gap:16px;flex:1 1 auto}
   #dynamic-categories{gap:16px}
-  .catalog-categories .category-filter{font-size:.65rem}
-  .catalog-sort .nav-button{font-size:.65rem}
+  .catalog-categories .category-filter{font-size:.7rem}
+  .catalog-sort .nav-button{font-size:.7rem}
   .catalog-sort .header-dropdown{right:0}
 }
 
