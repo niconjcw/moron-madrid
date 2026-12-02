@@ -1186,3 +1186,54 @@ a:hover {
   @keyframes mm-product-marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
   @media (prefers-reduced-motion:reduce) { .product-info .marquee-track { animation:none; } }
 }
+
+
+/* CATÁLOGO MOBILE: nombre en dos líneas y precio alineado abajo a la derecha */
+@media (max-width: 700px) {
+  .product-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1.2em 1.2em;
+    align-items: end;
+    column-gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .product-info > span:first-child {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: end;
+    display: -webkit-box;
+    min-width: 0;
+    height: 2.4em;
+    overflow: hidden;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.2em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .product-info > span:last-child {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    text-align: right;
+  }
+
+  .product-info .marquee-track {
+    display: block;
+    width: auto;
+    min-width: 0;
+    animation: none;
+    transform: none;
+  }
+
+  .product-info .marquee-track > span {
+    display: none;
+  }
+}
