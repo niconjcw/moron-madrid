@@ -960,7 +960,18 @@
       shareButton.title = "compartir producto";
       shareButton.addEventListener("click", async () => {
         const shareUrl = `${window.location.origin}/${encodeURIComponent(product.slug)}`;
+        const shareData = {
+          title: product.name,
+          text: `${product.name} | Morón Madrid`,
+          url: shareUrl
+        };
+
         try {
+          if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+            await navigator.share(shareData);
+            return;
+          }
+
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(shareUrl);
           } else {
@@ -974,6 +985,7 @@
             temporaryInput.remove();
             if (!copied) throw new Error("No se pudo copiar el enlace.");
           }
+
           shareButton.setAttribute("aria-label", "enlace copiado");
           shareButton.title = "enlace copiado";
           setTimeout(() => {
@@ -981,9 +993,10 @@
             shareButton.title = "compartir producto";
           }, 2200);
         } catch (error) {
-          console.error("No se pudo copiar el enlace:", error);
-          shareButton.setAttribute("aria-label", "no se pudo copiar");
-          shareButton.title = "no se pudo copiar";
+          if (error && error.name === "AbortError") return;
+          console.error("No se pudo compartir el enlace:", error);
+          shareButton.setAttribute("aria-label", "no se pudo compartir");
+          shareButton.title = "no se pudo compartir";
           setTimeout(() => {
             shareButton.setAttribute("aria-label", "compartir producto");
             shareButton.title = "compartir producto";
