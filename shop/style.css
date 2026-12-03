@@ -1310,3 +1310,34 @@ body.shop-home .site-footer::before {
 body.shop-home .product {
   border-bottom: 1px solid #000;
 }
+
+
+/* ALTURA UNIFICADA DE LAS FRANJAS DEL SHOP */
+.announcement-bar,
+.catalog-toolbar,
+body.shop-home .product-info,
+.footer-bottom {
+  height:40px;
+  min-height:40px;
+  box-sizing:border-box;
+}
+.announcement-bar,
+.catalog-toolbar,
+body.shop-home .product-info,
+.footer-bottom {
+  display:flex;
+  align-items:center;
+}
+.announcement-bar { padding-top:0; padding-bottom:0; }
+.catalog-toolbar { padding-top:0; padding-bottom:0; }
+body.shop-home .product-info { padding-top:0; padding-bottom:0; }
+.footer-bottom { padding-top:0; padding-bottom:0; }
+@media (max-width:700px) {
+  .announcement-bar,
+  .catalog-toolbar,
+  body.shop-home .product-info,
+  .footer-bottom {
+    height:40px;
+    min-height:40px;
+  }
+}
