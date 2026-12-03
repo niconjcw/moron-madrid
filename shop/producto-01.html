@@ -1264,10 +1264,10 @@
           if (!rows.length) throw new Error("Mercado Pago no devolvió cuotas disponibles");
           mpRows.innerHTML = "";
           rows.forEach(item => {
-            const labels = item.labels || [];
+            const labels = (item.labels || []).flatMap(label => String(label).split("|"));
             const cft = labels.find(label => /CFT_/i.test(label)) || "CFT: —";
             const tea = labels.find(label => /TEA_/i.test(label)) || "TEA: —";
-            const interest = [cft.replace(/_/g, " ").replace("|", " "), tea.replace(/_/g, " ")]
+            const interest = [cft.replace(/_/g, " "), tea.replace(/_/g, " ")]
               .join(" ");
             const row = document.createElement("tr");
             const cuota = document.createElement("td");
