@@ -170,6 +170,18 @@ a:hover {
   height: 68px;
 }
 
+/* LÍNEA SUPERIOR DEL HEADER AL COMPACTARSE */
+.site-header.is-compact::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #000;
+  pointer-events: none;
+}
+
 .site-header.is-compact .logo {
   width: 60px;
 }
