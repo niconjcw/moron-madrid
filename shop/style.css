@@ -1305,6 +1305,7 @@ body.shop-home .product {
    la línea a todo lo ancho, también debajo de las columnas vacías. */
 body.shop-home .site-footer::before {
   display: block;
+  top: -1px;
 }
 body.shop-home .product {
   border-bottom: 1px solid #000;
