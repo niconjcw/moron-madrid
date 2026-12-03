@@ -40,7 +40,7 @@
     .product-lightbox-count{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);font-size:12px;color:#111}
     @media(max-width:700px){.product-lightbox{padding:4vh 0}.product-lightbox-image{width:100vw;max-width:100vw;max-height:86vh}.product-lightbox-close{top:12px;right:12px}.product-lightbox-prev{left:8px}.product-lightbox-next{right:8px}.product-lightbox-arrow{width:36px;height:36px;background:transparent;color:#fff;font-size:27px}.product-lightbox-zoom{right:12px;bottom:12px}}
 
-    .product-information{margin:22px 0 28px}
+    .product-information{margin:12px 0 20px}
     .product-details{height:100%;min-height:0;box-sizing:border-box;overflow:hidden}
     .product-information{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
     .product-information-tabs{flex:0 0 auto}
@@ -60,8 +60,17 @@
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
     .product-options.without-size-selector button{flex:1 1 100%;width:100%;max-width:100%}
-    .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin-top:7px;font-size:.68rem;line-height:1.4}
-    .product-discounted-price{font-weight:500}
+    .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin:9px 0 0;padding:6px 8px;background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;width:max-content;max-width:100%;box-sizing:border-box}
+    .product-discounted-price,.product-transfer-label{font-weight:500}
+    .product-payment-divider{flex:0 0 auto;width:100%;height:1px;margin:13px 0;background:#fff}
+    .product-installments{flex:0 0 auto;width:100%;margin:0}
+    .product-installments-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:.68rem;text-align:left;cursor:pointer}
+    .product-installments-toggle i{font-size:.7rem;transition:transform .2s ease}
+    .product-installments-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+    .product-installments-content{padding:10px 0 0;font-size:.65rem;line-height:1.6}
+    .product-installments-content[hidden]{display:none}
+    .product-installment-option{display:flex;justify-content:space-between;gap:12px}
+    .product-installment-option span:last-child{white-space:nowrap}
     .product-shipping-benefit{padding:11px 0}
     .product-shipping-calculator{margin-top:18px}
     .product-shipping-title{margin:0 0 8px;font-size:.68rem;font-weight:500;line-height:1.3}
@@ -77,9 +86,13 @@
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
       .product-gallery{border-right:0;border-bottom:1px solid #fff}
-      .product-details{height:min(78vh,680px);min-height:420px}
+      .product-details{height:min(94vh,860px);min-height:620px}
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
-      .product-purchase-benefits{font-size:.62rem}
+      .product-purchase-benefits{font-size:.62rem;gap:4px 7px}
+      .product-information{margin:10px 0 16px}
+      .product-payment-divider{margin:11px 0}
+      .product-installments-toggle{font-size:.65rem}
+      .product-installments-content{font-size:.62rem}
       .product-share-link{margin-top:16px}
     }
 
@@ -1035,8 +1048,10 @@
 
       const discountedPrice = document.createElement("span");
       discountedPrice.className = "product-discounted-price";
+      const transferLabel = document.createElement("span");
+      transferLabel.className = "product-transfer-label";
 
-      purchaseBenefits.appendChild(discountedPrice);
+      purchaseBenefits.append(discountedPrice, transferLabel);
 
       fetch(`${API_URL}/payment-settings`, { method: "GET", cache: "no-store" })
         .then(response => {
@@ -1051,6 +1066,7 @@
 
           const transferPrice = Number(product.price) * (1 - percent / 100);
           discountedPrice.textContent = formatPrice(transferPrice);
+          transferLabel.textContent = `−${percent}% por transferencia`;
           purchaseBenefits.hidden = false;
         })
         .catch(error => {
@@ -1141,7 +1157,47 @@
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      details.append(heading, purchaseBenefits, information, options, shippingCalculator, back);
+      const paymentDividerTop = document.createElement("div");
+      paymentDividerTop.className = "product-payment-divider";
+      paymentDividerTop.setAttribute("aria-hidden", "true");
+
+      const installments = document.createElement("section");
+      installments.className = "product-installments";
+      const installmentsToggle = document.createElement("button");
+      installmentsToggle.type = "button";
+      installmentsToggle.className = "product-installments-toggle";
+      installmentsToggle.setAttribute("aria-expanded", "false");
+      installmentsToggle.innerHTML = '<span>opciones de cuotas</span><i class="fas fa-angle-down" aria-hidden="true"></i>';
+
+      const installmentsContent = document.createElement("div");
+      installmentsContent.className = "product-installments-content";
+      installmentsContent.hidden = true;
+      installmentsContent.innerHTML = `
+        <div class="product-installment-option"><span>Mercado Pago</span><span>hasta 3 cuotas sin interés</span></div>
+        <div class="product-installment-option"><span>Ualá Bis</span><span>hasta 3 cuotas sin interés</span></div>
+      `;
+      installmentsToggle.addEventListener("click", () => {
+        const expanded = installmentsToggle.getAttribute("aria-expanded") === "true";
+        installmentsToggle.setAttribute("aria-expanded", String(!expanded));
+        installmentsContent.hidden = expanded;
+      });
+      installments.append(installmentsToggle, installmentsContent);
+
+      const paymentDividerBottom = document.createElement("div");
+      paymentDividerBottom.className = "product-payment-divider";
+      paymentDividerBottom.setAttribute("aria-hidden", "true");
+
+      details.append(
+        heading,
+        purchaseBenefits,
+        paymentDividerTop,
+        installments,
+        paymentDividerBottom,
+        information,
+        options,
+        shippingCalculator,
+        back
+      );
       page.append(gallery, details);
       renderCompleteLook(product, window.__mmAllProducts || []);
     }
