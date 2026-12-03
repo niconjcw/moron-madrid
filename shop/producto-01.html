@@ -149,6 +149,14 @@
     .product-page .carousel-track{
       background:#000!important;
     }
+    /* Quitar la línea blanca del borde inferior de las imágenes.
+       El único borde inferior visible lo dibuja la galería en negro. */
+    .product-page .carousel-track,
+    .product-page .carousel-slide,
+    .product-page .carousel-slide img{
+      border-bottom:0!important;
+      box-shadow:none!important;
+    }
 
     /* CONTORNO ÚNICO DE LA CAJA DE INFORMACIÓN */
     .product-page > .product-details{
