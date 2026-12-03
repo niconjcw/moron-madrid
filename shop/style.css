@@ -1273,5 +1273,9 @@ body.shop-home .product {
 
 /* INICIO: la última línea del catálogo ya funciona como borde superior del footer */
 body.shop-home .site-footer::before {
-  display: none;
+  display: block;
+}
+body.shop-home .product:last-child,
+body.shop-home .product:nth-last-child(-n+4) {
+  border-bottom: 0;
 }
