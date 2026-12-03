@@ -73,6 +73,24 @@
     .product-installments-content[hidden]{display:none}
     .product-installment-option{display:flex;justify-content:space-between;gap:12px}
     .product-installment-option span:last-child{white-space:nowrap}
+    .payment-provider{padding:0 0 14px;border-bottom:1px solid #fff;margin-bottom:14px}
+    .payment-provider:last-child{padding-bottom:0;border-bottom:0;margin-bottom:0}
+    .payment-provider-title{margin:0 0 10px;font-size:.68rem;font-weight:500;text-transform:uppercase}
+    .payment-method-group{margin:0 0 12px}
+    .payment-method-heading{margin:0 0 5px;font-size:.64rem;font-weight:500}
+    .payment-method-total{margin:0 0 7px;font-size:.62rem}
+    .payment-logo-list{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+    .payment-logo{display:block;width:auto;height:24px;max-width:66px;object-fit:contain}
+    .payment-logo.cash{height:27px;max-width:76px}
+    .payment-installments-table{width:100%;border-collapse:collapse;margin:10px 0 8px;font-size:.6rem;line-height:1.45}
+    .payment-installments-table th,.payment-installments-table td{padding:5px 3px;border-bottom:1px solid #fff;text-align:left;vertical-align:top}
+    .payment-installments-table th{font-weight:500}
+    .payment-installments-table td:last-child,.payment-installments-table th:last-child{text-align:right;white-space:nowrap}
+    .payment-installments-note{margin:9px 0;font-size:.59rem;line-height:1.5}
+    .payment-installments-note strong{font-weight:700}
+    .payment-installments-loading{font-size:.62rem;color:#777}
+    .payment-installment-interest{white-space:nowrap}
+
     .product-shipping-benefit{padding:11px 0}
     .product-shipping-calculator{margin-top:18px}
     .product-shipping-title{margin:0 0 8px;font-size:.68rem;font-weight:500;line-height:1.3}
@@ -1174,10 +1192,99 @@
       const installmentsContent = document.createElement("div");
       installmentsContent.className = "product-installments-content";
       installmentsContent.hidden = true;
+
+      const paymentLogo = (name, src, extraClass = "") =>
+        `<img class="payment-logo ${extraClass}" src="${src}" alt="${name}" loading="lazy">`;
+      const logoBase = "https://www.mercadopago.com/org-img/MP3/API/logos/";
+      const logo = (id, name, extraClass = "") =>
+        paymentLogo(name, logoBase + id + ".gif", extraClass);
+
       installmentsContent.innerHTML = `
-        <div class="product-installment-option"><span>Mercado Pago</span><span>hasta 3 cuotas sin interés</span></div>
-        <div class="product-installment-option"><span>Ualá Bis</span><span>hasta 3 cuotas sin interés</span></div>
+        <section class="payment-provider">
+          <h3 class="payment-provider-title">Ualá Bis</h3>
+          <div class="payment-method-group">
+            <p class="payment-method-heading">Tarjetas de crédito</p>
+            <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
+            <div class="payment-logo-list">
+              ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("amex","American Express")}${logo("cabal","Cabal")}${logo("naranja","Naranja")}
+            </div>
+          </div>
+          <div class="payment-method-group">
+            <p class="payment-method-heading">Tarjetas de débito</p>
+            <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
+            <div class="payment-logo-list">
+              ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("maestro","Maestro")}${logo("cabal","Cabal")}
+            </div>
+          </div>
+          <strong>Hasta 3 cuotas sin interés</strong>
+        </section>
+        <section class="payment-provider">
+          <h3 class="payment-provider-title">Mercado Pago</h3>
+          <div class="payment-method-group">
+            <p class="payment-method-heading">Tarjetas de crédito</p>
+            <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
+            <table class="payment-installments-table">
+              <thead><tr><th>Cuotas</th><th>Intereses</th><th>Total a pagar</th></tr></thead>
+              <tbody class="mp-installments-rows"><tr><td colspan="3" class="payment-installments-loading">consultando financiación...</td></tr></tbody>
+            </table>
+            <p class="payment-installments-note"><strong>Los valores son orientativos y se calculan tomando como referencia una tarjeta Visa. Pueden variar según la tarjeta, el banco o las actualizaciones de Mercado Pago.</strong></p>
+            <p class="payment-installments-note">Las cuotas se seleccionarán al finalizar tu compra en la plataforma del medio de pago elegido.</p>
+            <div class="payment-logo-list">
+              ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("cabal","Cabal")}
+            </div>
+          </div>
+          <div class="payment-method-group">
+            <p class="payment-method-heading">Tarjetas de débito</p>
+            <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
+            <div class="payment-logo-list">
+              ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("maestro","Maestro")}${logo("cabal","Cabal")}
+            </div>
+          </div>
+          <div class="payment-method-group">
+            <p class="payment-method-heading">Efectivo</p>
+            <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
+            <div class="payment-logo-list">
+              ${logo("pagofacil","Pago Fácil","cash")}${logo("rapipago","Rapipago","cash")}
+            </div>
+          </div>
+        </section>
       `;
+
+      const mpRows = installmentsContent.querySelector(".mp-installments-rows");
+      fetch(`${API_URL}/payment-installments?amount=${encodeURIComponent(Number(product.price))}`, {
+        method: "GET",
+        cache: "no-store"
+      })
+        .then(response => {
+          if (!response.ok) throw new Error("No se pudo consultar Mercado Pago");
+          return response.json();
+        })
+        .then(data => {
+          const rows = Array.isArray(data.installments) ? data.installments : [];
+          if (!rows.length) throw new Error("Mercado Pago no devolvió cuotas disponibles");
+          mpRows.innerHTML = "";
+          rows.forEach(item => {
+            const labels = item.labels || [];
+            const cft = labels.find(label => /CFT_/i.test(label)) || "CFT: —";
+            const tea = labels.find(label => /TEA_/i.test(label)) || "TEA: —";
+            const interest = [cft.replace(/_/g, " ").replace("|", " "), tea.replace(/_/g, " ")]
+              .join(" ");
+            const row = document.createElement("tr");
+            const cuota = document.createElement("td");
+            cuota.textContent = `${item.installments}x ${formatPrice(item.installment_amount)}`;
+            const interes = document.createElement("td");
+            interes.className = "payment-installment-interest";
+            interes.textContent = interest.replace(/\|/g, " ");
+            const total = document.createElement("td");
+            total.textContent = formatPrice(item.total_amount);
+            row.append(cuota, interes, total);
+            mpRows.appendChild(row);
+          });
+        })
+        .catch(error => {
+          console.error("No se pudo cargar la financiación de Mercado Pago:", error);
+          mpRows.innerHTML = '<tr><td colspan="3">No pudimos consultar las cuotas en este momento.</td></tr>';
+        });
       installmentsToggle.addEventListener("click", () => {
         const expanded = installmentsToggle.getAttribute("aria-expanded") === "true";
         installmentsToggle.setAttribute("aria-expanded", String(!expanded));
