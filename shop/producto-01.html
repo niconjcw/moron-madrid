@@ -1300,6 +1300,15 @@
         const expanded = installmentsToggle.getAttribute("aria-expanded") === "true";
         installmentsToggle.setAttribute("aria-expanded", String(!expanded));
         installmentsContent.hidden = expanded;
+
+        if (expanded) {
+          details.style.height = "";
+        } else {
+          // El desplegable agrega su altura a la caja, sin quitarle espacio al resto.
+          requestAnimationFrame(() => {
+            details.style.height = `${details.offsetHeight + installmentsContent.scrollHeight}px`;
+          });
+        }
       });
       installments.append(installmentsToggle, installmentsContent);
 
