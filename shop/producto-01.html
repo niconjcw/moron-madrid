@@ -65,7 +65,7 @@
     .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin:3px 0 0;padding:6px 8px;background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;width:max-content;max-width:100%;box-sizing:border-box}
     .product-discounted-price,.product-transfer-label{font-weight:500}
     .product-payment-divider{flex:0 0 auto;width:calc(100% + 40px);height:1px;margin:13px 0 13px -20px;background:#fff}
-    .product-installments{flex:0 0 auto;width:100%;margin:0}
+    .product-installments{flex:0 0 auto;width:100%;margin:0;padding-top:10px;box-sizing:border-box}
     .product-installments-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:0;background:transparent;color:#888;border:0;font:inherit;font-size:12px;letter-spacing:.02em;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
     .product-installments-toggle i{font-size:.7rem;transition:transform .2s ease}
     .product-installments-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
@@ -1188,7 +1188,7 @@
       installments.className = "product-installments";
       const installmentsToggle = document.createElement("button");
       installmentsToggle.type = "button";
-      installmentsToggle.className = "product-installments-toggle";
+      installmentsToggle.className = "product-installments-toggle product-information-tab";
       installmentsToggle.setAttribute("aria-expanded", "false");
       installmentsToggle.innerHTML = '<span>opciones de cuotas</span><i class="fas fa-angle-down" aria-hidden="true"></i>';
 
