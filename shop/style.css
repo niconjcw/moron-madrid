@@ -1243,7 +1243,6 @@ a:hover {
 
 /* INICIO DEL SHOP: todas las líneas divisorias en negro */
 body.shop-home .site-header::after,
-body.shop-home .product,
 body.shop-home .site-footer::before,
 body.shop-home .footer-bottom::before {
   border-color: #000;
