@@ -1263,21 +1263,29 @@
           return response.json();
         })
         .then(data => {
-          const rows = Array.isArray(data.installments) ? data.installments : [];
-          if (!rows.length) throw new Error("Mercado Pago no devolvió cuotas disponibles");
+          const apiRows = Array.isArray(data.installments) ? data.installments : [];
+          const amount = Number(product.price);
+          // La cuenta de Mercado Pago tiene activa la promoción de hasta 3 cuotas sin interés.
+          // Mostramos 2x y 3x al precio de lista; 6x conserva los costos devueltos por la API.
+          const rows = [
+            { installments: 2, installment_amount: amount / 2, total_amount: amount, no_interest: true },
+            { installments: 3, installment_amount: amount / 3, total_amount: amount, no_interest: true },
+            ...apiRows.filter(item => Number(item.installments) === 6)
+          ];
           mpRows.innerHTML = "";
           rows.forEach(item => {
             const labels = (item.labels || []).flatMap(label => String(label).split("|"));
             const cft = labels.find(label => /CFT_/i.test(label)) || "CFT: —";
             const tea = labels.find(label => /TEA_/i.test(label)) || "TEA: —";
-            const interest = [cft.replace(/_/g, " "), tea.replace(/_/g, " ")]
-              .join(" ");
+            const interest = item.no_interest
+              ? "sin interés"
+              : [cft.replace(/_/g, " "), tea.replace(/_/g, " ")].join(" ");
             const row = document.createElement("tr");
             const cuota = document.createElement("td");
             cuota.textContent = `${item.installments}x ${formatPrice(item.installment_amount)}`;
             const interes = document.createElement("td");
             interes.className = "payment-installment-interest";
-            interes.textContent = interest.replace(/\|/g, " ");
+            interes.textContent = interest.replace(/\\|/g, " ");
             const total = document.createElement("td");
             total.textContent = formatPrice(item.total_amount);
             row.append(cuota, interes, total);
