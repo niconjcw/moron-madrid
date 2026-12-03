@@ -61,9 +61,7 @@
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
     .product-options.without-size-selector button{flex:1 1 100%;width:100%;max-width:100%}
     .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin-top:7px;font-size:.68rem;line-height:1.4}
-    .product-discounted-label{font-weight:500}
     .product-discounted-price{font-weight:500}
-    .product-transfer-note{background:#dcd63b;padding:2px 4px;font-size:.62rem;line-height:1.3}
     .product-shipping-benefit{padding:11px 0}
     .product-shipping-calculator{margin-top:18px}
     .product-shipping-title{margin:0 0 8px;font-size:.68rem;font-weight:500;line-height:1.3}
@@ -82,7 +80,6 @@
       .product-details{height:min(78vh,680px);min-height:420px}
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
       .product-purchase-benefits{font-size:.62rem}
-      .product-transfer-note{font-size:.58rem}
       .product-share-link{margin-top:16px}
     }
 
@@ -1036,17 +1033,10 @@
       purchaseBenefits.className = "product-purchase-benefits";
       purchaseBenefits.hidden = true;
 
-      const discountedLabel = document.createElement("span");
-      discountedLabel.className = "product-discounted-label";
-      discountedLabel.textContent = "precio descontado";
-
       const discountedPrice = document.createElement("span");
       discountedPrice.className = "product-discounted-price";
 
-      const transferNote = document.createElement("span");
-      transferNote.className = "product-transfer-note";
-
-      purchaseBenefits.append(discountedLabel, discountedPrice, transferNote);
+      purchaseBenefits.appendChild(discountedPrice);
 
       fetch(`${API_URL}/payment-settings`, { method: "GET", cache: "no-store" })
         .then(response => {
@@ -1061,7 +1051,6 @@
 
           const transferPrice = Number(product.price) * (1 - percent / 100);
           discountedPrice.textContent = formatPrice(transferPrice);
-          transferNote.textContent = `-${percent}% con transferencia`;
           purchaseBenefits.hidden = false;
         })
         .catch(error => {
