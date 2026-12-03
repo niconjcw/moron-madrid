@@ -1095,8 +1095,9 @@
             transferBenefit.wrapper.hidden = true;
             return;
           }
+          const transferPrice = Number(product.price) * (1 - percent / 100);
           transferBenefit.content.textContent =
-            `obtenés un ${percent}% de descuento pagando por transferencia bancaria.`;
+            `con el ${percent}% de descuento, pagando por transferencia te queda en ${formatPrice(transferPrice)}.`;
           transferBenefit.wrapper.querySelector(".product-transfer-highlight").textContent =
             `${percent}% de descuento por transferencia`;
         })
