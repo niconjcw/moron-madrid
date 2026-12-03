@@ -1291,6 +1291,9 @@
             row.append(cuota, interes, total);
             mpRows.appendChild(row);
           });
+          if (installmentsToggle.getAttribute("aria-expanded") === "true") {
+            details.style.height = `${Number(details.dataset.installmentsBaseHeight || details.offsetHeight) + installmentsContent.scrollHeight}px`;
+          }
         })
         .catch(error => {
           console.error("No se pudo cargar la financiación de Mercado Pago:", error);
@@ -1303,10 +1306,12 @@
 
         if (expanded) {
           details.style.height = "";
+          delete details.dataset.installmentsBaseHeight;
         } else {
           // El desplegable agrega su altura a la caja, sin quitarle espacio al resto.
+          details.dataset.installmentsBaseHeight = String(details.offsetHeight);
           requestAnimationFrame(() => {
-            details.style.height = `${details.offsetHeight + installmentsContent.scrollHeight}px`;
+            details.style.height = `${Number(details.dataset.installmentsBaseHeight) + installmentsContent.scrollHeight}px`;
           });
         }
       });
