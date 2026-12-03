@@ -1312,32 +1312,35 @@ body.shop-home .product {
 }
 
 
-/* ALTURA UNIFICADA DE LAS FRANJAS DEL SHOP */
+/* ALTURA UNIFICADA: FRANJAS Y BOTONES */
 .announcement-bar,
 .catalog-toolbar,
 body.shop-home .product-info,
 .footer-bottom {
-  height:40px;
-  min-height:40px;
+  height:30px!important;
+  min-height:30px!important;
   box-sizing:border-box;
-}
-.announcement-bar,
-.catalog-toolbar,
-body.shop-home .product-info,
-.footer-bottom {
   display:flex;
   align-items:center;
 }
-.announcement-bar { padding-top:0; padding-bottom:0; }
-.catalog-toolbar { padding-top:0; padding-bottom:0; }
-body.shop-home .product-info { padding-top:0; padding-bottom:0; }
-.footer-bottom { padding-top:0; padding-bottom:0; }
+.announcement-bar { padding-top:0!important; padding-bottom:0!important; }
+.catalog-toolbar { padding-top:0!important; padding-bottom:0!important; }
+body.shop-home .product-info { padding-top:0!important; padding-bottom:0!important; }
+.footer-bottom { padding-top:0!important; padding-bottom:0!important; }
+button,
+.product-lightbox-close,
+.product-lightbox-arrow,
+.product-lightbox-zoom {
+  height:30px!important;
+  min-height:30px!important;
+  box-sizing:border-box;
+}
 @media (max-width:700px) {
   .announcement-bar,
   .catalog-toolbar,
   body.shop-home .product-info,
   .footer-bottom {
-    height:40px;
-    min-height:40px;
+    height:30px!important;
+    min-height:30px!important;
   }
 }
