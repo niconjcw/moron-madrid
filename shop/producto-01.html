@@ -60,13 +60,13 @@
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
     .product-options.without-size-selector button{flex:1 1 100%;width:100%;max-width:100%}
-    .product-details h1{margin-bottom:12px}
+    .product-details h1{margin-bottom:16px}
     .product-details .product-price{margin:0}
     .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin:3px 0 0;padding:6px 8px;background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;width:max-content;max-width:100%;box-sizing:border-box}
     .product-discounted-price,.product-transfer-label{font-weight:500}
     .product-payment-divider{flex:0 0 auto;width:calc(100% + 40px);height:1px;margin:13px 0 13px -20px;background:#fff}
     .product-installments{flex:0 0 auto;width:100%;margin:0}
-    .product-installments-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;letter-spacing:.02em;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
+    .product-installments-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.02em;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
     .product-installments-toggle i{font-size:.7rem;transition:transform .2s ease}
     .product-installments-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
     .product-installments-content{padding:10px 0 0;font-size:.65rem;line-height:1.6}
@@ -81,6 +81,7 @@
     .payment-method-group{margin:0 0 12px}
     .payment-method-heading{margin:0 0 5px;font-size:.64rem;font-weight:700}
     .payment-method-total{margin:0 0 7px;font-size:.62rem}
+    .payment-no-interest{display:block;margin:0 0 8px;font-size:.62rem;font-weight:700}
     .payment-logo-list{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
     .payment-logo{display:block;width:auto;height:24px;max-width:66px;object-fit:contain}
     .payment-logo.cash{height:27px;max-width:76px}
@@ -1208,7 +1209,8 @@
           <div class="payment-method-group">
             <p class="payment-method-heading">Tarjetas de crédito</p>
             <p class="payment-method-total">Total en 1 pago: ${formatPrice(product.price)}</p>
-              <div class="payment-logo-list">
+            <strong class="payment-no-interest">Hasta 3 cuotas sin interés</strong>
+            <div class="payment-logo-list">
               ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("amex","American Express")}${logo("cabal","Cabal")}${logo("naranja","Naranja")}
             </div>
           </div>
@@ -1219,7 +1221,6 @@
               ${logo("visa","Visa")}${logo("master","Mastercard")}${logo("maestro","Maestro")}${logo("cabal","Cabal")}
             </div>
           </div>
-          <strong>Hasta 3 cuotas sin interés</strong>
         </section>
         <section class="payment-provider">
           <h3 class="payment-provider-title">Mercado Pago</h3>
