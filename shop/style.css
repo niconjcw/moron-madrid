@@ -1298,11 +1298,11 @@ body.shop-home .product {
   border-top: 1px solid #000;
 }
 
-/* INICIO: la última línea del catálogo ya funciona como borde superior del footer */
+/* INICIO: cada tarjeta conserva su borde inferior, incluso en filas incompletas.
+   El footer no dibuja una segunda línea sobre el cierre del catálogo. */
 body.shop-home .site-footer::before {
-  display: block;
+  display: none;
 }
-body.shop-home .product:last-child,
-body.shop-home .product:nth-last-child(-n+4) {
-  border-bottom: 0;
+body.shop-home .product {
+  border-bottom: 1px solid #000;
 }
