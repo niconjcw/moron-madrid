@@ -1082,11 +1082,6 @@
       );
       purchaseBenefits.appendChild(installmentsBenefit.wrapper);
 
-      const shippingBenefit = document.createElement("div");
-      shippingBenefit.className = "product-purchase-benefit product-shipping-benefit";
-      shippingBenefit.textContent = "envíos a todo el país";
-      purchaseBenefits.appendChild(shippingBenefit);
-
       fetch(`${API_URL}/payment-settings`, { method: "GET", cache: "no-store" })
         .then(response => {
           if (!response.ok) throw new Error("No se pudo consultar el descuento.");
