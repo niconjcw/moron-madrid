@@ -24,6 +24,20 @@ body {
   line-height: 1.2;
 }
 
+/* MARCO NEGRO PERIMETRAL DE TODA LA PÁGINA */
+body {
+  position: relative;
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  box-sizing: border-box;
+  border: 1px solid #000;
+  pointer-events: none;
+}
+
 button, a {
   font: inherit;
 }
