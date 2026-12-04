@@ -19,10 +19,10 @@
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
   <link rel="stylesheet" href="/shop/style.css?v=20261203-2">
   <style>
-    .product-catalog-toolbar{position:relative;z-index:1;border-bottom:1px solid #000}
+    .product-catalog-toolbar{position:sticky!important;top:30px!important;z-index:120;height:30px!important;min-height:30px!important;padding:0 var(--page-gutter)!important;box-sizing:border-box;display:flex;align-items:center;border-bottom:1px solid #000}
     .product-catalog-toolbar .catalog-categories a{color:#000;text-decoration:none}
     @media(max-width:700px){
-      .product-catalog-toolbar{gap:14px;padding:10px 14px 8px}
+      .product-catalog-toolbar{gap:14px;padding:0 14px!important;height:30px!important;min-height:30px!important}
       .product-catalog-toolbar .catalog-categories{gap:16px}
       .product-catalog-toolbar .catalog-categories a{font-size:.65rem}
     }
