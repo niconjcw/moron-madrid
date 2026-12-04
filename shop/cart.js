@@ -235,9 +235,9 @@
         flex: 0 0 50%;
         width: 50%;
         min-width: 0;
-        height: 40px;
-        min-height: 40px;
-        max-height: 40px;
+        height: 30px;
+        min-height: 30px;
+        max-height: 30px;
         padding: 0;
         align-items: center;
         justify-content: space-evenly;
@@ -490,9 +490,9 @@
         .mm-cart-remove {
           flex: 0 0 50%;
           width: 50%;
-          height: 40px;
-          min-height: 40px;
-          max-height: 40px;
+          height: 30px;
+          min-height: 30px;
+          max-height: 30px;
         }
 
         .mm-cart-footer {
