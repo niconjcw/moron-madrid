@@ -177,6 +177,50 @@
     .product-details{padding-top:0!important}
     .product-details > div:first-child{padding-top:0!important}
 
+    /* CONTROLES DE COMPRA Y ENVÍO A TODO EL ANCHO */
+    .product-options{
+      display:flex!important;
+      flex-direction:column!important;
+      align-items:stretch!important;
+      width:calc(100% + 40px)!important;
+      max-width:none!important;
+      margin-left:-20px!important;
+    }
+    .product-options select,
+    .product-options button{
+      display:block!important;
+      flex:0 0 auto!important;
+      width:100%!important;
+      max-width:100%!important;
+      min-width:0!important;
+      box-sizing:border-box!important;
+    }
+    .product-shipping-calculator{
+      width:calc(100% + 40px)!important;
+      max-width:none!important;
+      margin-left:-20px!important;
+    }
+    .product-shipping-row{
+      display:flex!important;
+      flex-direction:column!important;
+      width:100%!important;
+    }
+    .product-shipping-row input,
+    .product-shipping-row button{
+      flex:0 0 auto!important;
+      width:100%!important;
+      max-width:100%!important;
+      min-width:0!important;
+      box-sizing:border-box!important;
+    }
+    @media(max-width:700px){
+      .product-options,
+      .product-shipping-calculator{
+        width:calc(100% + 2 * var(--page-gutter))!important;
+        margin-left:calc(0px - var(--page-gutter))!important;
+      }
+    }
+
     /* CUOTAS: divisor inferior visible y desplegable opaco */
     .product-installments{
       border-bottom:1px solid #000!important;
