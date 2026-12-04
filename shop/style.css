@@ -1278,11 +1278,13 @@ a:hover {
 
 
 /* INICIO DEL SHOP: todas las líneas divisorias en negro */
-body.shop-home .site-header::after,
+body.shop-home .site-header::after {
+  border-color: #000;
+  background-color: #000;
+}
 body.shop-home .footer-top,
 body.shop-home .footer-bottom {
   border-color: #000;
-  background-color: #000;
 }
 body.shop-home .product {
   border-right-color: #000;
@@ -1307,12 +1309,7 @@ body.shop-home .product {
   border-top: 1px solid #000;
 }
 
-/* INICIO: las tarjetas conservan su borde inferior y el footer completa
-   la línea a todo lo ancho, también debajo de las columnas vacías. */
-body.shop-home .site-footer::before {
-  display: block;
-  top: -1px;
-}
+/* El borde superior del footer ahora pertenece directamente a .footer-top. */
 body.shop-home .product {
   border-bottom: 1px solid #000;
 }
