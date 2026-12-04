@@ -288,6 +288,13 @@
       padding:0!important;
       box-sizing:border-box!important;
     }
+    @media(max-width:700px){
+      .back-link{
+        width:calc(100% + 2 * var(--page-gutter))!important;
+        max-width:none!important;
+        margin-left:calc(0px - var(--page-gutter))!important;
+      }
+    }
 
     /* CUOTAS: divisor inferior visible y desplegable opaco */
     .product-installments{
