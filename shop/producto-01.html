@@ -169,7 +169,51 @@
       outline:0!important;
       box-shadow:inset 0 -1px 0 #000!important;
     }
-  </style>
+  
+    /* CUOTAS: divisor inferior visible y desplegable opaco */
+    .product-installments{
+      border-bottom:1px solid #000!important;
+      overflow:visible;
+      z-index:2;
+    }
+    .product-installments::after{display:none!important}
+    .product-installments-toggle{
+      display:flex;
+      width:100%;
+      height:30px!important;
+      min-height:30px!important;
+      max-height:30px!important;
+      padding:0!important;
+      line-height:30px!important;
+      background:#f5f5f5!important;
+      color:#000!important;
+      border:0!important;
+      box-sizing:border-box;
+    }
+    .product-installments-content{
+      position:relative;
+      z-index:3;
+      width:100%;
+      margin:0!important;
+      padding:12px 0 14px!important;
+      background:#f5f5f5!important;
+      color:#000;
+      border:0!important;
+      border-bottom:1px solid #000!important;
+      box-sizing:border-box;
+    }
+    .product-information{
+      margin-top:30px!important;
+      position:relative;
+      z-index:1;
+    }
+    .product-information-tabs{
+      padding-top:0!important;
+    }
+    @media(max-width:700px){
+      .product-information{margin:30px 0 16px!important}
+    }
+</style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
