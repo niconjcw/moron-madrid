@@ -180,18 +180,19 @@
     /* CONTROLES DE COMPRA Y ENVÍO A TODO EL ANCHO */
     .product-options{
       display:flex!important;
-      flex-direction:column!important;
+      flex-direction:row!important;
       align-items:stretch!important;
       width:calc(100% + 40px)!important;
       max-width:none!important;
       margin-left:-20px!important;
+      gap:0!important;
     }
     .product-options select,
     .product-options button{
       display:block!important;
-      flex:0 0 auto!important;
-      width:100%!important;
-      max-width:100%!important;
+      flex:0 0 50%!important;
+      width:50%!important;
+      max-width:50%!important;
       min-width:0!important;
       box-sizing:border-box!important;
     }
@@ -218,6 +219,15 @@
       .product-shipping-calculator{
         width:calc(100% + 2 * var(--page-gutter))!important;
         margin-left:calc(0px - var(--page-gutter))!important;
+      }
+      .product-options{
+        flex-direction:column!important;
+      }
+      .product-options select,
+      .product-options button{
+        flex:0 0 auto!important;
+        width:100%!important;
+        max-width:100%!important;
       }
     }
 
