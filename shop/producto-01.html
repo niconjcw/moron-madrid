@@ -241,6 +241,27 @@
       }
     }
 
+    /* Sin selector de talle: botón de compra a todo el ancho */
+    .product-options.without-size-selector{
+      width:calc(100% + 40px)!important;
+      max-width:none!important;
+      margin-left:-20px!important;
+    }
+    .product-options.without-size-selector button{
+      display:block!important;
+      flex:0 0 100%!important;
+      width:100%!important;
+      max-width:100%!important;
+      min-width:0!important;
+      box-sizing:border-box!important;
+    }
+    @media(max-width:700px){
+      .product-options.without-size-selector{
+        width:calc(100% + 2 * var(--page-gutter))!important;
+        margin-left:calc(0px - var(--page-gutter))!important;
+      }
+    }
+
     /* CUOTAS: divisor inferior visible y desplegable opaco */
     .product-installments{
       border-bottom:1px solid #000!important;
