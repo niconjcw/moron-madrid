@@ -393,6 +393,55 @@
         .mm-cart-drawer {
           width: 100%;
         }
+
+        /* Divisores negros a todo el ancho del drawer */
+        .mm-cart-header,
+        .mm-cart-item,
+        .mm-cart-footer,
+        .mm-cart-subtotal {
+          border-color: #000!important;
+        }
+
+        .mm-cart-item {
+          width: calc(100% + 48px);
+          margin-left: -24px;
+          padding-left: 24px;
+          padding-right: 24px;
+          box-sizing: border-box;
+        }
+
+        .mm-cart-subtotal {
+          width: calc(100% + 48px);
+          margin-left: -24px;
+          padding-left: 24px;
+          padding-right: 24px;
+          box-sizing: border-box;
+        }
+
+        /* Código de descuento: dos mitades exactas a todo el ancho */
+        .mm-cart-coupon-row {
+          width: calc(100% + 48px);
+          margin-left: -24px;
+          gap: 0;
+          box-sizing: border-box;
+        }
+
+        .mm-cart-coupon-input,
+        .mm-cart-coupon-button {
+          flex: 0 0 50%;
+          width: 50%;
+          min-width: 0;
+          box-sizing: border-box;
+          border-color: #000;
+          border-radius: 0;
+        }
+
+        .mm-cart-checkout {
+          width: calc(100% + 48px);
+          margin-left: -24px;
+          box-sizing: border-box;
+          border-color: #000;
+        }
       }
     `;
 
