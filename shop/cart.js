@@ -382,8 +382,9 @@
         display: flex;
         justify-content: space-between;
         margin: 0;
-        padding: 10px 0;
+        padding: clamp(3px, .65dvh, 7px) 0;
         font-size: .8rem;
+        line-height: 1.2;
       }
 
       .mm-cart-summary-row.discount {
@@ -394,16 +395,17 @@
         display: flex;
         justify-content: space-between;
         margin: 0;
-        padding: 12px 0;
+        padding: clamp(5px, .8dvh, 9px) 0;
         font-size: .9rem;
+        line-height: 1.2;
       }
 
       .mm-cart-note {
         font-size: .7rem;
         color: #555;
         margin: 0;
-        padding: 10px 0;
-        line-height: 1.5;
+        padding: clamp(3px, .55dvh, 6px) 0;
+        line-height: 1.3;
       }
 
       .mm-cart-checkout {
