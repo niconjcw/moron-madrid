@@ -235,18 +235,22 @@
         flex: 0 0 50%;
         width: 50%;
         min-width: 0;
+        height: 40px;
         min-height: 40px;
+        max-height: 40px;
+        padding: 0;
         align-items: center;
         justify-content: space-evenly;
         box-sizing: border-box;
         text-align: center;
         border: 1px solid #000;
         border-bottom: 0;
+        line-height: 1;
       }
 
       .mm-cart-quantity {
         gap: 8px;
-        padding: 4px 8px;
+        padding: 0 8px;
       }
 
       .mm-cart-quantity button {
@@ -486,7 +490,9 @@
         .mm-cart-remove {
           flex: 0 0 50%;
           width: 50%;
+          height: 40px;
           min-height: 40px;
+          max-height: 40px;
         }
 
         .mm-cart-footer {
