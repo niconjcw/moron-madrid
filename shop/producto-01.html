@@ -866,6 +866,19 @@
           track.appendChild(slide);
         });
 
+        /* CLONAR LA PRIMERA FOTO PARA CERRAR EL CARRUSEL SIN ESPACIO VACÍO */
+        if (uniqueImages.length > 1) {
+          const firstSlideClone = track.firstElementChild.cloneNode(true);
+          firstSlideClone.classList.add("carousel-slide-clone");
+          const cloneImage = firstSlideClone.querySelector("img");
+          if (cloneImage) {
+            cloneImage.alt = product.name + " — vista 1";
+            cloneImage.loading = "lazy";
+            cloneImage.addEventListener("click", () => openProductLightbox(0));
+          }
+          track.appendChild(firstSlideClone);
+        }
+
         gallery.appendChild(track);
 
         /* VISOR AMPLIADO */
@@ -988,7 +1001,10 @@
             track.querySelectorAll(".carousel-slide")
           );
 
-          const total = slides.length;
+          const originalSlides = slides.filter(
+            slide => !slide.classList.contains("carousel-slide-clone")
+          );
+          const total = originalSlides.length;
           const galleryWidth = gallery.clientWidth;
 
           /* EN DESKTOP SE VE UNA FOTO GRANDE Y UN ADELANTO DE LA SIGUIENTE */
@@ -1002,14 +1018,14 @@
             slide.style.flexBasis = `${slideWidth}px`;
           });
 
-          const maxIndex = Math.max(0, total - 1);
+          const maxIndex = total > 1 && slides.length > total ? total : Math.max(0, total - 1);
           currentIndex = Math.min(currentIndex, maxIndex);
 
           track.style.transform =
             `translateX(-${currentIndex * (slideWidth + 1)}px)`;
 
           counter.textContent =
-            `${total ? currentIndex + 1 : 0} / ${total}`;
+            `${total ? (currentIndex >= total ? 1 : currentIndex + 1) : 0} / ${total}`;
 
           controls.style.display =
             total > 1 ? "flex" : "none";
@@ -1018,18 +1034,22 @@
         /* NAVEGACIÓN DEL CARRUSEL */
 
         function moveCarousel(direction) {
-          const total = track.querySelectorAll(".carousel-slide").length;
-          const maxIndex = Math.max(0, total - 1);
+          const slides = Array.from(track.querySelectorAll(".carousel-slide"));
+          const total = slides.filter(
+            slide => !slide.classList.contains("carousel-slide-clone")
+          ).length;
+          const hasClone = slides.length > total;
+          const lastIndex = hasClone ? total : Math.max(0, total - 1);
 
-          if (maxIndex <= 0) return;
+          if (total <= 1) return;
 
           if (direction === "next") {
-            currentIndex = currentIndex >= maxIndex
+            currentIndex = currentIndex >= lastIndex
               ? 0
               : currentIndex + 1;
           } else {
             currentIndex = currentIndex <= 0
-              ? maxIndex
+              ? total - 1
               : currentIndex - 1;
           }
 
