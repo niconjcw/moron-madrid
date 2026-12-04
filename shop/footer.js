@@ -7,6 +7,7 @@
 
   const footerHTML = `
     <footer class="site-footer">
+      <div class="footer-top">
       <div class="footer-columns">
 
         <div class="footer-column">
@@ -40,6 +41,7 @@
           </a>
         </div>
 
+      </div>
       </div>
 
       <div class="footer-bottom">
