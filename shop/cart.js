@@ -163,6 +163,7 @@
         flex: 1;
         overflow-y: auto;
         padding: 0;
+        margin-top: -1px;
       }
 
       .mm-cart-empty {
@@ -296,8 +297,8 @@
 
       .mm-cart-coupon-row {
         display: flex;
-        width: calc(100% + 48px);
-        margin-left: -24px;
+        width: calc(100% + 50px);
+        margin-left: -25px;
         gap: 0;
         box-sizing: border-box;
       }
@@ -500,10 +501,14 @@
           border-top: 1px solid #000;
         }
 
-        .mm-cart-coupon-label,
-        .mm-cart-coupon-row {
+        .mm-cart-coupon-label {
           width: calc(100% + 48px);
           margin-left: -24px;
+        }
+
+        .mm-cart-coupon-row {
+          width: calc(100% + 50px);
+          margin-left: -25px;
         }
 
         .mm-cart-coupon-label {
