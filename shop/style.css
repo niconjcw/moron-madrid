@@ -1328,7 +1328,16 @@ body.shop-home .product-info,
 .announcement-bar { padding-top:0!important; padding-bottom:0!important; }
 .catalog-toolbar { padding-top:0!important; padding-bottom:0!important; }
 body.shop-home .product-info { padding-top:0!important; padding-bottom:0!important; }
-.footer-bottom { padding-top:0!important; padding-bottom:0!important; }
+.footer-bottom {
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  margin-top:0!important;
+  padding:0 var(--page-gutter)!important;
+  line-height:30px!important;
+  box-sizing:border-box;
+  overflow:hidden;
+}
 button,
 input,
 select,
