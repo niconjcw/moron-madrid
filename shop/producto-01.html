@@ -112,6 +112,8 @@
     .product-share-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:18px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:.68rem;cursor:pointer;text-transform:lowercase}
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
+      /* Separar un poco del borde superior el bloque completo de nombre y precio */
+      .product-details > div:first-child{padding-top:12px}
       .product-gallery{border-right:0;border-bottom:1px solid #000}
       .product-details{height:min(94vh,860px);min-height:620px;border-top:0}
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
