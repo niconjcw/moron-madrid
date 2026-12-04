@@ -1329,7 +1329,7 @@ body.shop-home .product-info,
 }
 .announcement-bar { padding-top:0!important; padding-bottom:0!important; }
 .catalog-toolbar { padding-top:0!important; padding-bottom:0!important; }
-body.shop-home .product-info { padding-top:0!important; padding-bottom:0!important; }
+body.shop-home .product-info { padding-top:1px!important; padding-bottom:0!important; }
 .footer-bottom {
   height:30px!important;
   min-height:30px!important;
@@ -1366,7 +1366,7 @@ textarea,
   height:30px!important;
   min-height:30px!important;
   max-height:30px!important;
-  padding-top:0!important;
+  padding-top:1px!important;
   padding-bottom:0!important;
   box-sizing:border-box;
 }
@@ -1375,7 +1375,7 @@ textarea,
     height:30px!important;
     min-height:30px!important;
     max-height:30px!important;
-    padding-top:0!important;
+    padding-top:1px!important;
     padding-bottom:0!important;
   }
 }
