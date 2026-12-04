@@ -65,7 +65,6 @@
     .product-heading-row h1{flex:1 1 auto;text-align:center}
     .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;width:calc(100% + var(--page-gutter) + var(--page-gutter));max-width:none;margin:3px 0 0 calc(0px - var(--page-gutter));padding:6px var(--page-gutter);background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;box-sizing:border-box}
     .product-discounted-price,.product-transfer-label{font-weight:500}
-    .product-payment-divider{flex:0 0 auto;width:calc(100% + 40px);height:1px;margin:13px 0 13px -20px;background:#000}
     .product-installments{flex:0 0 auto;width:100%;margin:0;padding-top:10px;box-sizing:border-box}
     .product-installments{padding-top:0}
     .product-installments-toggle{height:30px!important;min-height:30px!important;color:#000!important}
@@ -118,7 +117,6 @@
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
       .product-purchase-benefits{font-size:.62rem;gap:4px 7px}
       .product-information{margin:10px 0 16px}
-      .product-payment-divider{width:calc(100% + 28px);margin:11px 0 11px -14px}
       .payment-provider::after{left:-14px;right:-14px}
       .product-installments-content{font-size:.62rem}
       .product-share-link{margin-top:16px}
@@ -1211,10 +1209,6 @@
       back.className = "back-link";
       back.textContent = "← volver a la tienda";
 
-      const paymentDividerTop = document.createElement("div");
-      paymentDividerTop.className = "product-payment-divider";
-      paymentDividerTop.setAttribute("aria-hidden", "true");
-
       const installments = document.createElement("section");
       installments.className = "product-installments";
       const installmentsToggle = document.createElement("button");
@@ -1348,16 +1342,10 @@
       });
       installments.append(installmentsToggle, installmentsContent);
 
-      const paymentDividerBottom = document.createElement("div");
-      paymentDividerBottom.className = "product-payment-divider";
-      paymentDividerBottom.setAttribute("aria-hidden", "true");
-
       details.append(
         heading,
         purchaseBenefits,
-        paymentDividerTop,
         installments,
-        paymentDividerBottom,
         information,
         options,
         shippingCalculator,
