@@ -369,19 +369,20 @@
 
       .mm-cart-count {
         position: absolute;
-        top: -7px;
-        right: -9px;
-        min-width: 16px;
-        height: 16px;
-        padding: 0 4px;
-        border-radius: 50%;
+        top: -3px;
+        right: -3px;
+        min-width: 13px;
+        height: 13px;
+        padding: 0 3px;
+        border-radius: 999px;
         background: #dcd63b;
         color: #000;
-        font-size: 9px;
+        font-size: 8px;
         display: flex;
         justify-content: center;
         align-items: center;
         line-height: 1;
+        box-sizing: border-box;
       }
 
       .cart-icon {
