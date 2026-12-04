@@ -283,6 +283,17 @@
       border-bottom:1px solid #000!important;
       box-sizing:border-box;
     }
+    .product-installments-toggle{
+      width:calc(100% + 40px)!important;
+      margin-left:-20px!important;
+      box-sizing:border-box!important;
+    }
+    @media(max-width:700px){
+      .product-installments-toggle{
+        width:calc(100% + 2 * var(--page-gutter))!important;
+        margin-left:calc(0px - var(--page-gutter))!important;
+      }
+    }
     .product-installments-content{
       position:relative;
       z-index:3;
