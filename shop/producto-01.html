@@ -203,14 +203,15 @@
     }
     .product-shipping-row{
       display:flex!important;
-      flex-direction:column!important;
+      flex-direction:row!important;
       width:100%!important;
+      gap:0!important;
     }
     .product-shipping-row input,
     .product-shipping-row button{
-      flex:0 0 auto!important;
-      width:100%!important;
-      max-width:100%!important;
+      flex:0 0 50%!important;
+      width:50%!important;
+      max-width:50%!important;
       min-width:0!important;
       box-sizing:border-box!important;
     }
@@ -222,6 +223,15 @@
       }
       .product-options{
         flex-direction:column!important;
+      }
+      .product-shipping-row{
+        flex-direction:column!important;
+      }
+      .product-shipping-row input,
+      .product-shipping-row button{
+        flex:0 0 auto!important;
+        width:100%!important;
+        max-width:100%!important;
       }
       .product-options select,
       .product-options button{
