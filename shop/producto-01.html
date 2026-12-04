@@ -59,14 +59,14 @@
     .size-guide-table tbody th{font-weight:500}
     .size-guide-note{margin:14px 0 0;font-size:11px;line-height:1.55;color:#777}
     .product-options.without-size-selector button{flex:1 1 100%;width:100%;max-width:100%}
-    .product-details > div:first-child{padding-top:6px}
+    .product-details > div:first-child{padding:6px 0}
     .product-details h1{margin-bottom:16px;text-align:left}
     .product-details .product-price{width:100%;margin:0;text-align:left}
     .product-heading-row{justify-content:flex-start}
     .product-heading-row h1{flex:1 1 auto;text-align:left}
-    .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;width:calc(100% + var(--page-gutter) + var(--page-gutter));max-width:none;margin:3px 0 0 calc(0px - var(--page-gutter));padding:6px var(--page-gutter);border-top:1px solid #000;border-bottom:1px solid #000;background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;box-sizing:border-box}
+    .product-purchase-benefits{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;width:calc(100% + var(--page-gutter) + var(--page-gutter));max-width:none;margin:0 0 0 calc(0px - var(--page-gutter));padding:0 var(--page-gutter);height:30px;min-height:30px;align-items:center;flex-wrap:nowrap;border-top:1px solid #000;border-bottom:1px solid #000;background:#dcd63b;color:#000;font-size:.68rem;line-height:1.4;box-sizing:border-box}
     .product-discounted-price,.product-transfer-label{font-weight:500}
-    .product-installments{flex:0 0 auto;width:100%;margin:0;padding-top:10px;padding-bottom:0;border-bottom:1px solid #000;box-sizing:border-box}
+    .product-installments{position:relative;flex:0 0 auto;width:100%;height:30px;min-height:30px;margin:0;padding:0;border:0;box-sizing:border-box}\n    .product-installments::after{content:"";position:absolute;left:calc(0px - var(--page-gutter));right:calc(0px - var(--page-gutter));bottom:0;height:1px;background:#000;pointer-events:none}
     .product-installments-toggle{height:30px!important;min-height:30px!important;color:#000!important}
     .product-installments-toggle{height:30px!important;min-height:30px!important;max-height:30px!important;padding:0!important;line-height:30px!important;box-sizing:border-box;color:#000!important;overflow:hidden}
 
@@ -113,7 +113,7 @@
     .product-share-link i{font-size:.75rem}
     @media(max-width:700px){
       /* Separar un poco del borde superior el bloque completo de nombre y precio */
-      .product-details > div:first-child{padding-top:12px}
+      .product-details > div:first-child{padding:12px 0}
       .product-gallery{border-right:0;border-bottom:1px solid #000}
       .product-details{height:min(94vh,860px);min-height:620px;border-top:0}
       .product-options.without-size-selector button{flex:0 0 100%;width:100%;max-width:100%}
