@@ -119,6 +119,8 @@
         height: 100dvh;
         background: #f5f5f5;
         color: #000;
+        border: 1px solid #000;
+        box-sizing: border-box;
         z-index: 99991;
         display: flex;
         flex-direction: column;
@@ -138,7 +140,7 @@
         justify-content: space-between;
         align-items: center;
         padding: 24px;
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid #000;
       }
 
       .mm-cart-header h2 {
@@ -223,8 +225,8 @@
         display: flex;
         align-items: stretch;
         gap: 0;
-        width: calc(100% + 28px);
-        margin: auto -14px 0;
+        width: calc(100% + 29px);
+        margin: auto -15px 0;
       }
 
       .mm-cart-quantity,
@@ -269,6 +271,7 @@
       .mm-cart-footer {
         padding: 0 24px 0;
         border-top: 1px solid #000;
+        margin-top: -1px;
       }
 
       .mm-cart-coupon {
@@ -313,7 +316,7 @@
       .mm-cart-coupon-input {
         background: transparent;
         color: #000;
-        text-transform: uppercase;
+        text-transform: none;
       }
 
       .mm-cart-coupon-input:focus {
@@ -360,6 +363,8 @@
         border-bottom: 1px solid #000;
       }
 
+      .mm-cart-coupon-applied[hidden] { display: none; }
+
       .mm-cart-coupon-remove {
         border: 0;
         background: none;
@@ -374,7 +379,6 @@
         margin: 0;
         padding: 10px 0;
         font-size: .8rem;
-        border-bottom: 1px solid #000;
       }
 
       .mm-cart-summary-row.discount {
@@ -387,7 +391,6 @@
         margin: 0;
         padding: 12px 0;
         font-size: .9rem;
-        border-bottom: 1px solid #000;
       }
 
       .mm-cart-note {
@@ -475,8 +478,8 @@
         }
 
         .mm-cart-item-actions {
-          width: calc(100% + 28px);
-          margin: auto -14px 0;
+          width: calc(100% + 29px);
+          margin: auto -15px 0;
         }
 
         .mm-cart-quantity,
@@ -530,7 +533,7 @@
 
     drawer.innerHTML = `
       <div class="mm-cart-header">
-        <h2>tu carrito (<span id="mm-cart-total-count">0</span>)</h2>
+        <h2 id="mm-cart-heading">tenés 0 productos en tu carrito.</h2>
         <button class="mm-cart-close" type="button" aria-label="Cerrar carrito">×</button>
       </div>
 
@@ -919,7 +922,7 @@
 
     container.replaceChildren();
 
-    const totalCount = document.getElementById("mm-cart-total-count");
+    const totalCount = document.getElementById("mm-cart-heading");
     const subtotal = document.getElementById("mm-cart-subtotal");
     const total = document.getElementById("mm-cart-total");
     const discountRow = document.getElementById("mm-cart-discount-row");
@@ -929,7 +932,8 @@
     const couponAppliedName = document.getElementById("mm-cart-coupon-applied-name");
     const checkoutButton = document.getElementById("mm-cart-checkout");
 
-    totalCount.textContent = getCartCount();
+    const count = getCartCount();
+    totalCount.textContent = `tenés ${count} ${count === 1 ? "producto" : "productos"} en tu carrito.`;
     subtotal.textContent = formatPrice(getSubtotal());
     total.textContent = formatPrice(getTotal());
 
