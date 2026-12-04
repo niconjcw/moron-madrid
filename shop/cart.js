@@ -173,7 +173,7 @@
 
       .mm-cart-item {
         display: grid;
-        grid-template-columns: 90px minmax(0, 1fr);
+        grid-template-columns: 110px minmax(0, 1fr);
         gap: 0;
         align-items: stretch;
         width: 100%;
@@ -190,9 +190,9 @@
 
       .mm-cart-item img {
         display: block;
-        width: 90px;
+        width: 110px;
         height: 100%;
-        min-height: 150px;
+        min-height: 190px;
         align-self: stretch;
         object-fit: cover;
         background: #eee;
@@ -206,7 +206,7 @@
         align-items: stretch;
         gap: 7px;
         min-width: 0;
-        min-height: 150px;
+        min-height: 190px;
         padding: 10px 14px 0;
         box-sizing: border-box;
       }
@@ -468,12 +468,12 @@
         }
 
         .mm-cart-item img {
-          width: 90px;
-          min-height: 120px;
+          width: 110px;
+          min-height: 180px;
         }
 
         .mm-cart-item-info {
-          min-height: 120px;
+          min-height: 180px;
           padding: 10px 14px 0;
         }
 
