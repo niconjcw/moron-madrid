@@ -1380,3 +1380,22 @@ textarea,
     min-height:30px!important;
   }
 }
+
+/* RECOMENDADOS: caja de nombre y precio de 30px, también en mobile */
+.complete-look .product-info {
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  box-sizing:border-box;
+}
+@media (max-width:700px) {
+  .complete-look .product-info {
+    height:30px!important;
+    min-height:30px!important;
+    max-height:30px!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+  }
+}
