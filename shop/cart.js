@@ -160,7 +160,7 @@
       .mm-cart-items {
         flex: 1;
         overflow-y: auto;
-        padding: 20px 24px;
+        padding: 0;
       }
 
       .mm-cart-empty {
@@ -171,25 +171,42 @@
 
       .mm-cart-item {
         display: grid;
-        grid-template-columns: 90px 1fr;
-        gap: 16px;
-        padding-bottom: 20px;
-        margin-bottom: 20px;
-        border-bottom: 1px solid #ddd;
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 0;
+        align-items: stretch;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid #000;
+        border-bottom: 1px solid #000;
+        box-sizing: border-box;
+      }
+
+      .mm-cart-item + .mm-cart-item {
+        border-top: 0;
       }
 
       .mm-cart-item img {
+        display: block;
         width: 90px;
-        aspect-ratio: 3 / 4;
+        height: 100%;
+        min-height: 150px;
+        align-self: stretch;
         object-fit: cover;
         background: #eee;
+        border-right: 1px solid #000;
+        box-sizing: border-box;
       }
 
       .mm-cart-item-info {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         gap: 7px;
+        min-width: 0;
+        min-height: 150px;
+        padding: 10px 14px 0;
+        box-sizing: border-box;
       }
 
       .mm-cart-item-name {
@@ -204,21 +221,33 @@
 
       .mm-cart-item-actions {
         display: flex;
+        align-items: stretch;
+        gap: 0;
+        width: calc(100% + 28px);
+        margin: auto -14px 0;
+      }
+
+      .mm-cart-quantity,
+      .mm-cart-remove {
+        display: flex;
+        flex: 0 0 50%;
+        width: 50%;
+        min-width: 0;
+        min-height: 40px;
         align-items: center;
-        gap: 12px;
-        margin-top: 5px;
+        justify-content: space-evenly;
+        box-sizing: border-box;
+        text-align: center;
+        border: 1px solid #000;
+        border-bottom: 0;
       }
 
       .mm-cart-quantity {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        border: 1px solid #ccc;
-        padding: 4px 9px;
+        gap: 8px;
+        padding: 4px 8px;
       }
 
-      .mm-cart-quantity button,
-      .mm-cart-remove {
+      .mm-cart-quantity button {
         border: 0;
         background: none;
         color: #000;
@@ -227,40 +256,63 @@
       }
 
       .mm-cart-remove {
-        text-decoration: underline;
+        justify-content: center;
+        padding: 0 4px;
+        background: #000;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
         font-size: .7rem;
+        text-decoration: none;
       }
 
       .mm-cart-footer {
-        padding: 20px 24px 26px;
-        border-top: 1px solid #ddd;
+        padding: 0 24px 0;
+        border-top: 1px solid #000;
       }
 
       .mm-cart-coupon {
-        margin-bottom: 18px;
+        margin: 0;
       }
 
       .mm-cart-coupon-label {
-        display: block;
-        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        width: calc(100% + 48px);
+        height: 30px;
+        margin: 0 0 0 -24px;
+        padding: 0 24px;
+        border-bottom: 1px solid #000;
+        box-sizing: border-box;
         font-size: .75rem;
       }
 
       .mm-cart-coupon-row {
         display: flex;
-        gap: 8px;
+        width: calc(100% + 48px);
+        margin-left: -24px;
+        gap: 0;
+        box-sizing: border-box;
+      }
+
+      .mm-cart-coupon-input,
+      .mm-cart-coupon-button {
+        flex: 0 0 50%;
+        width: 50%;
+        min-width: 0;
+        height: 40px;
+        padding: 0 11px;
+        border: 1px solid #000;
+        border-top: 0;
+        border-radius: 0;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: .75rem;
       }
 
       .mm-cart-coupon-input {
-        flex: 1;
-        min-width: 0;
-        padding: 11px;
-        border: 1px solid #ccc;
-        border-radius: 0;
         background: transparent;
         color: #000;
-        font: inherit;
-        font-size: .75rem;
         text-transform: uppercase;
       }
 
@@ -269,12 +321,8 @@
       }
 
       .mm-cart-coupon-button {
-        padding: 10px 14px;
-        border: 1px solid #000;
         background: #000;
         color: #fff;
-        font: inherit;
-        font-size: .75rem;
         cursor: pointer;
       }
 
@@ -284,9 +332,13 @@
       }
 
       .mm-cart-coupon-message {
-        margin: 8px 0 0;
+        margin: 0;
         font-size: .7rem;
         line-height: 1.4;
+      }
+
+      .mm-cart-coupon-message:empty {
+        display: none;
       }
 
       .mm-cart-coupon-message.success {
@@ -303,7 +355,9 @@
         align-items: center;
         gap: 10px;
         font-size: .75rem;
-        margin-bottom: 18px;
+        margin: 0;
+        padding: 8px 0;
+        border-bottom: 1px solid #000;
       }
 
       .mm-cart-coupon-remove {
@@ -317,8 +371,10 @@
       .mm-cart-summary-row {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 10px;
+        margin: 0;
+        padding: 10px 0;
         font-size: .8rem;
+        border-bottom: 1px solid #000;
       }
 
       .mm-cart-summary-row.discount {
@@ -328,23 +384,26 @@
       .mm-cart-subtotal {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 18px;
+        margin: 0;
+        padding: 12px 0;
         font-size: .9rem;
-        border-top: 1px solid #ddd;
-        padding-top: 14px;
+        border-bottom: 1px solid #000;
       }
 
       .mm-cart-note {
         font-size: .7rem;
         color: #555;
-        margin: 0 0 16px;
+        margin: 0;
+        padding: 10px 0;
         line-height: 1.5;
       }
 
       .mm-cart-checkout {
         display: block;
-        width: 100%;
-        padding: 15px 18px;
+        width: calc(100% + 48px);
+        height: 40px;
+        margin-left: -24px;
+        padding: 0 18px;
         border: 1px solid #000;
         background: #000;
         color: #fff;
@@ -354,6 +413,7 @@
         text-align: center;
         text-transform: lowercase;
         cursor: pointer;
+        box-sizing: border-box;
         transition: background .2s ease, color .2s ease;
       }
 
@@ -394,108 +454,57 @@
           width: 100%;
         }
 
-        /* Divisores negros a todo el ancho del drawer */
-        .mm-cart-header,
-        .mm-cart-item,
-        .mm-cart-footer,
-        .mm-cart-subtotal {
-          border-color: #000!important;
+        .mm-cart-header {
+          border-color: #000;
         }
 
         .mm-cart-item {
-          width: calc(100% + 48px);
-          margin: 0 0 0 -24px;
-          padding: 0;
+          width: 100%;
+          margin: 0;
           grid-template-columns: 90px minmax(0, 1fr);
-          gap: 0;
-          align-items: stretch;
-          border-top: 1px solid #000!important;
-          border-bottom: 1px solid #000!important;
-          box-sizing: border-box;
         }
 
         .mm-cart-item img {
-          display: block;
           width: 90px;
-          height: 120px;
-          aspect-ratio: auto;
-          object-fit: cover;
-          align-self: stretch;
+          min-height: 120px;
         }
 
         .mm-cart-item-info {
-          min-width: 0;
           min-height: 120px;
-          padding: 10px 24px 10px 14px;
-          align-items: stretch;
-          box-sizing: border-box;
+          padding: 10px 14px 0;
         }
 
         .mm-cart-item-actions {
-          width: calc(100% + 24px);
-          margin: auto -24px 0 0;
-          gap: 0;
-          align-items: stretch;
+          width: calc(100% + 28px);
+          margin: auto -14px 0;
         }
 
         .mm-cart-quantity,
         .mm-cart-remove {
           flex: 0 0 50%;
           width: 50%;
-          min-width: 0;
-          min-height: 30px;
-          justify-content: space-evenly;
-          box-sizing: border-box;
-          text-align: center;
+          min-height: 40px;
         }
 
-        .mm-cart-quantity {
-          padding: 4px 2px;
-          gap: 4px;
-          border: 1px solid #000;
+        .mm-cart-footer {
+          padding: 0 24px 0;
+          border-top: 1px solid #000;
         }
 
-        .mm-cart-remove {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 0 4px;
-          border: 1px solid #000;
-          border-left: 0;
-          text-decoration: underline;
-        }
-
-        .mm-cart-subtotal {
-          width: calc(100% + 48px);
-          margin-left: -24px;
-          padding-left: 24px;
-          padding-right: 24px;
-          box-sizing: border-box;
-        }
-
-        /* Código de descuento: dos mitades exactas a todo el ancho */
+        .mm-cart-coupon-label,
         .mm-cart-coupon-row {
           width: calc(100% + 48px);
           margin-left: -24px;
-          gap: 0;
-          box-sizing: border-box;
         }
 
-        .mm-cart-coupon-input,
-        .mm-cart-coupon-button {
-          flex: 0 0 50%;
-          width: 50%;
-          min-width: 0;
-          box-sizing: border-box;
-          border-color: #000;
-          border-radius: 0;
+        .mm-cart-coupon-label {
+          padding-left: 24px;
+          padding-right: 24px;
         }
 
         .mm-cart-checkout {
           width: calc(100% + 48px);
           margin-left: -24px;
-          box-sizing: border-box;
-          border-color: #000;
         }
       }
     `;
