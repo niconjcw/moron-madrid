@@ -1291,12 +1291,8 @@
       shippingButton.type = "button";
       shippingButton.textContent = "calcular envío";
       shippingButton.disabled = true;
-      shippingButton.setAttribute("aria-label", "cálculo de envío próximamente");
       shippingRow.append(postalCodeInput, shippingButton);
-      const shippingNote = document.createElement("p");
-      shippingNote.className = "product-shipping-note";
-      shippingNote.textContent = "cálculo de envío próximamente";
-      shippingCalculator.append(shippingRow, shippingNote);
+      shippingCalculator.append(shippingRow);
 
       const shareButton = document.createElement("button");
       shareButton.type = "button";
