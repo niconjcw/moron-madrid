@@ -726,7 +726,143 @@
       text-decoration: none;
     }
 
-</style>
+ 
+    /* MARCO GENERAL DEL PORTFOLIO */
+    body {
+      border: 1px solid #000;
+      min-height: 100vh;
+    }
+
+    /* HEADER: MISMA ALTURA Y COMPACTACIÓN QUE LA TIENDA */
+    .home-header {
+      height: 105px;
+      min-height: 105px;
+      border-bottom: 1px solid #000;
+      box-sizing: border-box;
+      transition: height .42s cubic-bezier(.22,1,.36,1), min-height .42s cubic-bezier(.22,1,.36,1);
+    }
+    .home-header.is-compact {
+      height: 30px;
+      min-height: 30px;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+    }
+    .home-header.is-compact .home-logo {
+      width: 30px;
+    }
+    .home-header.is-compact .home-mobile-logo {
+      width: 30px;
+    }
+
+    /* FOOTER COMPARTIDO CON LA TIENDA */
+    .contact .site-footer {
+      grid-column: 1 / 3;
+      align-self: end;
+      width: calc(100% + 40px);
+      margin: 0 -20px -20px;
+      background: #f5f5f5;
+      color: #000;
+      text-align: left;
+    }
+    .contact .footer-top {
+      margin-top: -1px;
+      padding: 24px 0 30px;
+      border-top: 1px solid #000;
+      box-sizing: border-box;
+    }
+    .contact .footer-columns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+    .contact .footer-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 0 20px;
+    }
+    .contact .footer-heading {
+      margin: 0 0 5px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .contact .footer-column a {
+      color: #000;
+      font-size: .7rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .contact .footer-column:last-child {
+      align-items: flex-end;
+    }
+    .contact .footer-heart {
+      display: block;
+      width: 90px;
+    }
+    .contact .footer-heart img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .contact .site-footer .footer-bottom {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 100%;
+      height: 30px;
+      min-height: 30px;
+      margin: 0;
+      padding: 0 20px;
+      border-top: 1px solid #000;
+      box-sizing: border-box;
+      font-size: .7rem;
+      font-weight: 500;
+    }
+    .contact .site-footer .footer-clock {
+      position: static;
+      margin: 0 0 0 auto;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 700px) {
+      .home-header.is-compact {
+        height: 30px;
+        min-height: 30px;
+      }
+      .contact .site-footer {
+        width: calc(100% + 28px);
+        margin: 0 -14px -20px;
+      }
+      .contact .footer-top {
+        padding: 22px 0;
+      }
+      .contact .footer-columns {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 25px;
+      }
+      .contact .footer-column {
+        gap: 10px;
+      }
+      .contact .footer-column:last-child {
+        align-items: flex-start;
+      }
+      .contact .footer-heading,
+      .contact .footer-column a {
+        font-size: .7rem;
+      }
+      .contact .footer-heart {
+        width: 90px;
+      }
+      .contact .site-footer .footer-bottom {
+        padding: 0 14px;
+        height: 30px;
+        min-height: 30px;
+      }
+    }
+
+  </style>
 </head>
 
 <body id="inicio">
@@ -909,15 +1045,59 @@
         <img src="https://mugmanfr.neocities.org/Images/Nouvelles/Email/Mailmenu.gif" style="max-width: auto; height: 50px;">
       </a>
 
-      <div class="footer-bottom">
-        <span>© morón madrid — 2026</span>
-        <time class="footer-clock" id="footer-clock">00:00:00</time>
-      </div>
+      <footer class="site-footer">
+        <div class="footer-top">
+          <div class="footer-columns">
+            <div class="footer-column">
+              <p class="footer-heading">explorar</p>
+              <a href="https://moronmadrid.com.ar">tienda</a>
+              <a href="#coleccion">archivo</a>
+            </div>
+            <div class="footer-column">
+              <p class="footer-heading">información</p>
+              <a href="#nosotros">nosotros</a>
+              <a href="https://moronmadrid.com.ar/shop/compras-envios.html">compras/envíos</a>
+              <a href="https://moronmadrid.com.ar/shop/devoluciones.html">devoluciones</a>
+            </div>
+            <div class="footer-column">
+              <p class="footer-heading">contactanos</p>
+              <a href="https://www.instagram.com/moronmadrid/" target="_blank" rel="noopener noreferrer">instagram ↗</a>
+              <a href="mailto:hola@moronmadrid.com?subject=newsletter">newsletter</a>
+              <a href="mailto:hola@moronmadrid.com">contacto</a>
+            </div>
+            <div class="footer-column">
+              <a href="https://moronmadrid.com" class="footer-heart">
+                <img src="images/sticker.png" alt="morón madrid">
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© morón madrid — 2026</span>
+          <time class="footer-clock" id="footer-clock">00:00:00</time>
+        </div>
+      </footer>
 
     </section>
 
   </main>
 
+
+ 
+  <script>
+    /* HEADER COMPACTO: MISMO COMPORTAMIENTO QUE LA TIENDA */
+    (() => {
+      const header = document.querySelector(".home-header");
+      if (!header) return;
+      function updateHeader() {
+        const compact = header.classList.contains("is-compact");
+        if (!compact && window.scrollY > 40) header.classList.add("is-compact");
+        else if (compact && window.scrollY < 18) header.classList.remove("is-compact");
+      }
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+    })();
+  </script>
 
   <script>
     /* MENÚ MÓVIL DEL HOME */
