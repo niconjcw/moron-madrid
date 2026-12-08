@@ -34,11 +34,19 @@
       justify-content: center;
     }
     .landing-content {
-      display: flex;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: center;
-      gap: 28px;
       white-space: nowrap;
+    }
+    .landing-content > a:first-child {
+      justify-self: end;
+      margin-right: 28px;
+    }
+    .landing-content > a:last-child {
+      justify-self: start;
+      margin-left: 28px;
     }
     .heart-link {
       display: block;
@@ -78,11 +86,13 @@
     body.is-study .landing { display: none; }
     body:not(.is-study) .coming-soon { display: none; }
     @media (max-width: 700px) {
-      .landing-content { gap: 14px; }
+      .landing-content > a:first-child { margin-right: 14px; }
+      .landing-content > a:last-child { margin-left: 14px; }
       .heart { width: 68px; }
     }
     @media (max-width: 360px) {
-      .landing-content { gap: 10px; }
+      .landing-content > a:first-child { margin-right: 10px; }
+      .landing-content > a:last-child { margin-left: 10px; }
       .heart { width: 58px; }
     }
   </style>
