@@ -40,11 +40,20 @@
       gap: 28px;
       white-space: nowrap;
     }
-    .heart {
+    .heart-link {
       display: block;
       flex: 0 0 auto;
+      line-height: 0;
+    }
+    .heart {
+      display: block;
       width: 100px;
       height: auto;
+      transition: transform .7s cubic-bezier(.2,.8,.2,1);
+    }
+    .heart-link:hover .heart,
+    .heart-link:focus-visible .heart {
+      transform: rotate(360deg) scale(1.05);
     }
     .links {
       display: contents;
@@ -82,7 +91,7 @@
   <main class="landing" aria-label="Morón Madrid">
     <div class="landing-content">
       <a href="/?categoria=estudio">estudio</a>
-      <img class="heart" src="/home/images/sticker.png" alt="Morón Madrid">
+      <a class="heart-link" href="https://moronmadrid.com/" aria-label="Volver al inicio"><img class="heart" src="/home/images/sticker.png" alt="Morón Madrid"></a>
       <a href="https://moronmadrid.com.ar">tienda</a>
     </div>
   </main>
