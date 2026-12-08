@@ -3002,7 +3002,7 @@ document.getElementById("form-title").scrollIntoView({behavior:"smooth"});
 /* SUBIR IMAGEN */
 
 async function uploadImage(file, folder="shop/images"){
-if(file.size>6*1024*1024)throw new Error("Una de las imágenes supera los 6 MB.");
+if(folder!=="home/images"&&file.size>6*1024*1024)throw new Error("Una de las imágenes supera los 6 MB.");
 
 const form=new FormData();
 form.append("image",file);
