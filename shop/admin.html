@@ -970,8 +970,8 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
     <form id="portfolio-form">
       <label for="portfolio-image">Subir imagen</label>
-      <input id="portfolio-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
-      <p class="hint">Se conserva la proporción original. Máximo 6 MB.</p>
+      <input id="portfolio-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+      <p class="hint">Podés seleccionar varias imágenes a la vez. Se conserva la proporción original.</p>
       <div id="portfolio-preview" class="photo-list"></div>
 
       <label for="portfolio-category">Categoría</label>
@@ -1318,6 +1318,7 @@ let editingDiscountId=null;
 let portfolioItems=[];
 let editingPortfolioId=null;
 let portfolioImageUrl=null;
+let portfolioPreviewUrls=[];
 
 /* SESIÓN */
 
@@ -3204,6 +3205,8 @@ function resetPortfolioForm(){
   document.getElementById("portfolio-form-title").textContent="Portfolio · Nueva imagen";
   document.getElementById("portfolio-save").textContent="Guardar imagen";
   document.getElementById("portfolio-cancel").hidden=true;
+  portfolioPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+  portfolioPreviewUrls=[];
   document.getElementById("portfolio-preview").replaceChildren();
 }
 
@@ -3352,62 +3355,99 @@ function editPortfolioItem(item){
 
 document.getElementById("portfolio-image").addEventListener("change",event=>{
   const preview=document.getElementById("portfolio-preview");
+  portfolioPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+  portfolioPreviewUrls=[];
   preview.replaceChildren();
-  const file=event.target.files[0];
-  if(!file)return;
-  if(file.size>6*1024*1024){
+
+  const files=Array.from(event.target.files||[]);
+  if(!files.length)return;
+
+  if(editingPortfolioId&&files.length>1){
     event.target.value="";
-    message.textContent="La imagen supera los 6 MB.";
+    message.textContent="Para reemplazar una imagen existente, seleccioná un solo archivo.";
     return;
   }
-  const image=document.createElement("img");
-  image.src=URL.createObjectURL(file);
-  image.alt="Vista previa";
-  image.style.cssText="width:100%;max-height:220px;object-fit:contain;background:#eee";
-  preview.append(image);
+
+  files.forEach(file=>{
+    const image=document.createElement("img");
+    const url=URL.createObjectURL(file);
+    portfolioPreviewUrls.push(url);
+    image.src=url;
+    image.alt=file.name;
+    image.style.cssText="width:100%;max-height:220px;object-fit:contain;background:#eee";
+    preview.append(image);
+  });
+
+  message.textContent=files.length+(files.length===1?" imagen seleccionada.":" imágenes seleccionadas.");
 });
 
 document.getElementById("portfolio-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const button=document.getElementById("portfolio-save");
-  const file=document.getElementById("portfolio-image").files[0];
+  const files=Array.from(document.getElementById("portfolio-image").files||[]);
+  const productId=document.getElementById("portfolio-product").value||null;
+  const product=productId?Array.from(document.getElementById("portfolio-product").options).find(option=>option.value===productId):null;
+  const baseBody={
+    category:document.getElementById("portfolio-category").value,
+    caption:document.getElementById("portfolio-caption").value.trim(),
+    product_id:productId,
+    product_name:product?product.textContent:null
+  };
+
+  if(editingPortfolioId&&files.length>1){
+    message.textContent="Para reemplazar una imagen existente, seleccioná un solo archivo.";
+    return;
+  }
+  if(!editingPortfolioId&&!files.length){
+    message.textContent="Seleccioná una o más imágenes para el portfolio.";
+    return;
+  }
+
   button.disabled=true;
-  button.textContent="Guardando...";
+  let saved=0;
 
   try{
-    let imageUrl=portfolioImageUrl;
-    if(file)imageUrl=await uploadImage(file,"home/images");
-    if(!imageUrl)throw new Error("Seleccioná una imagen para el portfolio.");
+    if(editingPortfolioId){
+      let imageUrl=portfolioImageUrl;
+      if(files[0])imageUrl=await uploadImage(files[0],"home/images");
+      if(!imageUrl)throw new Error("Seleccioná una imagen para el portfolio.");
 
-    const productId=document.getElementById("portfolio-product").value||null;
-    const product=productId?Array.from(document.getElementById("portfolio-product").options).find(option=>option.value===productId):null;
+      const response=await fetch(API+"/admin/portfolio/"+encodeURIComponent(editingPortfolioId),{
+        method:"PUT",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+        body:JSON.stringify({...baseBody,image_url:imageUrl})
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"No se pudo guardar la imagen.");
+      saved=1;
+    }else{
+      for(let index=0;index<files.length;index++){
+        const file=files[index];
+        message.textContent="Subiendo imagen "+(index+1)+" de "+files.length+" · "+file.name;
+        const imageUrl=await uploadImage(file,"home/images");
+        const response=await fetch(API+"/admin/portfolio",{
+          method:"POST",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+          body:JSON.stringify({...baseBody,image_url:imageUrl})
+        });
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"No se pudo guardar "+file.name+".");
+        saved++;
+      }
+    }
 
-    const body={
-      image_url:imageUrl,
-      category:document.getElementById("portfolio-category").value,
-      caption:document.getElementById("portfolio-caption").value.trim(),
-      product_id:productId,
-      product_name:product?product.textContent:null
-    };
-
-    const response=await fetch(editingPortfolioId
-      ?API+"/admin/portfolio/"+encodeURIComponent(editingPortfolioId)
-      :API+"/admin/portfolio",{
-      method:editingPortfolioId?"PUT":"POST",
-      headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
-      body:JSON.stringify(body)
-    });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"No se pudo guardar la imagen.");
-
-    message.textContent="Imagen guardada en el portfolio.";
+    message.textContent=saved+(saved===1?" imagen guardada en el portfolio.":" imágenes guardadas en el portfolio.");
     resetPortfolioForm();
     await loadPortfolio();
   }catch(error){
-    message.textContent=error.message;
+    message.textContent=(saved?saved+" imagen(es) guardada(s). ":"")+error.message;
+    if(saved){
+      resetPortfolioForm();
+      await loadPortfolio();
+    }
   }finally{
     button.disabled=false;
-    button.textContent=editingPortfolioId?"Guardar cambios":"Guardar imagen";
+    button.textContent=editingPortfolioId?"Guardar cambios":"Guardar imágenes";
   }
 });
 
