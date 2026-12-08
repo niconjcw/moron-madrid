@@ -26,7 +26,6 @@
       line-height: 1.2;
     }
     .landing {
-      position: relative;
       width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
@@ -34,24 +33,21 @@
       align-items: center;
       justify-content: center;
     }
-    .heart {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 100px;
-      height: auto;
-      display: block;
-      transform: translate(-50%, -50%);
-    }
-    .links {
-      position: absolute;
-      left: calc(50% + 76px);
-      top: 50%;
+    .landing-content {
       display: flex;
       align-items: center;
-      gap: 24px;
-      transform: translateY(-50%);
+      justify-content: center;
+      gap: 28px;
       white-space: nowrap;
+    }
+    .heart {
+      display: block;
+      flex: 0 0 auto;
+      width: 100px;
+      height: auto;
+    }
+    .links {
+      display: contents;
     }
     a {
       color: inherit;
@@ -61,7 +57,7 @@
     }
     a:hover { opacity: .55; }
     .coming-soon {
-      position: absolute;
+      position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
@@ -71,25 +67,22 @@
     body.is-study .landing { display: none; }
     body:not(.is-study) .coming-soon { display: none; }
     @media (max-width: 700px) {
+      .landing-content { gap: 14px; }
       .heart { width: 68px; }
-      .links {
-        left: calc(50% + 49px);
-        gap: 14px;
-      }
     }
     @media (max-width: 360px) {
+      .landing-content { gap: 10px; }
       .heart { width: 58px; }
-      .links { left: calc(50% + 42px); gap: 10px; }
     }
   </style>
 </head>
 <body>
   <main class="landing" aria-label="Morón Madrid">
-    <img class="heart" src="/home/images/sticker.png" alt="Morón Madrid">
-    <nav class="links" aria-label="Accesos principales">
+    <div class="landing-content">
       <a href="/?categoria=estudio">estudio</a>
+      <img class="heart" src="/home/images/sticker.png" alt="Morón Madrid">
       <a href="https://moronmadrid.com.ar">tienda</a>
-    </nav>
+    </div>
   </main>
   <main class="coming-soon">próximamente</main>
   <script>
