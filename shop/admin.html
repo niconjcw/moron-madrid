@@ -991,7 +991,7 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
       <p class="hint">Las imágenes nuevas aparecen automáticamente primero en el portfolio.</p>
 
-      <button type="submit" id="portfolio-save">Guardar imagen</button>
+      <button type="submit" id="portfolio-save">Guardar imágenes</button>
       <button type="button" id="portfolio-cancel" class="secondary" hidden>Cancelar edición</button>
     </form>
   </div>
@@ -3203,7 +3203,7 @@ function resetPortfolioForm(){
   portfolioImageUrl=null;
   document.getElementById("portfolio-image").required=true;
   document.getElementById("portfolio-form-title").textContent="Portfolio · Nueva imagen";
-  document.getElementById("portfolio-save").textContent="Guardar imagen";
+  document.getElementById("portfolio-save").textContent="Guardar imágenes";
   document.getElementById("portfolio-cancel").hidden=true;
   portfolioPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
   portfolioPreviewUrls=[];
