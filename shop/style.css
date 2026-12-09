@@ -1420,3 +1420,25 @@ textarea,
 .complete-look .complete-look-card:focus-visible {
   opacity: 1 !important;
 }
+
+
+/* TEXTO DEL BANNER: pequeño, alineado a la derecha y negro */
+.catalog-banner-label {
+  left: auto;
+  right: var(--page-gutter);
+  bottom: clamp(14px, 2vw, 28px);
+  color: #000;
+  font-size: clamp(10px, .85vw, 13px);
+  line-height: 1.2;
+  text-align: right;
+  text-shadow: none;
+}
+@media (max-width: 700px) {
+  .catalog-banner-label {
+    left: auto;
+    right: 14px;
+    bottom: 14px;
+    font-size: 10px;
+    text-align: right;
+  }
+}
