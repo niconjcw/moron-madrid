@@ -1344,7 +1344,7 @@ body.shop-home .product-info { padding-top:1px!important; padding-bottom:0!impor
   overflow:hidden;
 }
 button,
-input,
+input:not(#custom-form input),
 select,
 textarea,
 .product-lightbox-close,
