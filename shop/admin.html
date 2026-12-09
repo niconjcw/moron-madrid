@@ -89,7 +89,7 @@ button.secondary{background:transparent;color:#000}
 
 /* PORTFOLIO ADMINISTRABLE */
 .portfolio-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
-.portfolio-admin-card{min-width:0;padding:9px;border:1px solid #ddd;background:#fff;cursor:grab;transition:opacity .15s}
+.portfolio-admin-card{position:relative;min-width:0;padding:9px;border:1px solid #ddd;background:#fff;cursor:grab;transition:opacity .15s}
 .portfolio-admin-card:active{cursor:grabbing}
 .portfolio-admin-card.dragging{opacity:.35}
 .portfolio-admin-card.drag-over{outline:2px solid #000;outline-offset:2px}
@@ -746,6 +746,9 @@ button{font-size:10px;padding:10px 13px}
  .importer-product-head{gap:8px}
 }
 
+
+.portfolio-select-checkbox{position:absolute;top:15px;left:15px;z-index:3;width:20px!important;height:20px!important;margin:0!important;accent-color:#000;cursor:pointer}
+.product-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 
@@ -1000,6 +1003,10 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 
   <div class="form-section">
     <h2>Imágenes del portfolio</h2>
+    <div class="portfolio-bulk-actions" style="display:flex;gap:8px;align-items:center;margin:12px 0">
+      <button type="button" id="portfolio-delete-selected" class="secondary" disabled style="width:auto;margin:0">Eliminar seleccionadas (0)</button>
+      <span id="portfolio-selected-count" class="hint">0 seleccionadas</span>
+    </div>
     <button type="button" id="portfolio-refresh" class="secondary">Actualizar portfolio</button>
     <p class="portfolio-order-hint">Arrastrá las imágenes para cambiar el orden. La primera queda arriba en la homepage.</p>
     <div id="portfolio-list" class="portfolio-admin-grid"></div>
@@ -1525,6 +1532,7 @@ let discountCodes=[];
 let discountProducts=[];
 let editingDiscountId=null;
 let portfolioItems=[];
+let portfolioSelectedIds=new Set();
 let editingPortfolioId=null;
 let portfolioImageUrl=null;
 let portfolioPreviewUrls=[];
@@ -3108,6 +3116,10 @@ details.textContent=product.slug+" · "+(product.category_name||"Sin categoría"
 Number(product.price).toLocaleString("es-AR")+" · "+stockDescription+" · "+photoCount+" fotos";
 const actions=document.createElement("div");
 actions.className="product-actions";
+const duplicate=document.createElement("button");
+duplicate.type="button";
+duplicate.textContent="Duplicar";
+duplicate.addEventListener("click",()=>duplicateProduct(product));
 const edit=document.createElement("button");
 edit.type="button";
 edit.textContent="Editar";
@@ -3117,7 +3129,7 @@ remove.type="button";
 remove.className="secondary";
 remove.textContent="Eliminar";
 remove.addEventListener("click",()=>deleteProduct(product.id,product.name));
-actions.append(edit,remove);
+actions.append(duplicate,edit,remove);
 info.append(name,details);
 main.append(thumb,info);
 item.append(handle,main,actions);
@@ -3157,6 +3169,22 @@ renderPhotos();
 document.getElementById("form-title").textContent="Nuevo producto";
 document.getElementById("save-button").textContent="Guardar producto";
 document.getElementById("cancel-edit").hidden=true;
+}
+
+/* DUPLICAR PRODUCTO */
+
+function duplicateProduct(product){
+  editProduct(product);
+  editingId=null;
+  editingSingleVariantId=null;
+  const nameInput=document.getElementById("name");
+  const slugInput=document.getElementById("slug");
+  nameInput.value=(product.name||"")+" (copia)";
+  slugInput.value=(product.slug||"producto")+"-copia-"+Date.now().toString().slice(-5);
+  document.getElementById("form-title").textContent="Duplicar producto";
+  document.getElementById("save-button").textContent="Crear producto duplicado";
+  document.getElementById("cancel-edit").hidden=false;
+  message.textContent="Se copiaron todos los campos. Revisá el nombre y la URL antes de guardar.";
 }
 
 /* EDITAR PRODUCTO */
@@ -3442,6 +3470,13 @@ let draggedPortfolioId=null;
 function renderPortfolioItems(){
   const list=document.getElementById("portfolio-list");
   list.replaceChildren();
+  const bulkButton=document.getElementById("portfolio-delete-selected");
+  const selectedCount=document.getElementById("portfolio-selected-count");
+  if(bulkButton){
+    bulkButton.disabled=portfolioSelectedIds.size===0;
+    bulkButton.textContent="Eliminar seleccionadas ("+portfolioSelectedIds.size+")";
+  }
+  if(selectedCount)selectedCount.textContent=portfolioSelectedIds.size+" seleccionadas";
 
   if(!portfolioItems.length){
     const empty=document.createElement("p");
@@ -3457,6 +3492,18 @@ function renderPortfolioItems(){
     card.draggable=true;
     card.dataset.portfolioId=item.id;
     card.title="Arrastrá para cambiar el orden";
+
+    const select=document.createElement("input");
+    select.type="checkbox";
+    select.className="portfolio-select-checkbox";
+    select.checked=portfolioSelectedIds.has(String(item.id));
+    select.title="Seleccionar imagen";
+    select.addEventListener("click",event=>event.stopPropagation());
+    select.addEventListener("change",()=>{
+      if(select.checked)portfolioSelectedIds.add(String(item.id));
+      else portfolioSelectedIds.delete(String(item.id));
+      renderPortfolioItems();
+    });
 
     const image=document.createElement("img");
     image.src=item.image_url||"";
@@ -3485,7 +3532,7 @@ function renderPortfolioItems(){
     remove.textContent="Eliminar";
     remove.addEventListener("click",()=>deletePortfolioItem(item));
     actions.append(edit,remove);
-    card.append(image,caption,meta,actions);
+    card.append(select,image,caption,meta,actions);
 
     card.addEventListener("dragstart",event=>{
       draggedPortfolioId=item.id;
@@ -3523,6 +3570,35 @@ function renderPortfolioItems(){
     list.append(card);
   });
 }
+
+async function deleteSelectedPortfolioItems(){
+  const ids=[...portfolioSelectedIds];
+  if(!ids.length)return;
+  if(!confirm("¿Eliminar las "+ids.length+" imágenes seleccionadas del portfolio?"))return;
+  const button=document.getElementById("portfolio-delete-selected");
+  button.disabled=true;
+  let deleted=0;
+  try{
+    for(const id of ids){
+      const response=await fetch(API+"/admin/portfolio/"+encodeURIComponent(id),{
+        method:"DELETE",
+        headers:{Authorization:"Bearer "+token()}
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"No se pudo eliminar una de las imágenes.");
+      deleted++;
+    }
+    portfolioSelectedIds.clear();
+    message.textContent=deleted+" imágenes eliminadas del portfolio.";
+    await loadPortfolio();
+  }catch(error){
+    message.textContent=deleted+" imágenes eliminadas. "+error.message;
+    await loadPortfolio();
+  }finally{
+    button.disabled=false;
+  }
+}
+document.getElementById("portfolio-delete-selected").addEventListener("click",deleteSelectedPortfolioItems);
 
 async function savePortfolioOrder(){
   try{
