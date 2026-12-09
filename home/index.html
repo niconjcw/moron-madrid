@@ -862,6 +862,24 @@
       }
     }
 
+    /* GRILLA EDITORIAL EN DAMERO */
+    .portfolio-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:0!important;row-gap:0!important;align-items:start;padding:clamp(24px,5vw,76px) clamp(14px,4vw,60px) 90px}
+    .portfolio-grid .portfolio-item,.portfolio-grid .item{grid-column:1 / 10!important;display:grid;grid-template-columns:minmax(0,7fr) minmax(90px,3fr);align-items:start;gap:clamp(10px,1.8vw,26px);width:100%;margin:0!important;padding:0;overflow:visible;position:relative;transition:opacity .55s ease,transform .65s cubic-bezier(.2,.75,.25,1)}
+    .portfolio-grid .portfolio-item:nth-child(even),.portfolio-grid .item:nth-child(even){grid-column:4 / 13!important;grid-template-columns:minmax(90px,3fr) minmax(0,7fr);margin-top:-1px!important}
+    .portfolio-grid .portfolio-item:nth-child(even) img,.portfolio-grid .item:nth-child(even) img{grid-column:2;grid-row:1}
+    .portfolio-grid .portfolio-item:nth-child(even) .caption,.portfolio-grid .item:nth-child(even) .caption{grid-column:1;grid-row:1;align-self:end;text-align:left}
+    .portfolio-grid .portfolio-item img,.portfolio-grid .item img,.portfolio-grid .portfolio-link img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;transition:transform .8s cubic-bezier(.2,.75,.25,1),opacity .55s ease;will-change:transform}
+    .portfolio-grid .portfolio-item .portfolio-link{display:contents}
+    .portfolio-grid .portfolio-item .caption,.portfolio-grid .item .caption{margin:0;padding:0;align-self:start;justify-self:start;text-align:left;font-size:clamp(9px,.7vw,11px);line-height:1.45;letter-spacing:.015em;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.75,.25,1)}
+    .portfolio-grid .portfolio-item:nth-child(odd) .caption,.portfolio-grid .item:nth-child(odd) .caption{padding-top:2px}
+    .portfolio-grid .portfolio-item:nth-child(odd) img,.portfolio-grid .item:nth-child(odd) img{grid-column:1;grid-row:1}
+    .portfolio-grid .portfolio-item:hover img,.portfolio-grid .item:hover img{transform:scale(1.012);opacity:.94}
+    .portfolio-grid .portfolio-item:hover .caption,.portfolio-grid .item:hover .caption{transform:translateY(3px);opacity:.65}
+    .portfolio-grid .portfolio-item[hidden]{display:none!important}
+    .portfolio-grid .portfolio-item:nth-child(4n+3),.portfolio-grid .item:nth-child(4n+3){grid-column:2 / 11!important}
+    .portfolio-grid .portfolio-item:nth-child(4n+4),.portfolio-grid .item:nth-child(4n+4){grid-column:3 / 13!important}
+    @media(max-width:700px){.portfolio-grid{grid-template-columns:repeat(8,minmax(0,1fr));padding:20px 10px 55px}.portfolio-grid .portfolio-item,.portfolio-grid .item{grid-column:1 / 8!important;grid-template-columns:minmax(0,7fr) minmax(58px,3fr);gap:8px}.portfolio-grid .portfolio-item:nth-child(even),.portfolio-grid .item:nth-child(even){grid-column:2 / 9!important;grid-template-columns:minmax(58px,3fr) minmax(0,7fr);margin-top:-1px!important}.portfolio-grid .portfolio-item:nth-child(even) img,.portfolio-grid .item:nth-child(even) img{grid-column:2}.portfolio-grid .portfolio-item:nth-child(even) .caption,.portfolio-grid .item:nth-child(even) .caption{grid-column:1;align-self:end}.portfolio-grid .portfolio-item:nth-child(4n+3),.portfolio-grid .item:nth-child(4n+3){grid-column:1 / 8!important}.portfolio-grid .portfolio-item:nth-child(4n+4),.portfolio-grid .item:nth-child(4n+4){grid-column:2 / 9!important}.portfolio-grid .portfolio-item img,.portfolio-grid .item img{aspect-ratio:4/5}}
+    @media(prefers-reduced-motion:reduce){.portfolio-grid *{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 
