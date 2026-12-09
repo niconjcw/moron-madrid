@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Ropa de diseño independiente e indumentaria de autor. Envíos a todo el país.">
   <meta name="twitter:image" content="https://moronmadrid.com/sticker.png">
   <link rel="icon" type="image/png" href="/home/images/sticker.png">
-  <link rel="stylesheet" href="/shop/style.css?v=20261209-2">
+  <link rel="stylesheet" href="/shop/style.css?v=20261209-3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body class="shop-home">
@@ -494,17 +494,6 @@ function renderCategoryMenu(categories) {
     dynamicCategories.appendChild(button);
   });
 
-  const mobileToggle = document.createElement("button");
-  mobileToggle.type = "button";
-  mobileToggle.className = "category-filter mobile-labels-toggle" + (mobileLabelsOpen ? " active" : "");
-  mobileToggle.textContent = mobileLabelsOpen ? "etiquetas⌃" : "etiquetas⌄";
-  mobileToggle.setAttribute("aria-expanded", String(mobileLabelsOpen));
-  mobileToggle.addEventListener("click", () => {
-    mobileLabelsOpen = !mobileLabelsOpen;
-    renderCategoryMenu(currentCategories);
-  });
-  dynamicCategories.appendChild(mobileToggle);
-
   const mobileBar = document.getElementById("mobile-labels-bar");
   mobileBar.replaceChildren();
   labels.forEach(label => {
@@ -516,7 +505,7 @@ function renderCategoryMenu(categories) {
     button.addEventListener("click", () => selectLabel(label));
     mobileBar.appendChild(button);
   });
-  mobileBar.hidden = !mobileLabelsOpen || !labels.length;
+  mobileBar.hidden = !labels.length;
 
   updateCategoryButtons();
 }
