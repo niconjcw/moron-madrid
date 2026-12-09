@@ -750,6 +750,7 @@ button{font-size:10px;padding:10px 13px}
 .portfolio-select-checkbox{position:absolute;top:15px;left:15px;z-index:3;width:20px!important;height:20px!important;margin:0!important;accent-color:#000;cursor:pointer}
 .product-actions{display:flex;gap:6px}
 .product-actions button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:9px 5px;font-size:12px}
+.store-visibility-control{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;margin:0 0 22px;border-top:1px solid #111;border-bottom:1px solid #111}.store-visibility-copy{display:flex;flex-direction:column;gap:5px}.store-visibility-copy strong{font-size:11px;font-weight:600;letter-spacing:.04em}.store-visibility-copy span{font-size:12px;color:#666}.store-switch{position:relative;display:inline-flex;flex:0 0 46px;width:46px;height:26px;cursor:pointer}.store-switch input{position:absolute;width:1px;height:1px;opacity:0}.store-switch-track{position:absolute;inset:0;border:1px solid #111;border-radius:20px;background:#ddd;transition:background .18s}.store-switch-track:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#111;transition:transform .18s}.store-switch input:checked+.store-switch-track{background:#111}.store-switch input:checked+.store-switch-track:before{background:#f5f5f5;transform:translateX(20px)}.store-switch input:focus-visible+.store-switch-track{outline:2px solid #777;outline-offset:3px}.store-switch input:disabled+.store-switch-track{opacity:.45;cursor:wait}
 </style>
 </head>
 
@@ -786,6 +787,7 @@ button{font-size:10px;padding:10px 13px}
 
 <!-- PANEL RESUMEN -->
 <section id="summary-panel">
+<div class="store-visibility-control"><div class="store-visibility-copy"><strong>VISUALIZACIÓN DE LA TIENDA</strong><span id="store-visibility-status">Cargando estado...</span></div><label class="store-switch" aria-label="Activar o desactivar la tienda"><input type="checkbox" id="store-visibility-toggle"><span class="store-switch-track"></span></label></div>
   <div class="summary-heading">
     <div><p class="summary-eyebrow">MORÓN MADRID / ADMINISTRACIÓN</p><h2>Resumen</h2></div>
     <span id="summary-date" class="summary-date"></span>
@@ -1347,6 +1349,17 @@ let editingPortfolioId=null;
 let portfolioImageUrl=null;
 let portfolioPreviewUrls=[];
 
+/* VISIBILIDAD DE LA TIENDA */
+async function loadStoreVisibility(){
+ const toggle=document.getElementById("store-visibility-toggle"),status=document.getElementById("store-visibility-status");
+ try{const r=await fetch(API+"/admin/store-visibility",{headers:{Authorization:"Bearer "+token()}}),d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo consultar la tienda.");toggle.checked=Boolean(d.visible);status.textContent=toggle.checked?"Tienda visible":"Tienda oculta · se muestra “en construcción”";}
+ catch(e){status.textContent=e.message;}
+}
+document.getElementById("store-visibility-toggle").addEventListener("change",async e=>{
+ const t=e.currentTarget,s=document.getElementById("store-visibility-status"),v=t.checked;t.disabled=true;
+ try{const r=await fetch(API+"/admin/store-visibility",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},body:JSON.stringify({visible:v})}),d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo actualizar la tienda.");t.checked=Boolean(d.visible);s.textContent=t.checked?"Tienda visible":"Tienda oculta · se muestra “en construcción”";message.textContent=t.checked?"La tienda volvió a estar visible.":"La tienda quedó oculta.";}
+ catch(err){t.checked=!v;s.textContent=err.message;message.textContent=err.message;}finally{t.disabled=false;}
+});
 /* SESIÓN */
 
 function token(){
@@ -1363,6 +1376,7 @@ async function showDashboard(){
 loginSection.hidden=true;
 dashboard.hidden=false;
 setActiveTab("summary-panel");
+await loadStoreVisibility();
 await loadAnnouncementBarSettings();
 await loadCategories();
 await loadProductLabels();
