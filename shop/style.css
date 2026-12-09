@@ -1595,6 +1595,13 @@ textarea,
   .catalog-sort .header-dropdown {
     top: calc(100% - 1px) !important;
     right: calc(-1 * var(--page-gutter)) !important;
+    gap: 0;
+  }
+
+  .catalog-sort .header-dropdown > * {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
   }
 
   /* información: posicionar el menú respecto del header completo,
