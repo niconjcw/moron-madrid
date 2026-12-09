@@ -79,10 +79,27 @@ $("load").onclick=async()=>{
   status("Buscando RAR en tu carpeta de Drive…");
   const f=await locateArchive();
   status("Encontré "+f.name+" ("+(Number(f.size)/1048576).toFixed(0)+" MB). Descargando directamente desde Drive…");
+  status("Conectando con Google Drive para descargar "+f.name+"…");
   const response=await drive("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media");
-  const blob=await response.blob();
+  const total=Number(response.headers.get("Content-Length"))||Number(f.size)||0;
+  if(!response.body)throw Error("El navegador no habilitó la descarga por partes. Probá con Chrome actualizado.");
+  const reader=response.body.getReader(),chunks=[];
+  let received=0,lastPaint=0;
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   chunks.push(value);received+=value.byteLength;
+   const now=Date.now();
+   if(now-lastPaint>300){
+    const pct=total?Math.min(29,Math.floor(received/total*30)):0;
+    $("progress").value=pct;
+    status("Descargando desde Drive… "+(received/1048576).toFixed(1)+" / "+(total? (total/1048576).toFixed(0):"—")+" MB"+(total?" · "+Math.floor(received/total*100)+"%":""));
+    lastPaint=now;
+   }
+  }
+  const blob=new Blob(chunks,{type:"application/x-rar-compressed"});
   $("progress").value=30;
-  status("RAR descargado. Abriendo archivo y leyendo índice de imágenes…");
+  status("RAR descargado ("+(received/1048576).toFixed(0)+" MB). Abriendo archivo y leyendo índice de imágenes…");
   Archive.init({workerUrl:"https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js"});
   const archive=await Archive.open(blob);
   const entries=await archive.getFilesArray();
