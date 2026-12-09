@@ -1328,6 +1328,25 @@
       };
       descriptionTab.addEventListener("click", () => setInformationTab(false));
       guideTab.addEventListener("click", () => setInformationTab(true));
+
+      // En mobile, cambiar entre descripción y medidas con un gesto horizontal.
+      let informationTouchStartX = 0;
+      let informationTouchStartY = 0;
+      information.addEventListener("touchstart", event => {
+        if (event.touches.length !== 1) return;
+        informationTouchStartX = event.touches[0].clientX;
+        informationTouchStartY = event.touches[0].clientY;
+      }, { passive: true });
+      information.addEventListener("touchend", event => {
+        if (!window.matchMedia("(max-width: 700px)").matches || !guideTab.hidden === false) return;
+        if (!informationTouchStartX || !event.changedTouches.length) return;
+        const deltaX = event.changedTouches[0].clientX - informationTouchStartX;
+        const deltaY = event.changedTouches[0].clientY - informationTouchStartY;
+        informationTouchStartX = 0;
+        informationTouchStartY = 0;
+        if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        setInformationTab(deltaX < 0);
+      }, { passive: true });
       tabs.append(descriptionTab, guideTab);
       information.append(tabs, description, guidePanel);
 
