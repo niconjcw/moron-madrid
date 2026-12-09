@@ -911,6 +911,20 @@ a:hover {
     transition: opacity .2s ease;
   }
 
+  /* Todas las opciones del menú mobile comparten la misma altura */
+  .mobile-panel > a,
+  .mobile-panel > .mobile-section-button {
+    box-sizing: border-box;
+    height: 30px;
+    min-height: 30px;
+    line-height: 30px;
+    flex: 0 0 30px;
+    margin-top: 0;
+    margin-bottom: 17px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   .mobile-panel > a:hover,
   .mobile-section-button:hover {
     opacity: .7;
@@ -948,7 +962,13 @@ a:hover {
 
   .mobile-submenu a,
   .mobile-submenu button {
-    display: block;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 30px;
+    min-height: 30px;
+    line-height: 30px;
+    flex: 0 0 30px;
     width: auto;
     margin: 0;
     padding: 0;
