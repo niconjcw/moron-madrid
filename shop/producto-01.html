@@ -366,6 +366,25 @@
       .product-heading-row{padding-top:8px!important}
       .product-details .product-price{padding-bottom:8px!important}
     }
+
+    /* AJUSTES DE CUOTAS, CARRUSEL Y RECOMENDADOS */
+    .product-options select{border-right:0!important}
+    .product-installments-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+    .payment-provider{min-width:0}
+    .payment-provider-title{grid-column:1/-1}
+    .payment-method-group{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+    .payment-method-heading,.payment-method-total,.payment-no-interest,.payment-installments-table,.payment-installments-note{grid-column:1;min-width:0}
+    .payment-logo-list{grid-column:2;grid-row:1 / span 6;justify-content:flex-end;max-width:115px}
+    .payment-logo{max-width:48px;height:19px}
+    .complete-look-heading{justify-content:space-between;background:#dcd63b;border-top:1px solid #000;border-bottom:1px solid #000}
+    .complete-look-arrows{display:flex;align-items:center;gap:8px}
+    .complete-look-arrow{width:28px;height:24px;padding:0;border:0;background:transparent;color:#000;font:inherit;font-size:18px;cursor:pointer}
+    .complete-look-track{overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
+    .complete-look-track::-webkit-scrollbar{display:none}
+    @media(max-width:700px){
+      .product-installments-content{grid-template-columns:1fr}
+      .payment-logo-list{max-width:95px}
+    }
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -873,7 +892,8 @@
           const cloneImage = firstSlideClone.querySelector("img");
           if (cloneImage) {
             cloneImage.alt = product.name + " — vista 1";
-            cloneImage.loading = "lazy";
+            cloneImage.loading = "eager";
+            cloneImage.src = uniqueImages[0];
             cloneImage.addEventListener("click", () => openProductLightbox(0));
           }
           track.appendChild(firstSlideClone);
@@ -1153,6 +1173,12 @@
       const descriptionText = document.createElement("p");
       descriptionText.textContent = product.description || "";
       description.appendChild(descriptionText);
+      description.addEventListener("wheel", event => {
+        if (window.matchMedia("(min-width: 701px)").matches) {
+          event.preventDefault();
+          window.scrollBy({top:event.deltaY,left:0,behavior:"auto"});
+        }
+      }, {passive:false});
       const guide = product.size_guide;
       const guidePanel = document.createElement("div");
       guidePanel.className = "product-size-guide product-information-panel";
@@ -1380,7 +1406,21 @@
         };
 
         try {
-          if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+          if (window.matchMedia("(min-width: 701px)").matches) {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(shareUrl);
+            } else {
+              const temporaryInput = document.createElement("textarea");
+              temporaryInput.value = shareUrl;
+              temporaryInput.style.position = "fixed";
+              temporaryInput.style.opacity = "0";
+              document.body.appendChild(temporaryInput);
+              temporaryInput.select();
+              const copied = document.execCommand("copy");
+              temporaryInput.remove();
+              if (!copied) throw new Error("No se pudo copiar el enlace.");
+            }
+          } else if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
             await navigator.share(shareData);
             return;
           }
@@ -1541,20 +1581,38 @@
           console.error("No se pudo cargar la financiación de Mercado Pago:", error);
           mpRows.innerHTML = '<tr><td colspan="3">No pudimos consultar las cuotas en este momento.</td></tr>';
         });
-      installmentsToggle.addEventListener("click", () => {
-        const expanded = installmentsToggle.getAttribute("aria-expanded") === "true";
-        installmentsToggle.setAttribute("aria-expanded", String(!expanded));
-        installmentsContent.hidden = expanded;
-
-        if (expanded) {
-          details.style.height = "";
-          delete details.dataset.installmentsBaseHeight;
-        } else {
-          // El desplegable agrega su altura a la caja, sin quitarle espacio al resto.
-          details.dataset.installmentsBaseHeight = String(details.offsetHeight);
-          requestAnimationFrame(() => {
-            details.style.height = `${Number(details.dataset.installmentsBaseHeight) + installmentsContent.scrollHeight}px`;
+      let installmentsPinned=false;
+      let installmentsHovering=false;
+      const setInstallmentsOpen=open=>{
+        installmentsToggle.setAttribute("aria-expanded",String(open));
+        installmentsContent.hidden=!open;
+        if(open){
+          details.dataset.installmentsBaseHeight=String(details.offsetHeight);
+          requestAnimationFrame(()=>{
+            details.style.height=`${Number(details.dataset.installmentsBaseHeight) + installmentsContent.scrollHeight}px`;
           });
+        }else{
+          details.style.height="";
+          delete details.dataset.installmentsBaseHeight;
+        }
+      };
+      installments.addEventListener("pointerenter",()=>{
+        if(window.matchMedia("(min-width: 701px)").matches){
+          installmentsHovering=true;
+          if(!installmentsPinned)setInstallmentsOpen(true);
+        }
+      });
+      installments.addEventListener("pointerleave",()=>{
+        installmentsHovering=false;
+        if(window.matchMedia("(min-width: 701px)").matches&&!installmentsPinned)setInstallmentsOpen(false);
+      });
+      installmentsToggle.addEventListener("click",()=>{
+        if(installmentsPinned){
+          installmentsPinned=false;
+          setInstallmentsOpen(installmentsHovering&&window.matchMedia("(min-width: 701px)").matches);
+        }else{
+          installmentsPinned=true;
+          setInstallmentsOpen(true);
         }
       });
       installments.append(installmentsToggle, installmentsContent);
@@ -1617,12 +1675,28 @@
 
       const heading = document.createElement("h2");
       heading.className = "complete-look-heading";
-      heading.textContent = "recomendamos con:";
+      const headingText=document.createElement("span");
+      headingText.textContent="recomendamos con:";
+      const arrows=document.createElement("div");
+      arrows.className="complete-look-arrows";
+      const previous=document.createElement("button");
+      previous.type="button";
+      previous.className="complete-look-arrow";
+      previous.textContent="←";
+      previous.setAttribute("aria-label","productos anteriores");
+      const next=document.createElement("button");
+      next.type="button";
+      next.className="complete-look-arrow";
+      next.textContent="→";
+      next.setAttribute("aria-label","productos siguientes");
+      arrows.append(previous,next);
+      heading.append(headingText,arrows);
 
       const track = document.createElement("div");
       track.className = "complete-look-track";
 
-      recommendations.forEach(item => {
+      const visibleRecommendations=Array.from({length:8},(_,index)=>recommendations[index%recommendations.length]);
+      const appendRecommendation=item=>{
         const link = document.createElement("a");
         link.className = "complete-look-card";
         link.href = `/${encodeURIComponent(item.slug)}`;
@@ -1646,7 +1720,27 @@
         link.append(image, info);
         track.appendChild(link);
         enableProductNameMarquee(name);
+      };
+      visibleRecommendations.forEach(appendRecommendation);
+      visibleRecommendations.slice(0,4).forEach(item=>{
+        appendRecommendation(item);
+        track.lastElementChild.classList.add("complete-look-clone");
       });
+      const scrollAmount=()=>Math.max(1,track.querySelector(".complete-look-card")?.getBoundingClientRect().width||0);
+      next.addEventListener("click",()=>{
+        const step=scrollAmount();
+        if(track.scrollLeft+track.clientWidth>=track.scrollWidth-step)track.scrollTo({left:0,behavior:"auto"});
+        else track.scrollBy({left:step,behavior:"smooth"});
+      });
+      previous.addEventListener("click",()=>{
+        const step=scrollAmount();
+        if(track.scrollLeft<=0)track.scrollTo({left:Math.max(0,track.scrollWidth-track.clientWidth),behavior:"auto"});
+        else track.scrollBy({left:-step,behavior:"smooth"});
+      });
+      track.addEventListener("scroll",()=>{
+        const originalWidth=visibleRecommendations.length*scrollAmount();
+        if(track.scrollLeft>=originalWidth)track.scrollLeft=0;
+      },{passive:true});
 
       section.append(heading, track);
       page.appendChild(section);
