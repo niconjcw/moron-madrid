@@ -1492,7 +1492,7 @@
 
           const transferPrice = Number(product.price) * (1 - percent / 100);
           discountedPrice.textContent = formatPrice(transferPrice);
-          transferLabel.textContent = `−${percent}% por transferencia`;
+          transferLabel.textContent = "por transferencia";
           purchaseBenefits.hidden = false;
         })
         .catch(error => {
