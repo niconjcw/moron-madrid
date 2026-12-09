@@ -1382,3 +1382,10 @@ textarea,
     padding-bottom:0!important;
   }
 }
+
+
+/* RECOMENDADOS: sin oscurecimiento al pasar el cursor */
+.complete-look .complete-look-card:hover,
+.complete-look .complete-look-card:focus-visible {
+  opacity: 1 !important;
+}
