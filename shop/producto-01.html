@@ -417,6 +417,51 @@
       .product-installments-content{grid-template-columns:1fr}
       .payment-logo-list{max-width:95px}
     }
+
+    /* MOBILE: la descripción forma parte del scroll natural de la página.
+       Evita el scroll anidado que queda atrapado en algunos navegadores táctiles. */
+    @media (max-width:700px) {
+      .product-page { align-items:start!important; }
+      .product-page > .product-details {
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        overflow:visible!important;
+        display:flex!important;
+        flex-direction:column!important;
+      }
+      .product-details .product-information {
+        display:block!important;
+        flex:0 0 auto!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        overflow:visible!important;
+      }
+      .product-details .product-information-panel:not([hidden]) {
+        display:block!important;
+        flex:none!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        overflow:visible!important;
+        overflow-y:visible!important;
+        overscroll-behavior:auto!important;
+        -webkit-overflow-scrolling:auto!important;
+        touch-action:pan-y!important;
+      }
+      .product-details .product-information-panel[hidden] { display:none!important; }
+      .product-details .product-description {
+        height:auto!important;
+        max-height:none!important;
+        overflow:visible!important;
+      }
+      .product-details .product-size-guide {
+        max-height:none!important;
+        overflow-x:auto!important;
+        overflow-y:visible!important;
+      }
+    }
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
