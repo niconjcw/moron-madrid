@@ -885,18 +885,30 @@
           track.appendChild(slide);
         });
 
-        /* CLONAR LA PRIMERA FOTO PARA CERRAR EL CARRUSEL SIN ESPACIO VACÍO */
+        /* CLONES EN AMBOS EXTREMOS PARA UN LOOP INFINITO Y CONTINUO */
         if (uniqueImages.length > 1) {
-          const firstSlideClone = track.firstElementChild.cloneNode(true);
+          const lastSlideClone = track.lastElementChild.cloneNode(true);
+          lastSlideClone.classList.add("carousel-slide-clone");
+          const lastCloneImage = lastSlideClone.querySelector("img");
+          if (lastCloneImage) {
+            lastCloneImage.alt = product.name + " — vista " + uniqueImages.length;
+            lastCloneImage.loading = "eager";
+            lastCloneImage.src = uniqueImages[uniqueImages.length - 1];
+            lastCloneImage.addEventListener("click", () => openProductLightbox(uniqueImages.length - 1));
+          }
+          track.insertBefore(lastSlideClone, track.firstChild);
+
+          const firstSlideClone = track.children[1].cloneNode(true);
           firstSlideClone.classList.add("carousel-slide-clone");
-          const cloneImage = firstSlideClone.querySelector("img");
-          if (cloneImage) {
-            cloneImage.alt = product.name + " — vista 1";
-            cloneImage.loading = "eager";
-            cloneImage.src = uniqueImages[0];
-            cloneImage.addEventListener("click", () => openProductLightbox(0));
+          const firstCloneImage = firstSlideClone.querySelector("img");
+          if (firstCloneImage) {
+            firstCloneImage.alt = product.name + " — vista 1";
+            firstCloneImage.loading = "eager";
+            firstCloneImage.src = uniqueImages[0];
+            firstCloneImage.addEventListener("click", () => openProductLightbox(0));
           }
           track.appendChild(firstSlideClone);
+          currentIndex = 1;
         }
 
         gallery.appendChild(track);
@@ -1038,41 +1050,43 @@
             slide.style.flexBasis = `${slideWidth}px`;
           });
 
-          const maxIndex = total > 1 && slides.length > total ? total : Math.max(0, total - 1);
-          currentIndex = Math.min(currentIndex, maxIndex);
+          if (total <= 1) currentIndex = 0;
+          else currentIndex = Math.max(0, Math.min(currentIndex, total + 1));
 
           track.style.transform =
             `translateX(-${currentIndex * (slideWidth + 1)}px)`;
 
-          counter.textContent =
-            `${total ? (currentIndex >= total ? 1 : currentIndex + 1) : 0} / ${total}`;
+          const displayedIndex = total > 1
+            ? (currentIndex === 0 ? total : currentIndex > total ? 1 : currentIndex)
+            : (total ? 1 : 0);
+          counter.textContent = `${displayedIndex} / ${total}`;
 
           controls.style.display =
             total > 1 ? "flex" : "none";
         }
 
+        /* AL LLEGAR A UN CLON, REUBICAR AL ORIGINAL SIN ANIMACIÓN */
+        track.addEventListener("transitionend", event => {
+          if (event.propertyName !== "transform" || uniqueImages.length <= 1) return;
+          if (currentIndex === 0 || currentIndex === uniqueImages.length + 1) {
+            track.style.transition = "none";
+            currentIndex = currentIndex === 0 ? uniqueImages.length : 1;
+            updateCarousel();
+            track.offsetHeight;
+            track.style.transition = "";
+          }
+        });
+
         /* NAVEGACIÓN DEL CARRUSEL */
 
         function moveCarousel(direction) {
-          const slides = Array.from(track.querySelectorAll(".carousel-slide"));
-          const total = slides.filter(
-            slide => !slide.classList.contains("carousel-slide-clone")
-          ).length;
-          const hasClone = slides.length > total;
-          const lastIndex = hasClone ? total : Math.max(0, total - 1);
-
+          const total = uniqueImages.length;
           if (total <= 1) return;
 
-          if (direction === "next") {
-            currentIndex = currentIndex >= lastIndex
-              ? 0
-              : currentIndex + 1;
-          } else {
-            currentIndex = currentIndex <= 0
-              ? total - 1
-              : currentIndex - 1;
-          }
+          if (direction === "next") currentIndex += 1;
+          else currentIndex -= 1;
 
+          track.style.transition = "transform .4s ease";
           updateCarousel();
         }
 
