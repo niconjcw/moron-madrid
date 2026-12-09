@@ -748,7 +748,8 @@ button{font-size:10px;padding:10px 13px}
 
 
 .portfolio-select-checkbox{position:absolute;top:15px;left:15px;z-index:3;width:20px!important;height:20px!important;margin:0!important;accent-color:#000;cursor:pointer}
-.product-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.product-actions{display:flex;gap:6px}
+.product-actions button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:9px 5px;font-size:12px}
 </style>
 </head>
 
@@ -3177,6 +3178,7 @@ function duplicateProduct(product){
   editProduct(product);
   editingId=null;
   editingSingleVariantId=null;
+  variantsContainer.querySelectorAll(".variant-row").forEach(row=>row.dataset.variantId="");
   const nameInput=document.getElementById("name");
   const slugInput=document.getElementById("slug");
   nameInput.value=(product.name||"")+" (copia)";
