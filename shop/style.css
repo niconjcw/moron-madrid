@@ -1442,3 +1442,34 @@ textarea,
     text-align: right;
   }
 }
+
+
+/* MOBILE: mantener el texto del banner superpuesto a la imagen */
+@media (max-width: 700px) {
+  .catalog-banner-content {
+    position: relative !important;
+    display: block !important;
+    isolation: isolate;
+  }
+  .catalog-banner-content > img {
+    display: block;
+    width: 100%;
+  }
+  .catalog-banner-content > .catalog-banner-label {
+    position: absolute !important;
+    display: block !important;
+    left: auto !important;
+    right: 14px !important;
+    bottom: 14px !important;
+    z-index: 5 !important;
+    width: auto;
+    max-width: calc(100% - 28px);
+    margin: 0;
+    color: #000 !important;
+    font-size: 10px !important;
+    line-height: 1.2;
+    text-align: right;
+    text-shadow: none !important;
+    pointer-events: none;
+  }
+}
