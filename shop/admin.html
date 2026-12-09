@@ -775,6 +775,7 @@ button{font-size:10px;padding:10px 13px}
 <button type="button" class="admin-tab" data-tab="shipping-panel">ENVÍOS</button>
 <button type="button" class="admin-tab" data-tab="portfolio-panel">PORTFOLIO</button>
 <button type="button" class="admin-tab" data-tab="newsletter-panel">NEWSLETTER</button>
+<button type="button" class="admin-tab" data-tab="files-panel">ARCHIVOS</button>
 </nav>
 <button id="logout" type="button">Cerrar sesión</button>
 </div>
@@ -1031,6 +1032,23 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <div id="newsletter-list"></div>
 </section>
 
+<!-- PANEL ARCHIVOS -->
+<section id="files-panel" hidden>
+  <div class="form-section" style="margin-top:0">
+    <h2>Archivos</h2>
+    <p class="hint">Pegá el enlace compartido de Google Drive al archivo de fotos. El enlace queda guardado en este navegador para que puedas volver a abrirlo desde el admin.</p>
+    <label for="reel-drive-link">Enlace de Google Drive</label>
+    <input id="reel-drive-link" type="url" maxlength="2000" placeholder="https://drive.google.com/drive/folders/..." autocomplete="url">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" id="save-reel-drive-link" style="flex:1">Guardar enlace</button>
+      <button type="button" id="open-reel-drive-link" class="secondary" style="flex:1">Abrir Google Drive</button>
+      <button type="button" id="copy-reel-drive-link" class="secondary" style="flex:1">Copiar enlace</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Importante: el archivo RAR de 655 MB no se sube al repositorio ni se procesa desde esta pantalla. Cuando guardes el enlace, usá «Copiar enlace» y pegalo también en el chat para que podamos intentar acceder al archivo.</p>
+    <p id="reel-drive-status" class="hint" aria-live="polite"></p>
+  </div>
+</section>
+
 <!-- PANEL DESCUENTOS -->
 
 <section id="discounts-panel" hidden>
@@ -1285,6 +1303,46 @@ document.getElementById("refresh-shipping-settings")?.addEventListener("click",l
 
 </script>
 <script>
+
+// ENLACE TEMPORAL PARA EL REEL
+const reelDriveInput=document.getElementById("reel-drive-link");
+const reelDriveStatus=document.getElementById("reel-drive-status");
+const reelDriveStorageKey="mm_admin_reel_drive_link";
+function readReelDriveLink(){
+  try{return localStorage.getItem(reelDriveStorageKey)||"";}catch{return "";}
+}
+if(reelDriveInput)reelDriveInput.value=readReelDriveLink();
+document.getElementById("save-reel-drive-link")?.addEventListener("click",()=>{
+  const value=reelDriveInput.value.trim();
+  if(value&&!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(value)){
+    reelDriveStatus.textContent="Pegá un enlace válido de Google Drive.";
+    return;
+  }
+  try{
+    if(value)localStorage.setItem(reelDriveStorageKey,value);
+    else localStorage.removeItem(reelDriveStorageKey);
+    reelDriveStatus.textContent=value?"Enlace guardado en este navegador. Ahora copialo y pegalo en el chat.":"Enlace eliminado.";
+  }catch{
+    reelDriveStatus.textContent="No se pudo guardar el enlace en este navegador.";
+  }
+});
+document.getElementById("open-reel-drive-link")?.addEventListener("click",()=>{
+  const value=reelDriveInput.value.trim()||readReelDriveLink();
+  if(!value){reelDriveStatus.textContent="Primero pegá un enlace de Google Drive.";return;}
+  window.open(value,"_blank","noopener,noreferrer");
+});
+document.getElementById("copy-reel-drive-link")?.addEventListener("click",async()=>{
+  const value=reelDriveInput.value.trim()||readReelDriveLink();
+  if(!value){reelDriveStatus.textContent="Primero pegá y guardá un enlace.";return;}
+  try{
+    await navigator.clipboard.writeText(value);
+    reelDriveStatus.textContent="Enlace copiado. Pegalo acá en el chat.";
+  }catch{
+    reelDriveInput.focus();reelDriveInput.select();
+    reelDriveStatus.textContent="Seleccioné el enlace: copialo con Ctrl+C y pegalo acá en el chat.";
+  }
+});
+
 const API="https://moron-madrid-api.moronmadrid.workers.dev";
 
 const loginSection=document.getElementById("login");
@@ -1356,7 +1414,8 @@ tab.classList.toggle("active",tab.dataset.tab===target);
 "newsletter-panel",
 "discounts-panel",
 "orders-panel",
-"shipping-panel"
+"shipping-panel",
+"files-panel"
 ].forEach(id=>{
 document.getElementById(id).hidden=id!==target;
 });
