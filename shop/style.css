@@ -1586,3 +1586,27 @@ textarea,
   /* En mobile, categorías y etiquetas comparten una única barra swipeable. */
   .mobile-labels-bar{display:none!important}
 }
+
+
+/* DESKTOP: desplegables alineados con los bordes exteriores */
+@media (min-width: 701px) {
+  /* ordenar: el borde superior pisa el divisor inferior de la barra
+     y el borde derecho llega hasta el marco de la pantalla. */
+  .catalog-sort .header-dropdown {
+    top: calc(100% - 1px) !important;
+    right: calc(-1 * var(--page-gutter)) !important;
+  }
+
+  /* información: posicionar el menú respecto del header completo,
+     no respecto del botón, para llevarlo hasta el borde derecho. */
+  .site-header .header-right .nav-group:has(#info-dropdown) {
+    position: static;
+  }
+
+  .site-header #info-dropdown {
+    top: calc(100% - 1px) !important;
+    left: auto !important;
+    right: calc(-1 * var(--page-gutter)) !important;
+    z-index: 150;
+  }
+}
