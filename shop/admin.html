@@ -1036,16 +1036,19 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <section id="files-panel" hidden>
   <div class="form-section" style="margin-top:0">
     <h2>Archivos</h2>
-    <p class="hint">Pegá el enlace compartido de Google Drive al archivo de fotos. El enlace queda guardado en este navegador para que puedas volver a abrirlo desde el admin.</p>
-    <label for="reel-drive-link">Enlace de Google Drive</label>
-    <input id="reel-drive-link" type="url" maxlength="2000" placeholder="https://drive.google.com/drive/folders/..." autocomplete="url">
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" id="save-reel-drive-link" style="flex:1">Guardar enlace</button>
-      <button type="button" id="open-reel-drive-link" class="secondary" style="flex:1">Abrir Google Drive</button>
-      <button type="button" id="copy-reel-drive-link" class="secondary" style="flex:1">Copiar enlace</button>
+    <p class="hint">Subí el RAR directamente a tu Google Drive. La transferencia se hace desde este navegador, en bloques, sin pasar por el servidor de la tienda.</p>
+    <button type="button" id="connect-google-drive">Conectar Google Drive</button>
+    <p id="drive-auth-status" class="hint" aria-live="polite">Todavía no conectaste Google Drive.</p>
+    <label for="drive-archive-file">Archivo RAR</label>
+    <input id="drive-archive-file" type="file" accept=".rar,application/vnd.rar,application/x-rar-compressed" style="background:#fff">
+    <button type="button" id="upload-drive-archive" disabled>Subir archivo a Google Drive</button>
+    <div id="drive-upload-progress-wrap" hidden style="margin:12px 0">
+      <progress id="drive-upload-progress" max="100" value="0" style="width:100%;height:12px"></progress>
+      <p id="drive-upload-progress-label" class="hint" aria-live="polite">0%</p>
     </div>
-    <p class="hint" style="margin-top:12px">Importante: el archivo RAR de 655 MB no se sube al repositorio ni se procesa desde esta pantalla. Cuando guardes el enlace, usá «Copiar enlace» y pegalo también en el chat para que podamos intentar acceder al archivo.</p>
-    <p id="reel-drive-status" class="hint" aria-live="polite"></p>
+    <p id="drive-upload-status" class="hint" aria-live="polite"></p>
+    <p id="drive-upload-result" class="hint" hidden></p>
+    <p class="hint" style="margin-top:14px">El archivo se guarda en una carpeta llamada <strong>Morón Madrid - Archivos</strong> dentro de tu Drive. Al terminar, abrí el archivo y compartilo con acceso mediante enlace para que podamos descargarlo y preparar el Reel. No se publica automáticamente.</p>
   </div>
 </section>
 
@@ -1304,42 +1307,180 @@ document.getElementById("refresh-shipping-settings")?.addEventListener("click",l
 </script>
 <script>
 
-// ENLACE TEMPORAL PARA EL REEL
-const reelDriveInput=document.getElementById("reel-drive-link");
-const reelDriveStatus=document.getElementById("reel-drive-status");
-const reelDriveStorageKey="mm_admin_reel_drive_link";
-function readReelDriveLink(){
-  try{return localStorage.getItem(reelDriveStorageKey)||"";}catch{return "";}
+// SUBIDA DIRECTA A GOOGLE DRIVE (OAuth + carga reanudable por bloques)
+const DRIVE_CLIENT_ID="813303283478-p1fq1t1r1nvqhl96gh01gs0fb3fp5kgl.apps.googleusercontent.com";
+const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
+const driveAuthStatus=document.getElementById("drive-auth-status");
+const driveUploadStatus=document.getElementById("drive-upload-status");
+const driveFileInput=document.getElementById("drive-archive-file");
+const driveConnectButton=document.getElementById("connect-google-drive");
+const driveUploadButton=document.getElementById("upload-drive-archive");
+const driveProgressWrap=document.getElementById("drive-upload-progress-wrap");
+const driveProgress=document.getElementById("drive-upload-progress");
+const driveProgressLabel=document.getElementById("drive-upload-progress-label");
+const driveResult=document.getElementById("drive-upload-result");
+const driveFolderStorageKey="mm_drive_archive_folder_id";
+let driveAccessToken=null;
+let driveIdentityReady=false;
+let driveTokenPending=null;
+
+const driveIdentityScript=document.createElement("script");
+driveIdentityScript.src="https://accounts.google.com/gsi/client";
+driveIdentityScript.async=true;
+driveIdentityScript.defer=true;
+driveIdentityScript.onload=()=>{driveIdentityReady=true;};
+driveIdentityScript.onerror=()=>{driveAuthStatus.textContent="No se pudo cargar la autorización de Google. Revisá tu conexión y recargá la página.";};
+document.head.append(driveIdentityScript);
+
+function requestDriveToken(){
+  return new Promise((resolve,reject)=>{
+    const begin=()=>{
+      if(!window.google?.accounts?.oauth2){reject(new Error("Google todavía está cargando. Esperá unos segundos y volvé a intentar."));return;}
+      const client=google.accounts.oauth2.initTokenClient({
+        client_id:DRIVE_CLIENT_ID,
+        scope:DRIVE_SCOPE,
+        callback:response=>{
+          if(response.error){reject(new Error(response.error_description||response.error));return;}
+          driveAccessToken=response.access_token;
+          resolve(driveAccessToken);
+        },
+        error_callback:error=>reject(new Error(error.message||"No se pudo completar la autorización de Google."))
+      });
+      client.requestAccessToken({prompt:driveAccessToken?"":"consent"});
+    };
+    if(driveIdentityReady)begin();
+    else{
+      const started=Date.now();
+      const wait=()=>{
+        if(driveIdentityReady){begin();return;}
+        if(Date.now()-started>15000){reject(new Error("Google no respondió. Recargá el admin y probá otra vez."));return;}
+        setTimeout(wait,250);
+      };
+      wait();
+    }
+  });
 }
-if(reelDriveInput)reelDriveInput.value=readReelDriveLink();
-document.getElementById("save-reel-drive-link")?.addEventListener("click",()=>{
-  const value=reelDriveInput.value.trim();
-  if(value&&!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(value)){
-    reelDriveStatus.textContent="Pegá un enlace válido de Google Drive.";
+
+driveConnectButton?.addEventListener("click",async()=>{
+  driveConnectButton.disabled=true;
+  driveAuthStatus.textContent="Abriendo autorización de Google...";
+  try{
+    await requestDriveToken();
+    driveAuthStatus.textContent="Google Drive conectado. Ya podés seleccionar el RAR.";
+    driveUploadButton.disabled=false;
+  }catch(error){
+    driveAuthStatus.textContent="No se pudo conectar: "+error.message;
+  }finally{
+    driveConnectButton.disabled=false;
+  }
+});
+
+async function driveApiRequest(url,options={}){
+  const response=await fetch(url,{
+    ...options,
+    headers:{...(options.headers||{}),Authorization:"Bearer "+driveAccessToken}
+  });
+  if(!response.ok){
+    let detail="";
+    try{const data=await response.json();detail=data.error?.message||data.error||"";}catch{}
+    throw new Error(detail||("Google Drive respondió "+response.status+"."));
+  }
+  return response;
+}
+
+async function getDriveArchiveFolder(){
+  let folderId="";
+  try{folderId=localStorage.getItem(driveFolderStorageKey)||"";}catch{}
+  if(folderId)return folderId;
+  const response=await driveApiRequest("https://www.googleapis.com/drive/v3/files?fields=id",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:"Morón Madrid - Archivos",mimeType:"application/vnd.google-apps.folder"})
+  });
+  const data=await response.json();
+  if(!data.id)throw new Error("Google Drive no devolvió el identificador de la carpeta.");
+  try{localStorage.setItem(driveFolderStorageKey,data.id);}catch{}
+  return data.id;
+}
+
+async function uploadDriveFileInChunks(file,folderId){
+  const mimeType=file.type||"application/vnd.rar";
+  const init=await driveApiRequest("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json; charset=UTF-8",
+      "X-Upload-Content-Type":mimeType,
+      "X-Upload-Content-Length":String(file.size)
+    },
+    body:JSON.stringify({name:file.name,mimeType,parents:[folderId]})
+  });
+  const sessionUrl=init.headers.get("Location");
+  if(!sessionUrl)throw new Error("Google Drive no devolvió la dirección de carga.");
+  const chunkSize=8*1024*1024;
+  let start=0;
+  while(start<file.size){
+    const end=Math.min(start+chunkSize,file.size);
+    const chunk=file.slice(start,end);
+    const response=await fetch(sessionUrl,{
+      method:"PUT",
+      headers:{"Content-Range":"bytes "+start+"-"+(end-1)+"/"+file.size},
+      body:chunk
+    });
+    if(response.status===308){
+      start=end;
+      const percent=Math.floor((start/file.size)*100);
+      driveProgress.value=percent;
+      driveProgressLabel.textContent=percent+"% · "+(start/1024/1024).toFixed(1)+" de "+(file.size/1024/1024).toFixed(1)+" MB";
+      continue;
+    }
+    if(response.ok){
+      driveProgress.value=100;
+      driveProgressLabel.textContent="100%";
+      return await response.json();
+    }
+    let detail="";
+    try{const data=await response.json();detail=data.error?.message||"";}catch{}
+    throw new Error(detail||("Falló la transferencia en el bloque "+(Math.floor(start/chunkSize)+1)+" ("+response.status+")."));
+  }
+  throw new Error("La carga terminó sin una confirmación de Google Drive.");
+}
+
+driveUploadButton?.addEventListener("click",async()=>{
+  const file=driveFileInput?.files?.[0];
+  if(!file){driveUploadStatus.textContent="Primero seleccioná el archivo RAR.";return;}
+  if(!/\.rar$/i.test(file.name)){driveUploadStatus.textContent="Seleccioná un archivo con extensión .rar.";return;}
+  if(!driveAccessToken){
+    driveUploadStatus.textContent="Primero conectá Google Drive.";
     return;
   }
+  driveUploadButton.disabled=true;
+  driveConnectButton.disabled=true;
+  driveResult.hidden=true;
+  driveProgressWrap.hidden=false;
+  driveProgress.value=0;
+  driveProgressLabel.textContent="Preparando subida...";
+  driveUploadStatus.textContent="Creando la carpeta de destino...";
   try{
-    if(value)localStorage.setItem(reelDriveStorageKey,value);
-    else localStorage.removeItem(reelDriveStorageKey);
-    reelDriveStatus.textContent=value?"Enlace guardado en este navegador. Ahora copialo y pegalo en el chat.":"Enlace eliminado.";
-  }catch{
-    reelDriveStatus.textContent="No se pudo guardar el enlace en este navegador.";
-  }
-});
-document.getElementById("open-reel-drive-link")?.addEventListener("click",()=>{
-  const value=reelDriveInput.value.trim()||readReelDriveLink();
-  if(!value){reelDriveStatus.textContent="Primero pegá un enlace de Google Drive.";return;}
-  window.open(value,"_blank","noopener,noreferrer");
-});
-document.getElementById("copy-reel-drive-link")?.addEventListener("click",async()=>{
-  const value=reelDriveInput.value.trim()||readReelDriveLink();
-  if(!value){reelDriveStatus.textContent="Primero pegá y guardá un enlace.";return;}
-  try{
-    await navigator.clipboard.writeText(value);
-    reelDriveStatus.textContent="Enlace copiado. Pegalo acá en el chat.";
-  }catch{
-    reelDriveInput.focus();reelDriveInput.select();
-    reelDriveStatus.textContent="Seleccioné el enlace: copialo con Ctrl+C y pegalo acá en el chat.";
+    const folderId=await getDriveArchiveFolder();
+    driveUploadStatus.textContent="Subiendo "+file.name+" a Google Drive...";
+    const uploaded=await uploadDriveFileInChunks(file,folderId);
+    driveUploadStatus.textContent="Archivo subido correctamente a Google Drive.";
+    if(uploaded.webViewLink){
+      driveResult.replaceChildren();
+      const link=document.createElement("a");
+      link.href=uploaded.webViewLink;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      link.textContent="Abrir archivo en Google Drive";
+      driveResult.append(link);
+      driveResult.hidden=false;
+    }
+  }catch(error){
+    driveUploadStatus.textContent="No se pudo completar la subida: "+error.message;
+    driveProgressLabel.textContent="Carga interrumpida. Podés volver a intentar.";
+  }finally{
+    driveUploadButton.disabled=!driveAccessToken;
+    driveConnectButton.disabled=false;
   }
 });
 
