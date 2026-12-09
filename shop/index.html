@@ -28,6 +28,7 @@
 
   <div class="catalog-toolbar">
     <nav class="catalog-categories" id="dynamic-categories" aria-label="categorías del catálogo"></nav>
+    <nav class="mobile-labels-bar" id="mobile-labels-bar" aria-label="etiquetas del catálogo" hidden></nav>
 
     <div class="catalog-sort nav-group">
       <button class="nav-button" id="sort-toggle" type="button" aria-expanded="false">
@@ -71,6 +72,8 @@ let allProducts = [];
 let catalogEditorial={banner:"",sectors:[]};
 const urlParams = new URLSearchParams(window.location.search);
 let selectedCategory = urlParams.get("category") || "all";
+let selectedLabel = urlParams.get("label") || "";
+let mobileLabelsOpen = false;
 let selectedSort = urlParams.get("sort") || "manual";
 
 function enableProductNameMarquee(name) {
@@ -347,11 +350,11 @@ function renderProducts() {
   const banner=document.getElementById("catalog-banner");
   if(banner) banner.hidden = selectedCategory !== "all" || !catalogEditorial.banner;
 
-  const products = (selectedCategory === "all"
-    ? allProducts
-    : allProducts.filter(product =>
-        String(product.category_id) === String(selectedCategory)
-      )).slice();
+  const products = allProducts.filter(product => {
+    const matchesCategory = selectedCategory === "all" || String(product.category_id) === String(selectedCategory);
+    const matchesLabel = !selectedLabel || String(product.label || "").trim().toLocaleLowerCase("es") === selectedLabel;
+    return matchesCategory && matchesLabel;
+  }).slice();
 
   if (selectedSort === "price-asc") products.sort((a, b) => Number(a.price) - Number(b.price));
   if (selectedSort === "price-desc") products.sort((a, b) => Number(b.price) - Number(a.price));
@@ -362,7 +365,7 @@ function renderProducts() {
     const empty = document.createElement("p");
     empty.className = "catalog-message";
     empty.textContent = allProducts.length
-      ? "no hay productos en esta categoría"
+      ? (selectedLabel ? "no hay productos con esta etiqueta" : "no hay productos en esta categoría")
       : "próximamente";
     catalog.append(empty);
     return;
@@ -430,44 +433,99 @@ function selectCategory(categoryId) {
 
 /* CATEGORÍAS EN LA BARRA DEL CATÁLOGO */
 
+function getAvailableProductLabels() {
+  return [...new Set(allProducts.map(product => String(product.label || "").trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function formatCatalogLabel(label) {
+  const normalized = String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  if (normalized === "ultimas unidades" || normalized === "ultima unidad") return "últimas!";
+  return String(label || "").trim().toLocaleLowerCase("es").replace(/\\s*!?$/, "!");
+}
+
+function selectLabel(label) {
+  selectedLabel = selectedLabel === label ? "" : label;
+  mobileLabelsOpen = false;
+  renderCategoryMenu(currentCategories);
+  renderProducts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+let currentCategories = [];
+
 function renderCategoryMenu(categories) {
+  currentCategories = categories;
   dynamicCategories.replaceChildren();
 
-  const allButton = document.createElement("button");
-  allButton.type = "button";
-  allButton.className = "category-filter";
-  allButton.dataset.category = "all";
-  allButton.textContent = "ver todo";
-  allButton.addEventListener("click", () => selectCategory("all"));
-  dynamicCategories.appendChild(allButton);
+  const addCategoryButton = (label, value, onClick) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "category-filter";
+    button.textContent = label;
+    if (value !== null) button.dataset.category = value;
+    button.addEventListener("click", onClick);
+    dynamicCategories.appendChild(button);
+    return button;
+  };
 
-  const categoryOrder = [
-    "accesorios",
-    "partes de arriba",
-    "partes de abajo",
-    "prendas unicas"
-  ];
+  addCategoryButton("ver todo", "all", () => selectCategory("all"));
 
+  const categoryOrder = ["accesorios", "partes de arriba", "partes de abajo", "prendas unicas"];
   const orderedCategories = [...categories].sort((a, b) => {
     const nameA = String(a.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
     const nameB = String(b.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
     const indexA = categoryOrder.indexOf(nameA);
     const indexB = categoryOrder.indexOf(nameB);
-    return (indexA === -1 ? categoryOrder.length : indexA) -
-           (indexB === -1 ? categoryOrder.length : indexB);
+    return (indexA === -1 ? categoryOrder.length : indexA) - (indexB === -1 ? categoryOrder.length : indexB);
   });
 
   orderedCategories.forEach(category => {
+    addCategoryButton(category.name.toLowerCase(), String(category.id), () => selectCategory(category.id));
+  });
+
+  const labels = getAvailableProductLabels();
+  labels.forEach(label => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "category-filter";
-    button.dataset.category = category.id;
-    button.textContent = category.name.toLowerCase();
-    button.addEventListener("click", () => selectCategory(category.id));
+    button.className = "catalog-label-filter" + (selectedLabel === label ? " active" : "");
+    button.textContent = formatCatalogLabel(label);
+    button.setAttribute("aria-pressed", String(selectedLabel === label));
+    button.addEventListener("click", () => selectLabel(label));
     dynamicCategories.appendChild(button);
   });
 
+  const mobileToggle = document.createElement("button");
+  mobileToggle.type = "button";
+  mobileToggle.className = "category-filter mobile-labels-toggle" + (mobileLabelsOpen ? " active" : "");
+  mobileToggle.textContent = mobileLabelsOpen ? "etiquetas⌃" : "etiquetas⌄";
+  mobileToggle.setAttribute("aria-expanded", String(mobileLabelsOpen));
+  mobileToggle.addEventListener("click", () => {
+    mobileLabelsOpen = !mobileLabelsOpen;
+    renderCategoryMenu(currentCategories);
+  });
+  dynamicCategories.appendChild(mobileToggle);
+
+  const mobileBar = document.getElementById("mobile-labels-bar");
+  mobileBar.replaceChildren();
+  labels.forEach(label => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "catalog-label-filter" + (selectedLabel === label ? " active" : "");
+    button.textContent = formatCatalogLabel(label);
+    button.setAttribute("aria-pressed", String(selectedLabel === label));
+    button.addEventListener("click", () => selectLabel(label));
+    mobileBar.appendChild(button);
+  });
+  mobileBar.hidden = !mobileLabelsOpen || !labels.length;
+
   updateCategoryButtons();
+}
+
+function updateCategoryButtons() {
+  document.querySelectorAll("[data-category]").forEach(button => {
+    button.classList.toggle("active", String(button.dataset.category) === String(selectedCategory));
+  });
 }
 
 /* CARGA DE LA TIENDA */
