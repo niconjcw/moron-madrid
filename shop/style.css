@@ -1600,13 +1600,16 @@ textarea,
   /* información: posicionar el menú respecto del header completo,
      no respecto del botón, para llevarlo hasta el borde derecho. */
   .site-header .header-right .nav-group:has(#info-dropdown) {
-    position: static;
+    position: relative;
   }
 
   .site-header #info-dropdown {
     top: calc(100% - 1px) !important;
-    left: auto !important;
-    right: calc(-1 * var(--page-gutter)) !important;
+    left: 0 !important;
+    right: auto !important;
+    width: calc(100vw - var(--page-gutter) - 100% + 100%);
+    min-width: 0 !important;
+    align-items: flex-start;
     z-index: 150;
   }
 }
