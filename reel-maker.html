@@ -100,7 +100,7 @@ $("load").onclick=async()=>{
   const blob=new Blob(chunks,{type:"application/x-rar-compressed"});
   $("progress").value=30;
   status("RAR descargado ("+(received/1048576).toFixed(0)+" MB). Abriendo archivo y leyendo índice de imágenes…");
-  Archive.init({workerUrl:"https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js"});
+  Archive.init({workerUrl:"/vendor/libarchive/worker-bundle.js"});
   const archive=await Archive.open(blob);
   const entries=await archive.getFilesArray();
   const wanted=entries.filter(e=>/\.(jpe?g|png|webp)$/i.test(e.file?.name||e.path||""));
