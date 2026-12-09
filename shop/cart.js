@@ -14,6 +14,8 @@
   let cart = loadCart();
   let appliedCoupon = null;
   let couponLoading = false;
+  let paymentSettings = null;
+  let showTransferPrice = false;
 
   /* =========================================
      UTILIDADES
@@ -70,6 +72,34 @@
 
   function getTotal() {
     return Math.max(0, getSubtotal() - getDiscount());
+  }
+
+  function getTransferDiscount() {
+    if (!paymentSettings || Number(paymentSettings.transfer_enabled) !== 1) return 0;
+    const remaining = Math.max(0, getSubtotal() - getDiscount());
+    return Math.floor(remaining * Number(paymentSettings.transfer_percent || 0) / 100);
+  }
+
+  async function loadPaymentSettings() {
+    try {
+      const response = await fetch(`${API_URL}/payment-settings`, { method: "GET", cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !data.settings) return;
+      paymentSettings = {
+        transfer_enabled: Number(data.settings.transfer_enabled),
+        transfer_percent: Number(data.settings.transfer_percent)
+      };
+      const toggle = document.getElementById("mm-cart-transfer-toggle");
+      const option = document.getElementById("mm-cart-transfer-option");
+      if (option) option.hidden = !(paymentSettings.transfer_enabled === 1 && paymentSettings.transfer_percent > 0);
+      if (toggle && option?.hidden) {
+        toggle.checked = false;
+        showTransferPrice = false;
+      }
+      renderCart();
+    } catch (error) {
+      paymentSettings = null;
+    }
   }
 
   function invalidateCoupon() {
@@ -393,6 +423,40 @@
         color: #287a3d;
       }
 
+      .mm-cart-transfer-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 30px;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid #000;
+        font-size: .75rem;
+        cursor: pointer;
+      }
+
+      .mm-cart-transfer-option[hidden] { display: none !important; }
+
+      .mm-cart-transfer-option input {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: 0 0 14px;
+        width: 14px !important;
+        height: 14px !important;
+        min-height: 14px !important;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #000;
+        border-radius: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .mm-cart-transfer-option input:checked {
+        background: #000;
+        box-shadow: inset 0 0 0 3px #f5f5f5;
+      }
+
       .mm-cart-subtotal {
         display: flex;
         justify-content: space-between;
@@ -592,6 +656,11 @@
           >quitar</button>
         </div>
 
+        <label class="mm-cart-transfer-option" id="mm-cart-transfer-option" hidden>
+          <input id="mm-cart-transfer-toggle" type="checkbox">
+          <span>¿pagás con transferencia?</span>
+        </label>
+
         <div class="mm-cart-summary-row">
           <span>subtotal</span>
           <strong id="mm-cart-subtotal">$ 0</strong>
@@ -600,6 +669,11 @@
         <div class="mm-cart-summary-row discount" id="mm-cart-discount-row" hidden>
           <span>descuento</span>
           <strong id="mm-cart-discount">− $ 0</strong>
+        </div>
+
+        <div class="mm-cart-summary-row discount" id="mm-cart-transfer-discount-row" hidden>
+          <span>descuento por transferencia</span>
+          <strong id="mm-cart-transfer-discount">− $ 0</strong>
         </div>
 
         <div class="mm-cart-subtotal">
@@ -647,6 +721,12 @@
 
     drawer.querySelector("#mm-cart-coupon-remove")
       .addEventListener("click", removeCoupon);
+
+    drawer.querySelector("#mm-cart-transfer-toggle")
+      .addEventListener("change", event => {
+        showTransferPrice = event.target.checked;
+        renderCart();
+      });
 
     drawer.querySelector("#mm-cart-checkout")
       .addEventListener("click", goToCheckout);
@@ -942,6 +1022,9 @@
     const total = document.getElementById("mm-cart-total");
     const discountRow = document.getElementById("mm-cart-discount-row");
     const discountElement = document.getElementById("mm-cart-discount");
+    const transferDiscountRow = document.getElementById("mm-cart-transfer-discount-row");
+    const transferDiscountElement = document.getElementById("mm-cart-transfer-discount");
+    const transferToggle = document.getElementById("mm-cart-transfer-toggle");
     const couponForm = document.getElementById("mm-cart-coupon");
     const couponApplied = document.getElementById("mm-cart-coupon-applied");
     const couponAppliedName = document.getElementById("mm-cart-coupon-applied-name");
@@ -949,11 +1032,17 @@
 
     const count = getCartCount();
     totalCount.textContent = `tenés ${count} ${count === 1 ? "producto" : "productos"} en tu carrito.`;
+    const transferDiscount = showTransferPrice ? getTransferDiscount() : 0;
+    const transferTotal = Math.max(0, getTotal() - transferDiscount);
+
     subtotal.textContent = formatPrice(getSubtotal());
-    total.textContent = formatPrice(getTotal());
+    total.textContent = formatPrice(showTransferPrice ? transferTotal : getTotal());
 
     discountRow.hidden = !appliedCoupon;
     discountElement.textContent = "− " + formatPrice(getDiscount());
+    transferDiscountRow.hidden = !showTransferPrice || transferDiscount <= 0;
+    transferDiscountElement.textContent = "− " + formatPrice(transferDiscount);
+    if (transferToggle) transferToggle.checked = showTransferPrice;
 
     couponForm.hidden = Boolean(appliedCoupon);
     couponApplied.hidden = !appliedCoupon;
@@ -1051,6 +1140,7 @@
     connectCartIcons();
     updateCartCount();
     renderCart();
+    loadPaymentSettings();
   }
 
   window.MM_CART = {
