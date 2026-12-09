@@ -354,6 +354,7 @@
         background: transparent;
         color: #000;
         text-transform: none;
+        padding-left: 24px;
       }
 
       .mm-cart-coupon-input:focus {
