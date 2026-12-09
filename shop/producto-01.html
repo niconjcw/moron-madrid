@@ -133,10 +133,40 @@
     /* La separación entre tarjetas la dibuja el gap negro del carrusel.
        La caja de nombre y precio conserva una sola línea superior. */
     .complete-look-card .product-info{
-      margin:0;
+      display:flex!important;
+      align-items:flex-start!important;
+      justify-content:space-between!important;
+      gap:8px!important;
+      width:100%!important;
+      min-height:30px!important;
+      margin:0!important;
+      padding:8px var(--page-gutter) 12px!important;
+      box-sizing:border-box!important;
+      color:#000!important;
+      background:#f5f5f5!important;
+      font-size:.7rem!important;
+      line-height:1.35!important;
+      visibility:visible!important;
+      opacity:1!important;
       border-right:0!important;
       border-bottom:0!important;
       box-shadow:none!important;
+    }
+    .complete-look-card .product-info > span{
+      display:block!important;
+      min-width:0!important;
+      color:#000!important;
+      visibility:visible!important;
+      opacity:1!important;
+    }
+    .complete-look-card .product-info > span:first-child{
+      flex:1 1 auto!important;
+      overflow:hidden!important;
+    }
+    .complete-look-card .product-info > span:last-child{
+      flex:0 0 auto!important;
+      white-space:nowrap!important;
+      text-align:right!important;
     }
     @media(max-width:700px){
       .complete-look{padding:22px 0 0;overflow:hidden}
@@ -1189,12 +1219,15 @@
       const descriptionText = document.createElement("p");
       descriptionText.textContent = product.description || "";
       description.appendChild(descriptionText);
-      description.addEventListener("wheel", event => {
-        if (window.matchMedia("(min-width: 701px)").matches) {
-          event.preventDefault();
-          window.scrollBy({top:event.deltaY,left:0,behavior:"auto"});
-        }
-      }, {passive:false});
+      // El scroll sobre la descripción debe desplazar la página, no quedar atrapado
+      // en el panel interno de información del producto.
+      document.addEventListener("wheel", event => {
+        if (!window.matchMedia("(min-width: 701px)").matches) return;
+        if (!event.target.closest || !event.target.closest(".product-description")) return;
+        event.preventDefault();
+        const scroller = document.scrollingElement || document.documentElement;
+        scroller.scrollTop += event.deltaY;
+      }, { capture: true, passive: false });
       const guide = product.size_guide;
       const guidePanel = document.createElement("div");
       guidePanel.className = "product-size-guide product-information-panel";
