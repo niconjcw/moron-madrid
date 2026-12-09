@@ -12,7 +12,7 @@
 
     const header = `
       <div class="announcement-bar" style="background-color: #dcd63b;">
-        <marquee>3 cuotas sin interés / -5% por transferencia / envíos a todo el país</marquee>
+        <marquee>3 cuotas sin interés / descuentos por transferencia / envíos a todo el país</marquee>
       </div>
 
       <header class="site-header">
