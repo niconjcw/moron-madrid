@@ -1499,6 +1499,8 @@ textarea,
 }
 .editorial-tile{display:flex;flex-direction:column;height:auto;min-height:0}
 .editorial-tile-media{flex:0 0 auto;width:100%;height:auto;min-height:0;aspect-ratio:4/5}
+.editorial-tile--full-image .editorial-tile-media{box-sizing:content-box;padding-bottom:30px}
+.editorial-tile--full-image .editorial-tile-media img{inset:0;width:100%;height:100%}
 .editorial-tile-info{height:30px;min-height:30px;max-height:30px;padding:1px var(--page-gutter) 0!important;overflow:hidden}
 @media(max-width:700px){
   .catalog-banner-content>.catalog-banner-label{right:14px!important;bottom:14px!important;font-size:13px!important}
