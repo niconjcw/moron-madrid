@@ -666,6 +666,11 @@ button.secondary:hover{background:#eee}
 
 
 
+/* ALINEACIÓN DE LISTA DE PRODUCTOS */
+#products .product{justify-content:flex-start!important;text-align:left}
+#products .product-main{justify-content:flex-start;margin-right:auto}
+#products .product-info{text-align:left}
+
 /* SISTEMA VISUAL EDITORIAL — ADMIN */
 body{font-family:Inter,Arial,sans-serif;font-size:13px;color:#171717}
 body>header{margin-bottom:28px}
@@ -1434,7 +1439,10 @@ sessionStorage.removeItem("mm_admin_token");
 async function showDashboard(){
 loginSection.hidden=true;
 dashboard.hidden=false;
-setActiveTab("summary-panel");
+const savedTab=sessionStorage.getItem("mm_admin_active_tab")||"summary-panel";
+const savedSubtab=sessionStorage.getItem("mm_admin_products_subtab")||"products-list-panel";
+setActiveTab(savedTab);
+setProductSubtab(savedSubtab);
 await loadStoreVisibility();
 await loadAnnouncementBarSettings();
 await loadCategories();
@@ -1446,6 +1454,7 @@ await loadOrders();
 /* PESTAÑAS */
 
 function setActiveTab(target){
+sessionStorage.setItem("mm_admin_active_tab",target);
 document.querySelectorAll(".admin-tab").forEach(tab=>{
 tab.classList.toggle("active",tab.dataset.tab===target);
 });
@@ -1470,6 +1479,7 @@ message.textContent="";
 }
 
 function setProductSubtab(target){
+sessionStorage.setItem("mm_admin_products_subtab",target);
 ["new-product-panel","products-list-panel","categories-panel","import-products-panel","home-editorial-panel"].forEach(id=>{
 document.getElementById(id).hidden=id!==target;
 });
