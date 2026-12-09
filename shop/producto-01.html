@@ -376,11 +376,13 @@
     .payment-method-heading,.payment-method-total,.payment-no-interest,.payment-installments-table,.payment-installments-note{grid-column:1;min-width:0}
     .payment-logo-list{grid-column:2;grid-row:1 / span 6;justify-content:flex-end;max-width:115px}
     .payment-logo{max-width:48px;height:19px}
-    .complete-look-heading{justify-content:space-between;background:#dcd63b;border-top:1px solid #000;border-bottom:1px solid #000}
-    .complete-look-arrows{display:flex;align-items:center;gap:8px}
-    .complete-look-arrow{width:28px;height:24px;padding:0;border:0;background:transparent;color:#000;font:inherit;font-size:18px;cursor:pointer}
-    .complete-look-track{overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
+    .complete-look{position:relative}
+    .complete-look-heading{justify-content:space-between;background:#dcd63b;border-top:1px solid #000!important;border-bottom:1px solid #000!important}
+    .complete-look-track{position:relative;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
     .complete-look-track::-webkit-scrollbar{display:none}
+    .complete-look-arrow{position:absolute;top:calc(30px + (100% - 30px)/2);z-index:5;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;background:transparent;color:#000;font-size:24px;cursor:pointer;transform:translateY(-50%)}
+    .complete-look-arrow-prev{left:0}
+    .complete-look-arrow-next{right:0}
     @media(max-width:700px){
       .product-installments-content{grid-template-columns:1fr}
       .payment-logo-list{max-width:95px}
@@ -1690,30 +1692,32 @@
 
       const heading = document.createElement("h2");
       heading.className = "complete-look-heading";
-      const headingText=document.createElement("span");
-      headingText.textContent="recomendamos con:";
-      const arrows=document.createElement("div");
-      arrows.className="complete-look-arrows";
-      const previous=document.createElement("button");
-      previous.type="button";
-      previous.className="complete-look-arrow";
-      previous.textContent="←";
-      previous.setAttribute("aria-label","productos anteriores");
-      const next=document.createElement("button");
-      next.type="button";
-      next.className="complete-look-arrow";
-      next.textContent="→";
-      next.setAttribute("aria-label","productos siguientes");
-      arrows.append(previous,next);
-      heading.append(headingText,arrows);
+      const headingText = document.createElement("span");
+      headingText.textContent = "recomendamos con:";
+      heading.append(headingText);
 
       const track = document.createElement("div");
       track.className = "complete-look-track";
 
-      const visibleRecommendations=Array.from({length:8},(_,index)=>recommendations[index%recommendations.length]);
-      const appendRecommendation=item=>{
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "complete-look-arrow complete-look-arrow-prev";
+      previous.innerHTML = '<i class="fas fa-angle-left" aria-hidden="true"></i>';
+      previous.setAttribute("aria-label", "productos anteriores");
+
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "complete-look-arrow complete-look-arrow-next";
+      next.innerHTML = '<i class="fas fa-angle-right" aria-hidden="true"></i>';
+      next.setAttribute("aria-label", "productos siguientes");
+
+      const visibleRecommendations = Array.from(
+        { length: 8 },
+        (_, index) => recommendations[index % recommendations.length]
+      );
+      const appendRecommendation = (item, isClone = false) => {
         const link = document.createElement("a");
-        link.className = "complete-look-card";
+        link.className = "complete-look-card" + (isClone ? " complete-look-clone" : "");
         link.href = `/${encodeURIComponent(item.slug)}`;
 
         const image = document.createElement("img");
@@ -1724,10 +1728,8 @@
 
         const info = document.createElement("div");
         info.className = "product-info";
-
         const name = document.createElement("span");
         name.textContent = item.name || "";
-
         const price = document.createElement("span");
         price.textContent = formatPrice(item.price);
 
@@ -1736,28 +1738,47 @@
         track.appendChild(link);
         enableProductNameMarquee(name);
       };
-      visibleRecommendations.forEach(appendRecommendation);
-      visibleRecommendations.slice(0,4).forEach(item=>{
-        appendRecommendation(item);
-        track.lastElementChild.classList.add("complete-look-clone");
-      });
-      const scrollAmount=()=>Math.max(1,track.querySelector(".complete-look-card")?.getBoundingClientRect().width||0);
-      next.addEventListener("click",()=>{
-        const step=scrollAmount();
-        if(track.scrollLeft+track.clientWidth>=track.scrollWidth-step)track.scrollTo({left:0,behavior:"auto"});
-        else track.scrollBy({left:step,behavior:"smooth"});
-      });
-      previous.addEventListener("click",()=>{
-        const step=scrollAmount();
-        if(track.scrollLeft<=0)track.scrollTo({left:Math.max(0,track.scrollWidth-track.clientWidth),behavior:"auto"});
-        else track.scrollBy({left:-step,behavior:"smooth"});
-      });
-      track.addEventListener("scroll",()=>{
-        const originalWidth=visibleRecommendations.length*scrollAmount();
-        if(track.scrollLeft>=originalWidth)track.scrollLeft=0;
-      },{passive:true});
 
-      section.append(heading, track);
+      // Clones a ambos lados: permiten cruzar los extremos sin un salto visible.
+      visibleRecommendations.slice(-4).forEach(item => appendRecommendation(item, true));
+      visibleRecommendations.forEach(item => appendRecommendation(item));
+      visibleRecommendations.slice(0, 4).forEach(item => appendRecommendation(item, true));
+
+      const scrollAmount = () => {
+        const card = track.querySelector(".complete-look-card");
+        if (!card) return 1;
+        const styles = getComputedStyle(track);
+        return card.getBoundingClientRect().width + (parseFloat(styles.columnGap || styles.gap) || 0);
+      };
+      const resetToMiddle = () => {
+        track.scrollLeft = scrollAmount() * 4;
+      };
+      requestAnimationFrame(resetToMiddle);
+
+      next.addEventListener("click", () => {
+        track.scrollBy({ left: scrollAmount(), behavior: "smooth" });
+      });
+      previous.addEventListener("click", () => {
+        track.scrollBy({ left: -scrollAmount(), behavior: "smooth" });
+      });
+
+      let normalizing = false;
+      track.addEventListener("scroll", () => {
+        if (normalizing) return;
+        const step = scrollAmount();
+        const middleStart = step * 4;
+        const middleEnd = middleStart + step * visibleRecommendations.length;
+        if (track.scrollLeft < middleStart - step * 0.5 ||
+            track.scrollLeft >= middleEnd - step * 0.5) {
+          normalizing = true;
+          track.scrollLeft = middleStart +
+            ((track.scrollLeft - middleStart) % (step * visibleRecommendations.length) +
+              step * visibleRecommendations.length) % (step * visibleRecommendations.length);
+          requestAnimationFrame(() => { normalizing = false; });
+        }
+      }, { passive: true });
+
+      section.append(heading, track, previous, next);
       page.appendChild(section);
     }
 
