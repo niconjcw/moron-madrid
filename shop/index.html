@@ -488,7 +488,12 @@ function renderCategoryMenu(categories) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "catalog-label-filter" + (selectedLabel === label ? " active" : "");
-    button.textContent = formatCatalogLabel(label);
+    const tagIcon = document.createElement("i");
+    tagIcon.className = "fa fa-tag";
+    tagIcon.setAttribute("aria-hidden", "true");
+    const tagText = document.createElement("span");
+    tagText.textContent = formatCatalogLabel(label);
+    button.append(tagIcon, tagText);
     button.setAttribute("aria-pressed", String(selectedLabel === label));
     button.addEventListener("click", () => selectLabel(label));
     dynamicCategories.appendChild(button);
@@ -511,7 +516,12 @@ function renderCategoryMenu(categories) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "catalog-label-filter" + (selectedLabel === label ? " active" : "");
-    button.textContent = formatCatalogLabel(label);
+    const tagIcon = document.createElement("i");
+    tagIcon.className = "fa fa-tag";
+    tagIcon.setAttribute("aria-hidden", "true");
+    const tagText = document.createElement("span");
+    tagText.textContent = formatCatalogLabel(label);
+    button.append(tagIcon, tagText);
     button.setAttribute("aria-pressed", String(selectedLabel === label));
     button.addEventListener("click", () => selectLabel(label));
     mobileBar.appendChild(button);
