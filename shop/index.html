@@ -347,7 +347,7 @@ function renderProducts() {
   catalog.replaceChildren();
 
   const banner=document.getElementById("catalog-banner");
-  if(banner) banner.hidden = selectedCategory !== "all" || !catalogEditorial.banner;
+  if(banner) banner.hidden = selectedCategory !== "all" || Boolean(selectedLabel) || !catalogEditorial.banner;
 
   const products = allProducts.filter(product => {
     const matchesCategory = selectedCategory === "all" || String(product.category_id) === String(selectedCategory);
@@ -370,7 +370,7 @@ function renderProducts() {
     return;
   }
 
-  const slots=selectedCategory==="all"?(catalogEditorial.sectors||[]).filter(slot=>slot&&slot.main):[];
+  const slots=selectedCategory==="all" && !selectedLabel?(catalogEditorial.sectors||[]).filter(slot=>slot&&slot.main):[];
   const candidates=Array.from({length:Math.max(0,products.length-1)},(_,i)=>i+1);
   for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
   const positions=candidates.slice(0,Math.min(5,slots.length));
