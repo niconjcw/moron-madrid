@@ -1772,10 +1772,12 @@
         enableProductNameMarquee(name);
       };
 
-      // Clones a ambos lados: permiten cruzar los extremos sin un salto visible.
-      visibleRecommendations.slice(-4).forEach(item => appendRecommendation(item, true));
-      visibleRecommendations.forEach(item => appendRecommendation(item));
-      visibleRecommendations.slice(0, 4).forEach(item => appendRecommendation(item, true));
+      // Un ciclo completo de recomendaciones, con una copia idéntica a cada lado.
+      // Así el primer recomendado vuelve a aparecer después del último.
+      const cycle = visibleRecommendations;
+      cycle.forEach(item => appendRecommendation(item, true));
+      cycle.forEach(item => appendRecommendation(item));
+      cycle.forEach(item => appendRecommendation(item, true));
 
       const scrollAmount = () => {
         const card = track.querySelector(".complete-look-card");
@@ -1783,8 +1785,11 @@
         const styles = getComputedStyle(track);
         return card.getBoundingClientRect().width + (parseFloat(styles.columnGap || styles.gap) || 0);
       };
+      const cycleWidth = () => scrollAmount() * cycle.length;
       const resetToMiddle = () => {
-        track.scrollLeft = scrollAmount() * 4;
+        track.style.scrollBehavior = "auto";
+        track.scrollLeft = cycleWidth();
+        requestAnimationFrame(() => { track.style.scrollBehavior = ""; });
       };
       requestAnimationFrame(resetToMiddle);
 
@@ -1795,21 +1800,39 @@
         track.scrollBy({ left: -scrollAmount(), behavior: "smooth" });
       });
 
+      // Normalizar al terminar el desplazamiento, nunca durante la animación.
+      let normalizeTimer = null;
       let normalizing = false;
-      track.addEventListener("scroll", () => {
+      const normalizeLoop = () => {
         if (normalizing) return;
         const step = scrollAmount();
-        const middleStart = step * 4;
-        const middleEnd = middleStart + step * visibleRecommendations.length;
-        if (track.scrollLeft < middleStart - step * 0.5 ||
-            track.scrollLeft >= middleEnd - step * 0.5) {
+        const width = cycleWidth();
+        const middleStart = width;
+        const middleEnd = middleStart + width;
+        if (track.scrollLeft < middleStart - step * 0.5) {
           normalizing = true;
-          track.scrollLeft = middleStart +
-            ((track.scrollLeft - middleStart) % (step * visibleRecommendations.length) +
-              step * visibleRecommendations.length) % (step * visibleRecommendations.length);
-          requestAnimationFrame(() => { normalizing = false; });
+          track.style.scrollBehavior = "auto";
+          track.scrollLeft += width;
+          requestAnimationFrame(() => {
+            track.style.scrollBehavior = "";
+            normalizing = false;
+          });
+        } else if (track.scrollLeft >= middleEnd - step * 0.5) {
+          normalizing = true;
+          track.style.scrollBehavior = "auto";
+          track.scrollLeft -= width;
+          requestAnimationFrame(() => {
+            track.style.scrollBehavior = "";
+            normalizing = false;
+          });
         }
-      }, { passive: true });
+      };
+      const scheduleNormalize = () => {
+        clearTimeout(normalizeTimer);
+        normalizeTimer = setTimeout(normalizeLoop, 140);
+      };
+      track.addEventListener("scroll", scheduleNormalize, { passive: true });
+      track.addEventListener("scrollend", normalizeLoop);
 
       section.append(heading, track, previous, next);
       page.appendChild(section);
