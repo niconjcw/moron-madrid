@@ -42,6 +42,7 @@
     </div>
   </div>
 
+  <div id="catalog-banner" class="catalog-banner" hidden></div>
   <main class="catalog" id="catalog">
     <p class="catalog-message">cargando productos...</p>
   </main>
@@ -67,6 +68,7 @@ const catalog = document.getElementById("catalog");
 const dynamicCategories = document.getElementById("dynamic-categories");
 
 let allProducts = [];
+let catalogEditorial={banner:"",sectors:[]};
 const urlParams = new URLSearchParams(window.location.search);
 let selectedCategory = urlParams.get("category") || "all";
 let selectedSort = urlParams.get("sort") || "manual";
@@ -321,6 +323,14 @@ function createProduct(product) {
   return article;
 }
 
+function createEditorialTile(slot){
+  const article=document.createElement("article");article.className="editorial-tile";
+  const media=document.createElement("div");media.className="editorial-tile-media";
+  const main=document.createElement("img");main.src=slot.main;main.alt="Imagen editorial Morón Madrid";main.loading="lazy";main.className="editorial-main";media.append(main);
+  if(slot.hover){const hover=document.createElement("img");hover.src=slot.hover;hover.alt="";hover.loading="lazy";hover.className="editorial-hover";media.append(hover);}
+  article.append(media);return article;
+}
+
 /* RENDERIZAR PRODUCTOS */
 
 function renderProducts() {
@@ -347,9 +357,12 @@ function renderProducts() {
     return;
   }
 
-  products.forEach(product => {
-    catalog.appendChild(createProduct(product));
-  });
+  const slots=selectedCategory==="all"?(catalogEditorial.sectors||[]).filter(slot=>slot&&slot.main):[];
+  const candidates=Array.from({length:Math.max(0,products.length-1)},(_,i)=>i+1);
+  for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+  const positions=candidates.slice(0,Math.min(3,slots.length));
+  const insertions=new Map(positions.map((pos,i)=>[pos,slots[i]]));
+  products.forEach((product,index)=>{if(insertions.has(index))catalog.appendChild(createEditorialTile(insertions.get(index)));catalog.appendChild(createProduct(product));});
 }
 
 /* ORDEN DEL CATÁLOGO */
@@ -450,9 +463,10 @@ function renderCategoryMenu(categories) {
 
 async function loadStore() {
   try {
-    const [productsResponse, categoriesResponse] = await Promise.all([
+    const [productsResponse, categoriesResponse, editorialResponse] = await Promise.all([
       fetch(`${API_URL}/products`),
-      fetch(`${API_URL}/categories`)
+      fetch(`${API_URL}/categories`),
+      fetch(`${API_URL}/catalog-editorial`)
     ]);
 
     if (!productsResponse.ok || !categoriesResponse.ok) {
@@ -461,6 +475,10 @@ async function loadStore() {
 
     const productsData = await productsResponse.json();
     const categoriesData = await categoriesResponse.json();
+    const editorialData = editorialResponse.ok ? await editorialResponse.json() : {};
+    catalogEditorial=editorialData.settings||{banner:"",sectors:[]};
+    const banner=document.getElementById("catalog-banner");banner.replaceChildren();
+    if(catalogEditorial.banner){const img=document.createElement("img");img.src=catalogEditorial.banner;img.alt="Morón Madrid";img.loading="eager";banner.append(img);banner.hidden=false;}else banner.hidden=true;
 
     allProducts = Array.isArray(productsData.products)
       ? productsData.products
