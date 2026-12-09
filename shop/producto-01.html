@@ -1586,6 +1586,7 @@
       const setInstallmentsOpen=open=>{
         installmentsToggle.setAttribute("aria-expanded",String(open));
         installmentsContent.hidden=!open;
+        installments.style.height=open?"auto":"30px";
         if(open){
           details.dataset.installmentsBaseHeight=String(details.offsetHeight);
           requestAnimationFrame(()=>{
