@@ -1364,6 +1364,44 @@
       tabs.append(descriptionTab, guideTab);
       information.append(tabs, description, guidePanel);
 
+      // En mobile, descripción y medidas comparten la altura de la más alta.
+      const syncInformationPanelHeights = () => {
+        if (guideTab.hidden) return;
+        if (!window.matchMedia("(max-width: 700px)").matches) {
+          description.style.removeProperty("min-height");
+          guidePanel.style.removeProperty("min-height");
+          return;
+        }
+
+        const measurePanel = panel => {
+          const clone = panel.cloneNode(true);
+          clone.hidden = false;
+          clone.style.cssText += ";position:absolute!important;visibility:hidden!important;display:block!important;width:" +
+            information.getBoundingClientRect().width + "px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;box-sizing:border-box!important;";
+          information.appendChild(clone);
+          const rect = clone.getBoundingClientRect();
+          const style = getComputedStyle(clone);
+          const outerHeight = rect.height +
+            (parseFloat(style.marginTop) || 0) +
+            (parseFloat(style.marginBottom) || 0);
+          clone.remove();
+          return outerHeight;
+        };
+
+        const descriptionHeight = measurePanel(description);
+        const guideHeight = measurePanel(guidePanel);
+        const sharedHeight = Math.max(descriptionHeight, guideHeight);
+        [description, guidePanel].forEach(panel => {
+          const style = getComputedStyle(panel);
+          const margins = (parseFloat(style.marginTop) || 0) +
+            (parseFloat(style.marginBottom) || 0);
+          panel.style.setProperty("min-height", Math.max(0, sharedHeight - margins) + "px", "important");
+        });
+      };
+
+      requestAnimationFrame(syncInformationPanelHeights);
+      window.addEventListener("resize", syncInformationPanelHeights);
+
       /* TALLES Y STOCK */
 
       const options = document.createElement("div");
