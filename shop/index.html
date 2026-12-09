@@ -28,8 +28,6 @@
 
   <div class="catalog-toolbar">
     <nav class="catalog-categories" id="dynamic-categories" aria-label="categorías del catálogo"></nav>
-    <nav class="mobile-labels-bar" id="mobile-labels-bar" aria-label="etiquetas del catálogo" hidden></nav>
-
     <div class="catalog-sort nav-group">
       <button class="nav-button" id="sort-toggle" type="button" aria-expanded="false">
         ordenar por <i class="fas fa-angle-down"></i>
@@ -41,6 +39,7 @@
         <button type="button" data-sort="oldest">más viejo primero</button>
       </div>
     </div>
+    <nav class="mobile-labels-bar" id="mobile-labels-bar" aria-label="etiquetas del catálogo" hidden></nav>
   </div>
 
   <div id="catalog-banner" class="catalog-banner" hidden></div>
@@ -439,9 +438,9 @@ function getAvailableProductLabels() {
 }
 
 function formatCatalogLabel(label) {
-  const normalized = String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  const normalized = String(label || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (normalized === "ultimas unidades" || normalized === "ultima unidad") return "últimas!";
-  return String(label || "").trim().toLocaleLowerCase("es").replace(/\\s*!?$/, "!");
+  return String(label || "").trim().toLocaleLowerCase("es").replace(/\s*!?$/, "!");
 }
 
 function selectLabel(label) {
@@ -473,8 +472,8 @@ function renderCategoryMenu(categories) {
 
   const categoryOrder = ["accesorios", "partes de arriba", "partes de abajo", "prendas unicas"];
   const orderedCategories = [...categories].sort((a, b) => {
-    const nameA = String(a.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
-    const nameB = String(b.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+    const nameA = String(a.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const nameB = String(b.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const indexA = categoryOrder.indexOf(nameA);
     const indexB = categoryOrder.indexOf(nameB);
     return (indexA === -1 ? categoryOrder.length : indexA) - (indexB === -1 ? categoryOrder.length : indexB);
