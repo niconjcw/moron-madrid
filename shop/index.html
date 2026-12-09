@@ -326,9 +326,17 @@ function createProduct(product) {
 function createEditorialTile(slot){
   const article=document.createElement("article");article.className="editorial-tile";
   const media=document.createElement("div");media.className="editorial-tile-media";
-  const main=document.createElement("img");main.src=slot.main;main.alt="Imagen editorial Morón Madrid";main.loading="lazy";main.className="editorial-main";media.append(main);
+  const caption=String(slot.text||"").trim();
+  const link=String(slot.link||"").trim();
+  const main=document.createElement("img");main.src=slot.main;main.alt=caption||"Imagen editorial Morón Madrid";main.loading="lazy";main.className="editorial-main";media.append(main);
   if(slot.hover){const hover=document.createElement("img");hover.src=slot.hover;hover.alt="";hover.loading="lazy";hover.className="editorial-hover";media.append(hover);}
-  article.append(media);return article;
+  article.append(media);
+  if(caption){
+    const info=document.createElement(link?"a":"div");info.className="product-info editorial-tile-info";
+    if(link){info.href=link;info.rel="noopener";}
+    const text=document.createElement("span");text.textContent=caption;info.append(text);article.append(info);
+  }
+  return article;
 }
 
 /* RENDERIZAR PRODUCTOS */
