@@ -433,10 +433,24 @@
       .product-details .product-information {
         display:block!important;
         flex:0 0 auto!important;
-        height:auto!important;
+        align-self:stretch!important;
+        height:max-content!important;
         min-height:0!important;
         max-height:none!important;
         overflow:visible!important;
+        box-sizing:border-box!important;
+      }
+      .product-details .product-description {
+        display:flow-root!important;
+        flex:none!important;
+        height:max-content!important;
+        min-height:0!important;
+        margin-bottom:0!important;
+        padding-bottom:0!important;
+        box-sizing:border-box!important;
+      }
+      .product-details .product-description > p {
+        margin-bottom:0!important;
       }
       .product-details .product-information-panel:not([hidden]) {
         display:block!important;
