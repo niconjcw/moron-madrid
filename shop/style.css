@@ -502,7 +502,8 @@ a:hover {
 
 /* FOOTER INFERIOR: bloque independiente del superior */
 
-.footer-bottom {
+ .footer-bottom {
+  background:#dcd63b;
   display: flex;
   justify-content: flex-start;
   align-items: center;
