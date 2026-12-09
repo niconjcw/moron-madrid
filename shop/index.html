@@ -328,6 +328,7 @@ function createEditorialTile(slot){
   const media=document.createElement("div");media.className="editorial-tile-media";
   const caption=String(slot.text||"").trim();
   const link=String(slot.link||"").trim();
+  if(!caption)article.classList.add("editorial-tile--full-image");
   const main=document.createElement("img");main.src=slot.main;main.alt=caption||"Imagen editorial Morón Madrid";main.loading="lazy";main.className="editorial-main";media.append(main);
   if(slot.hover){const hover=document.createElement("img");hover.src=slot.hover;hover.alt="";hover.loading="lazy";hover.className="editorial-hover";media.append(hover);}
   article.append(media);
