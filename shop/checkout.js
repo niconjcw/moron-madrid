@@ -271,10 +271,8 @@
       setRowVisibility(transferNote, isTransfer);
 
       if (isTransfer && paymentSettings) {
-        const percent = paymentSettings.transfer_percent;
-
         transferNote.textContent =
-          `obtenés un ${percent}% de descuento adicional después de aplicar el cupón.`;
+          "el total incluye el descuento por transferencia.";
       }
     }
   }
