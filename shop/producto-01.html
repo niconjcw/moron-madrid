@@ -1338,7 +1338,7 @@
         informationTouchStartY = event.touches[0].clientY;
       }, { passive: true });
       information.addEventListener("touchend", event => {
-        if (!window.matchMedia("(max-width: 700px)").matches || !guideTab.hidden === false) return;
+        if (!window.matchMedia("(max-width: 700px)").matches || guideTab.hidden) return;
         if (!informationTouchStartX || !event.changedTouches.length) return;
         const deltaX = event.changedTouches[0].clientX - informationTouchStartX;
         const deltaY = event.changedTouches[0].clientY - informationTouchStartY;
