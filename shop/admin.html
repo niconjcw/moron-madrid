@@ -776,6 +776,7 @@ button{font-size:10px;padding:10px 13px}
 <button type="button" class="admin-tab" data-tab="portfolio-panel">PORTFOLIO</button>
 <button type="button" class="admin-tab" data-tab="newsletter-panel">NEWSLETTER</button>
 <button type="button" class="admin-tab" data-tab="files-panel">ARCHIVOS</button>
+<button type="button" class="admin-tab" data-tab="preview-panel">MAQUETA</button>
 </nav>
 <button id="logout" type="button">Cerrar sesión</button>
 </div>
@@ -1050,6 +1051,20 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
     <p id="drive-upload-result" class="hint" hidden></p>
     <p class="hint" style="margin-top:14px">El archivo se guarda en una carpeta llamada <strong>Morón Madrid - Archivos</strong> dentro de tu Drive. Al terminar, abrí el archivo y compartilo con acceso mediante enlace para que podamos descargarlo y preparar el Reel. No se publica automáticamente.</p>
   </div>
+</section>
+
+<!-- PANEL MAQUETA EMPRETIENDA -->
+<section id="preview-panel" hidden>
+  <div style="margin:0 0 14px">
+    <h2 style="margin:0 0 8px">Maqueta Empretienda</h2>
+    <p class="hint">Vista de demostración independiente. No está conectada a la tienda ni modifica productos, pedidos o configuraciones.</p>
+  </div>
+  <iframe
+    title="Maqueta visual de Morón Madrid"
+    src="./empretienda-preview.html"
+    loading="lazy"
+    style="display:block;width:100%;height:calc(100vh - 190px);min-height:620px;border:1px solid #d7d7d7;background:#f5f5f5"
+  ></iframe>
 </section>
 
 <!-- PANEL DESCUENTOS -->
@@ -1556,7 +1571,8 @@ tab.classList.toggle("active",tab.dataset.tab===target);
 "discounts-panel",
 "orders-panel",
 "shipping-panel",
-"files-panel"
+"files-panel",
+"preview-panel"
 ].forEach(id=>{
 document.getElementById(id).hidden=id!==target;
 });
