@@ -352,7 +352,7 @@ function renderProducts() {
 
   const products = allProducts.filter(product => {
     const matchesCategory = selectedCategory === "all" || String(product.category_id) === String(selectedCategory);
-    const matchesLabel = !selectedLabel || String(product.label || "").trim().toLocaleLowerCase("es") === selectedLabel;
+    const matchesLabel = !selectedLabel || String(product.label || "").trim().toLocaleLowerCase("es") === String(selectedLabel).trim().toLocaleLowerCase("es");
     return matchesCategory && matchesLabel;
   }).slice();
 
@@ -522,11 +522,6 @@ function renderCategoryMenu(categories) {
   updateCategoryButtons();
 }
 
-function updateCategoryButtons() {
-  document.querySelectorAll("[data-category]").forEach(button => {
-    button.classList.toggle("active", String(button.dataset.category) === String(selectedCategory));
-  });
-}
 
 /* CARGA DE LA TIENDA */
 
