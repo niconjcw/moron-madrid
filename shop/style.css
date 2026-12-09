@@ -1182,15 +1182,28 @@ a:hover {
   .catalog-sort .header-dropdown{right:0}
 }
 
-/* ETIQUETAS TRANSPARENTES CON TEXTO NEGRO */
+/* ETIQUETAS DE PRODUCTO: mismo óvalo negro que los filtros */
 .product-label{
-  background:transparent;
-  color:#000;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  height:12px!important;
+  min-height:12px!important;
+  max-height:12px!important;
+  padding:0 8px!important;
+  border:0;
+  border-radius:999px;
+  background:#000!important;
+  background-image:none!important;
+  color:#fff!important;
   -webkit-background-clip:border-box;
   background-clip:border-box;
-  background-image:none;
   animation:none;
-  padding:6px 9px;
+  font-size:10px;
+  line-height:10px!important;
+  letter-spacing:.04em;
+  text-transform:lowercase;
 }
 
 /* MOBILE: EVITAR QUE EL CONTENIDO ENSANCHE EL VIEWPORT */
