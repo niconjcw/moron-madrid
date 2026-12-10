@@ -1293,6 +1293,13 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
     </form>
     <p class="hint">La generación de envíos y etiquetas quedará habilitada cuando Correo Argentino entregue el agreement y la API-Key, y confirme el servicio de tarifas y el código de servicio contratado.</p>
   </div>
+  <div class="form-section">
+    <h2>E-Pick · integración API</h2>
+    <p class="hint">E-Pick va a usar los datos del remitente y las medidas del paquete estándar configurados arriba. Las credenciales se guardarán como secretos del Worker; nunca se muestran ni se guardan en esta pantalla.</p>
+    <div id="epick-api-status" class="hint" role="status">Consultando estado de la integración...</div>
+    <p class="hint">La conexión permitirá cotizar por código postal, crear el envío después de que el cliente pague la compra, pagar el envío desde administración, confirmar la colecta y consultar el seguimiento.</p>
+    <button type="button" class="secondary" id="refresh-epick-status">Actualizar estado de E-Pick</button>
+  </div>
 </section>
 
 </section>
@@ -1313,6 +1320,25 @@ const shippingFieldIds = {
   width_cm:"shipping-width", depth_cm:"shipping-depth",
   service_type:"shipping-service", product_category:"shipping-category"
 };
+async function loadEpickStatus(){
+  const target=document.getElementById("epick-api-status");
+  if(!target)return;
+  target.textContent="Consultando estado de la integración...";
+  try{
+    const response=await fetch(API+"/admin/epick/status",{headers:{Authorization:"Bearer "+token()}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo consultar el estado.");
+    const missing=[];
+    if(!data.credentials_present)missing.push("teléfono y contraseña API");
+    if(!data.customer_id_present)missing.push("customer ID");
+    if(!data.creator_id_present)missing.push("creator ID");
+    target.textContent=missing.length
+      ?"Pendiente: faltan "+missing.join(", ")+". La tienda no consulta ni cobra tarifas de E-Pick hasta completar la conexión."
+      :"Credenciales detectadas. Falta validar la conexión con el ambiente de desarrollo.";
+  }catch(error){target.textContent=error.message;}
+}
+document.getElementById("refresh-epick-status")?.addEventListener("click",loadEpickStatus);
+
 async function loadShippingSettings(){
   const form=document.getElementById("shipping-settings-form");
   if(!form)return;
@@ -1518,7 +1544,7 @@ const target=button.dataset.tab;
 setActiveTab(target);
 
 if(target==="newsletter-panel")await loadNewsletter();
-if(target==="shipping-panel")await loadShippingSettings();
+if(target==="shipping-panel"){await loadShippingSettings();await loadEpickStatus();}
 if(target==="discounts-panel"){
 await loadDiscountSettings();
 await loadDiscountProducts();
