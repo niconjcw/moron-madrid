@@ -467,6 +467,7 @@
   }
 
   function scheduleShippingLookup() {
+    shippingLookupValue = String(getElement("postal_code")?.value || "").trim();
     clearTimeout(shippingLookupTimer);
     shippingLookupTimer = setTimeout(loadShippingOptions, 350);
   }
