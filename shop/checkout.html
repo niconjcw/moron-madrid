@@ -753,24 +753,31 @@
           <section class="checkout-section">
             <h2>envío</h2>
 
-            <div class="checkout-options">
-
-              <label class="checkout-option disabled">
+            <p class="checkout-shipping-hint">ingresá tu código postal para consultar las opciones de envío.</p>
+            <div id="shipping-options" class="checkout-options" hidden aria-live="polite">
+              <label class="checkout-option disabled" data-shipping-provider="correo_argentino">
                 <input type="radio" name="shipping_method" value="correo_argentino" disabled>
                 <span>
                   <strong>correo argentino</strong>
-                  <small>disponibilidad y cotización próximamente.</small>
+                  <small class="shipping-option-message">consultando disponibilidad...</small>
                 </span>
               </label>
-
+              <label class="checkout-option disabled" data-shipping-provider="epick">
+                <input type="radio" name="shipping_method" value="epick" disabled>
+                <span>
+                  <strong>e-pick</strong>
+                  <small class="shipping-option-message">consultando disponibilidad...</small>
+                </span>
+              </label>
+            </div>
+            <div class="checkout-options" id="shipping-fallback">
               <label class="checkout-option">
                 <input type="radio" name="shipping_method" value="coordinar" checked>
                 <span>
                   <strong>envío a coordinar</strong>
-                  <small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small>
+                  <small>alternativa temporal hasta habilitar las cotizaciones automáticas.</small>
                 </span>
               </label>
-
             </div>
 
             <div class="checkout-fields" style="margin-top:18px">
