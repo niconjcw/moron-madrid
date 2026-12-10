@@ -1307,7 +1307,8 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <p id="message" role="status"></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
 // =========================================
 // CORREO ARGENTINO / CONFIGURACIÓN PAQ.AR
 // =========================================
@@ -1330,11 +1331,9 @@ async function loadEpickStatus(){
     if(!response.ok)throw new Error(data.error||"No se pudo consultar el estado.");
     const missing=[];
     if(!data.credentials_present)missing.push("teléfono y contraseña API");
-    if(!data.customer_id_present)missing.push("customer ID");
-    if(!data.creator_id_present)missing.push("creator ID");
-    target.textContent=missing.length
-      ?"Pendiente: faltan "+missing.join(", ")+". La tienda no consulta ni cobra tarifas de E-Pick hasta completar la conexión."
-      :"Credenciales detectadas. Falta validar la conexión con el ambiente de desarrollo.";
+    target.textContent=!data.credentials_present
+      ?"Pendiente: faltan el teléfono y la contraseña API. El customer ID se obtiene al iniciar sesión y el creator ID corresponde al teléfono de la cuenta."
+      :"Credenciales detectadas. El customer ID se obtendrá al iniciar sesión y el creator ID se tomará del teléfono. Falta validar la conexión con el ambiente de desarrollo.";
   }catch(error){target.textContent=error.message;}
 }
 document.getElementById("refresh-epick-status")?.addEventListener("click",loadEpickStatus);
