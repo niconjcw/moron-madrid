@@ -17,7 +17,6 @@ body{min-height:100vh;min-height:100dvh;overflow:hidden;background:#f5f5f5;color
 .heart{display:block;width:100px;height:auto;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .heart-link:hover .heart,.heart-link:focus-visible .heart{transform:rotate(360deg) scale(1.05)}
 a{color:inherit;text-decoration:none;text-transform:lowercase;transition:opacity .2s ease}a:hover{opacity:.55}
-#portfolio-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f5f5;display:none}
 @media(max-width:700px){.landing-content>a:first-child{margin-right:14px}.landing-content>a:last-child{margin-left:14px}.heart{width:68px}}
 @media(max-width:360px){.landing-content>a:first-child{margin-right:10px}.landing-content>a:last-child{margin-left:10px}.heart{width:58px}}
 </style>
@@ -25,29 +24,9 @@ a{color:inherit;text-decoration:none;text-transform:lowercase;transition:opacity
 <body>
 <main class="landing" id="landing" aria-label="Morón Madrid">
 <div class="landing-content">
-<a href="#estudio" id="studio-link">estudio</a>
+<a href="/home/#estudio">estudio</a>
 <a class="heart-link" href="https://moronmadrid.com/" aria-label="Volver al inicio"><img class="heart" src="/home/images/sticker.png" alt="Morón Madrid"></a>
 <a href="https://moronmadrid.com.ar">tienda</a>
 </div></main>
-<iframe id="portfolio-frame" title="Morón Madrid — Estudio" src="about:blank"></iframe>
-<script>
-(function(){
- const landing=document.getElementById('landing');
- const frame=document.getElementById('portfolio-frame');
- let loaded=false;
- function route(){
-  if(location.hash==='#estudio'){
-   landing.style.display='none';frame.style.display='block';
-   if(!loaded){frame.src='/home/#estudio';loaded=true;}
-  }else{
-   frame.style.display='none';landing.style.display='flex';
-  }
- }
- document.getElementById('studio-link').addEventListener('click',function(){
-  if(location.hash==='#estudio') route();
- });
- window.addEventListener('hashchange',route);
- route();
-})();
-</script>
+
 </body></html>
