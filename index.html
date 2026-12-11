@@ -84,6 +84,11 @@
       .heart { width: 58px; }
     }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).get("categoria") === "estudio") {
+      window.location.replace("/home/#estudio");
+    }
+  </script>
 </head>
 <body>
   <main class="landing" aria-label="Morón Madrid">
