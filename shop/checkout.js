@@ -404,6 +404,75 @@
   }
 
   /* =========================================
+     OPCIONES DE ENVÍO SEGÚN CÓDIGO POSTAL
+  ========================================= */
+
+  let shippingLookupTimer = null;
+  let shippingLookupValue = "";
+
+  async function loadShippingOptions() {
+    const postalInput = getElement("postal_code");
+    const container = getElement("shipping-options");
+    const hint = document.querySelector(".checkout-shipping-hint");
+    if (!postalInput || !container) return;
+
+    const postalCode = String(postalInput.value || "").trim();
+    if (postalCode.length < 4) {
+      container.hidden = true;
+      if (hint) hint.hidden = false;
+      return;
+    }
+
+    shippingLookupValue = postalCode;
+    container.hidden = false;
+    if (hint) hint.hidden = true;
+
+    container.querySelectorAll("[data-shipping-provider]").forEach(card => {
+      const message = card.querySelector(".shipping-option-message");
+      if (message) message.textContent = "consultando disponibilidad...";
+    });
+
+    try {
+      const response = await fetch(
+        API_URL + "/shipping/options?postal_code=" + encodeURIComponent(postalCode),
+        { method: "GET", cache: "no-store" }
+      );
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar los envíos.");
+      if (shippingLookupValue !== postalCode) return;
+
+      (data.options || []).forEach(option => {
+        const card = container.querySelector('[data-shipping-provider="' + option.id + '"]');
+        if (!card) return;
+        const input = card.querySelector('input[type="radio"]');
+        const message = card.querySelector(".shipping-option-message");
+        const available = Boolean(option.available && Number.isFinite(Number(option.price)));
+        if (input) {
+          input.disabled = !available;
+          input.dataset.shippingCost = available ? String(Number(option.price)) : "";
+          input.dataset.quoteId = option.quote_id || "";
+        }
+        card.classList.toggle("disabled", !available);
+        if (message) {
+          message.textContent = available
+            ? formatPrice(option.price) + (option.eta ? " · " + option.eta : "")
+            : (option.message || "servicio temporalmente no disponible");
+        }
+      });
+    } catch (error) {
+      container.querySelectorAll(".shipping-option-message").forEach(node => {
+        node.textContent = "no se pudo consultar. Intentá nuevamente.";
+      });
+    }
+  }
+
+  function scheduleShippingLookup() {
+    shippingLookupValue = String(getElement("postal_code")?.value || "").trim();
+    clearTimeout(shippingLookupTimer);
+    shippingLookupTimer = setTimeout(loadShippingOptions, 350);
+  }
+
+  /* =========================================
      DATOS DEL PEDIDO
   ========================================= */
 
@@ -887,6 +956,13 @@
     await validateCoupon();
 
     disableUnavailablePayments();
+
+    const postalInput = getElement("postal_code");
+    if (postalInput) {
+      postalInput.addEventListener("input", scheduleShippingLookup);
+      postalInput.addEventListener("change", loadShippingOptions);
+      if (postalInput.value.trim().length >= 4) loadShippingOptions();
+    }
 
     document.querySelectorAll(
       'input[name="payment_method"]'

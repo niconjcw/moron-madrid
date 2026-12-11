@@ -1293,6 +1293,14 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
     </form>
     <p class="hint">La generación de envíos y etiquetas quedará habilitada cuando Correo Argentino entregue el agreement y la API-Key, y confirme el servicio de tarifas y el código de servicio contratado.</p>
   </div>
+  <div class="form-section">
+    <h2>E-Pick · integración API</h2>
+    <p class="hint">E-Pick va a usar los datos del remitente y las medidas del paquete estándar configurados arriba. Las credenciales se guardarán como secretos del Worker; nunca se muestran ni se guardan en esta pantalla.</p>
+    <div id="epick-api-status" class="hint" role="status">Consultando estado de la integración...</div>
+    <p class="hint">La conexión permitirá cotizar por código postal, crear el envío después de que el cliente pague la compra, pagar el envío desde administración, confirmar la colecta y consultar el seguimiento.</p>
+    <button type="button" class="secondary" id="refresh-epick-status">Actualizar estado de E-Pick</button>
+    <button type="button" id="test-epick-login">Probar conexión con E-Pick</button>
+  </div>
 </section>
 
 </section>
@@ -1300,7 +1308,8 @@ Seleccioná todas las fotos juntas. La primera será la principal y las demás q
 <p id="message" role="status"></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
 // =========================================
 // CORREO ARGENTINO / CONFIGURACIÓN PAQ.AR
 // =========================================
@@ -1313,6 +1322,48 @@ const shippingFieldIds = {
   width_cm:"shipping-width", depth_cm:"shipping-depth",
   service_type:"shipping-service", product_category:"shipping-category"
 };
+async function loadEpickStatus(){
+  const target=document.getElementById("epick-api-status");
+  if(!target)return;
+  target.textContent="Consultando estado de la integración...";
+  try{
+    const response=await fetch(API+"/admin/epick/status",{headers:{Authorization:"Bearer "+token()}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo consultar el estado.");
+    const missing=[];
+    if(!data.credentials_present)missing.push("teléfono y contraseña API");
+    target.textContent=!data.credentials_present
+      ?"Pendiente: faltan el teléfono y la contraseña API."
+      :"Credenciales detectadas. Todavía falta probar el inicio de sesión con E-Pick.";
+  }catch(error){target.textContent=error.message;}
+}
+document.getElementById("refresh-epick-status")?.addEventListener("click",loadEpickStatus);
+
+async function testEpickLogin(){
+  const target=document.getElementById("epick-api-status");
+  const button=document.getElementById("test-epick-login");
+  if(!button||!target)return;
+  button.disabled=true;
+  target.textContent="Probando acceso al ambiente de desarrollo de E-Pick...";
+  try{
+    const response=await fetch(API+"/admin/epick/test-login",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+token(),"Content-Type":"application/json"},
+      body:"{}"
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo probar la conexión.");
+    if(!data.ok)throw new Error(data.error||"E-Pick rechazó el inicio de sesión.");
+    const duration=data.expires_in?Math.round(data.expires_in/60)+" minutos":"sin dato de vencimiento";
+    target.textContent="Conexión correcta con E-Pick (desarrollo). Cuenta: "+(data.account_name||"validada")+". Token recibido y no guardado en esta prueba. Vence en "+duration+".";
+  }catch(error){
+    target.textContent=error.message;
+  }finally{
+    button.disabled=false;
+  }
+}
+document.getElementById("test-epick-login")?.addEventListener("click",testEpickLogin);
+
 async function loadShippingSettings(){
   const form=document.getElementById("shipping-settings-form");
   if(!form)return;
@@ -1518,7 +1569,7 @@ const target=button.dataset.tab;
 setActiveTab(target);
 
 if(target==="newsletter-panel")await loadNewsletter();
-if(target==="shipping-panel")await loadShippingSettings();
+if(target==="shipping-panel"){await loadShippingSettings();await loadEpickStatus();}
 if(target==="discounts-panel"){
 await loadDiscountSettings();
 await loadDiscountProducts();
