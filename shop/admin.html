@@ -95,6 +95,10 @@ button.secondary{background:transparent;color:#000}
 .portfolio-admin-card.drag-over{outline:2px solid #000;outline-offset:2px}
 .portfolio-admin-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}
 .portfolio-admin-caption{min-height:34px;margin:9px 0 4px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.portfolio-caption-edit{display:grid;gap:6px;margin:8px 0}
+.portfolio-caption-edit input{width:100%;min-width:0;margin:0;padding:8px;font-size:11px}
+.portfolio-caption-edit button{width:100%;margin:0;padding:8px;font-size:10px}
+.portfolio-caption-edit button:disabled{opacity:.5}
 .portfolio-admin-meta{min-height:28px;margin-bottom:9px;color:#777;font-size:10px;line-height:1.4}
 .portfolio-admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .portfolio-admin-actions button{width:100%;min-width:0;margin:0;padding:9px 4px;font-size:11px}
@@ -3433,6 +3437,21 @@ function renderPortfolioItems(){
     caption.className="portfolio-admin-caption";
     caption.textContent=item.caption||"Sin pie de foto";
 
+    const captionEditor=document.createElement("div");
+    captionEditor.className="portfolio-caption-edit";
+    const captionInput=document.createElement("input");
+    captionInput.type="text";
+    captionInput.maxLength=200;
+    captionInput.value=item.caption||"";
+    captionInput.placeholder="Escribir pie de foto...";
+    captionInput.setAttribute("aria-label","Pie de foto de esta imagen");
+    const saveCaption=document.createElement("button");
+    saveCaption.type="button";
+    saveCaption.className="secondary";
+    saveCaption.textContent="Guardar pie de foto";
+    saveCaption.addEventListener("click",()=>savePortfolioCaption(item,captionInput,saveCaption,caption));
+    captionEditor.append(captionInput,saveCaption);
+
     const meta=document.createElement("div");
     meta.className="portfolio-admin-meta";
     meta.textContent=(item.category==="coleccion"?"Colección":"Estudio")+
@@ -3450,7 +3469,7 @@ function renderPortfolioItems(){
     remove.textContent="Eliminar";
     remove.addEventListener("click",()=>deletePortfolioItem(item));
     actions.append(edit,remove);
-    card.append(select,image,caption,meta,actions);
+    card.append(select,image,caption,captionEditor,meta,actions);
 
     card.addEventListener("dragstart",event=>{
       draggedPortfolioId=item.id;
@@ -3487,6 +3506,38 @@ function renderPortfolioItems(){
     });
     list.append(card);
   });
+}
+
+async function savePortfolioCaption(item,input,button,captionPreview){
+  const caption=input.value.trim();
+  const previous=button.textContent;
+  button.disabled=true;
+  button.textContent="Guardando...";
+  try{
+    const response=await fetch(API+"/admin/portfolio/"+encodeURIComponent(item.id),{
+      method:"PUT",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},
+      body:JSON.stringify({
+        category:item.category||"coleccion",
+        caption,
+        product_id:item.product_id||null,
+        product_name:item.product_name||null,
+        image_url:item.image_url||""
+      })
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo actualizar el pie de foto.");
+    item.caption=caption;
+    captionPreview.textContent=caption||"Sin pie de foto";
+    message.textContent="Pie de foto actualizado.";
+    button.textContent="Guardado";
+  }catch(error){
+    message.textContent=error.message;
+    button.textContent="Reintentar";
+  }finally{
+    button.disabled=false;
+    if(button.textContent==="Guardando...")button.textContent=previous;
+  }
 }
 
 async function deleteSelectedPortfolioItems(){
