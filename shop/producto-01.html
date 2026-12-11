@@ -1787,6 +1787,7 @@
         });
       let installmentsPinned=false;
       let installmentsHovering=false;
+      let installmentsClickClosed=false;
       const setInstallmentsOpen=open=>{
         installmentsToggle.setAttribute("aria-expanded",String(open));
         installmentsContent.hidden=!open;
@@ -1804,19 +1805,24 @@
       installments.addEventListener("pointerenter",()=>{
         if(window.matchMedia("(min-width: 701px)").matches){
           installmentsHovering=true;
+          installmentsClickClosed=false;
           if(!installmentsPinned)setInstallmentsOpen(true);
         }
       });
       installments.addEventListener("pointerleave",()=>{
         installmentsHovering=false;
+        installmentsClickClosed=false;
         if(window.matchMedia("(min-width: 701px)").matches&&!installmentsPinned)setInstallmentsOpen(false);
       });
       installmentsToggle.addEventListener("click",()=>{
-        if(installmentsPinned){
+        const isOpen=installmentsToggle.getAttribute("aria-expanded")==="true";
+        if(isOpen){
           installmentsPinned=false;
-          setInstallmentsOpen(installmentsHovering&&window.matchMedia("(min-width: 701px)").matches);
+          installmentsClickClosed=true;
+          setInstallmentsOpen(false);
         }else{
           installmentsPinned=true;
+          installmentsClickClosed=false;
           setInstallmentsOpen(true);
         }
       });
