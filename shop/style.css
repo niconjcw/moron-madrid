@@ -1620,3 +1620,17 @@ textarea,
     z-index: 150;
   }
 }
+
+
+/* RECOMENDADOS: evitar desborde lateral de 1px en los extremos */
+.complete-look {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.complete-look-track {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
