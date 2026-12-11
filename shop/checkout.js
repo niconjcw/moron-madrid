@@ -610,6 +610,16 @@
       totalElement.textContent = formatPrice(order.total);
     }
 
+    if (order.shipping_cost !== undefined) {
+      const shippingRow = getElement("checkout-shipping-row");
+      const shippingAmount = getElement("checkout-shipping-cost");
+      const shippingCost = Number(order.shipping_cost) || 0;
+      if (shippingRow && shippingAmount) {
+        setRowVisibility(shippingRow, shippingCost > 0);
+        shippingAmount.textContent = formatPrice(shippingCost);
+      }
+    }
+
     if (order.transfer_discount !== undefined) {
       const transferRow = getElement("checkout-transfer-row");
       const transferAmount = getElement("checkout-transfer-discount");
