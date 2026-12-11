@@ -1786,8 +1786,8 @@
           mpRows.innerHTML = '<tr><td colspan="3">No pudimos consultar las cuotas en este momento.</td></tr>';
         });
       let installmentsPinned=false;
-      let installmentsHovering=false;
       let installmentsClickClosed=false;
+      const desktopInstallments=()=>window.matchMedia("(min-width: 701px)").matches;
       const setInstallmentsOpen=open=>{
         installmentsToggle.setAttribute("aria-expanded",String(open));
         installmentsContent.hidden=!open;
@@ -1795,25 +1795,30 @@
         if(open){
           details.dataset.installmentsBaseHeight=String(details.offsetHeight);
           requestAnimationFrame(()=>{
-            details.style.height=`${Number(details.dataset.installmentsBaseHeight) + installmentsContent.scrollHeight}px`;
+            if(installmentsToggle.getAttribute("aria-expanded")==="true"){
+              details.style.height=`${Number(details.dataset.installmentsBaseHeight) + installmentsContent.scrollHeight}px`;
+            }
           });
         }else{
           details.style.height="";
           delete details.dataset.installmentsBaseHeight;
         }
       };
-      installments.addEventListener("pointerenter",()=>{
-        if(window.matchMedia("(min-width: 701px)").matches){
-          installmentsHovering=true;
+      const closeInstallmentsOnLeave=()=>{
+        if(desktopInstallments()&&!installmentsPinned){
           installmentsClickClosed=false;
-          if(!installmentsPinned)setInstallmentsOpen(true);
+          setInstallmentsOpen(false);
+        }
+      };
+      // En escritorio, el hover sobre la barra de título abre el panel.
+      installmentsToggle.addEventListener("pointerenter",()=>{
+        if(desktopInstallments()&&!installmentsPinned&&!installmentsClickClosed){
+          setInstallmentsOpen(true);
         }
       });
-      installments.addEventListener("pointerleave",()=>{
-        installmentsHovering=false;
-        installmentsClickClosed=false;
-        if(window.matchMedia("(min-width: 701px)").matches&&!installmentsPinned)setInstallmentsOpen(false);
-      });
+      // Salir de la barra o de todo el recuadro cierra el panel abierto por hover.
+      installmentsToggle.addEventListener("pointerleave",closeInstallmentsOnLeave);
+      installments.addEventListener("pointerleave",closeInstallmentsOnLeave);
       installmentsToggle.addEventListener("click",()=>{
         const isOpen=installmentsToggle.getAttribute("aria-expanded")==="true";
         if(isOpen){
