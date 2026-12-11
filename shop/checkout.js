@@ -434,7 +434,8 @@
 
     try {
       const response = await fetch(
-        API_URL + "/shipping/options?postal_code=" + encodeURIComponent(postalCode),
+        API_URL + "/shipping/options?postal_code=" + encodeURIComponent(postalCode) +
+          "&value=" + encodeURIComponent(String(Math.max(0, Math.round(subtotal - getCouponDiscount())))),
         { method: "GET", cache: "no-store" }
       );
       const data = await readResponse(response);
