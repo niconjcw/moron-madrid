@@ -77,7 +77,7 @@ quoteForm.addEventListener("submit",async event=>{
   try{
     const postalCode=document.getElementById("postal-code").value.trim();
     const value=Number(document.getElementById("declared-value").value);
-    if(!/^\\d{4}$/.test(postalCode))throw new Error("Ingresá un código postal argentino de 4 dígitos.");
+    if(!/^[0-9]{4}$/.test(postalCode))throw new Error("Ingresá un código postal argentino de 4 dígitos.");
     if(!Number.isSafeInteger(value)||value<0)throw new Error("Ingresá un valor declarado válido.");
     const response=await fetch(API+"/shipping/options?postal_code="+encodeURIComponent(postalCode)+"&value="+encodeURIComponent(value));
     const data=await response.json();
