@@ -411,6 +411,10 @@
         font: inherit;
       }
 
+      .mm-cart-summary-row[hidden] {
+        display: none !important;
+      }
+
       .mm-cart-summary-row {
         display: flex;
         justify-content: space-between;
@@ -441,10 +445,15 @@
       .mm-cart-transfer-option input {
         appearance: none;
         -webkit-appearance: none;
+        display: block;
         flex: 0 0 14px;
         width: 14px !important;
+        min-width: 14px !important;
+        max-width: 14px !important;
         height: 14px !important;
         min-height: 14px !important;
+        max-height: 14px !important;
+        aspect-ratio: 1 / 1;
         margin: 0;
         padding: 0;
         border: 1px solid #000;
