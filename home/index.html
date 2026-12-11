@@ -397,7 +397,6 @@
         justify-content: center;
         text-align: center;
       }
-
       .about p {
         max-width: 1200px;
         font-size: .7rem;
@@ -797,8 +796,7 @@
     .contact .footer-column:last-child {
       align-items: flex-end;
     }
-    .contact .footer-heart {
-      display: block;
+    .contact .footer-heart {      display: block;
       width: 90px;
     }
     .contact .footer-heart img {
@@ -1198,8 +1196,8 @@
         if (target === "#nosotros" || target === "#contacto") return;
         history.replaceState(null, "", target);
       }));
-
-      setFilter("todos");
+      const initialCategory = location.hash === "#estudio" ? "estudio" : location.hash === "#coleccion" ? "coleccion" : "todos";
+      setFilter(initialCategory);
 
       /* Las imágenes administradas reemplazan la grilla estática cuando hay contenido en el Admin. */
       fetch("https://moron-madrid-api.moronmadrid.workers.dev/portfolio")
