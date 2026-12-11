@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prueba E-Pick · Morón Madrid</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:32px 20px;background:#f5f5f5;color:#171717;font:14px Arial,sans-serif}main{max-width:520px;margin:8vh auto}h1{font-size:22px;font-weight:500;margin:0 0 8px}p{color:#666;line-height:1.5}form{margin-top:28px}input,button{width:100%;padding:13px;border:1px solid #171717;background:transparent;font:inherit;margin-top:10px}button{background:#171717;color:#fff;cursor:pointer}button:disabled{opacity:.5}#result{margin-top:22px;white-space:pre-wrap;line-height:1.6}small{color:#777}
+*{box-sizing:border-box}body{margin:0;padding:32px 20px;background:#f5f5f5;color:#171717;font:14px Arial,sans-serif}main{max-width:520px;margin:8vh auto}h1{font-size:22px;font-weight:500;margin:0 0 8px}h2{font-size:17px;font-weight:500;margin:0 0 8px}p{color:#666;line-height:1.5}form{margin-top:22px}input,button{width:100%;padding:13px;border:1px solid #171717;background:transparent;font:inherit;margin-top:10px}button{background:#171717;color:#fff;cursor:pointer}button:disabled{opacity:.5}#result,#quote-result{margin-top:22px;white-space:pre-wrap;line-height:1.6}small{color:#777}section{margin-top:30px;padding-top:22px;border-top:1px solid #aaa}
 </style>
 </head>
 <body>
@@ -18,8 +18,8 @@
 <button id="login-button" type="submit">Iniciar prueba</button>
 </form>
 <div id="result" role="status" aria-live="polite"></div>
-<section id="quote-section" hidden style="margin-top:30px;padding-top:22px;border-top:1px solid #aaa">
-<h2 style="font-size:17px;font-weight:500">Probar cotización de envío</h2>
+<section id="quote-section" hidden>
+<h2>Probar cotización de envío</h2>
 <p>Consulta el cotizador real de E-Pick en el ambiente de desarrollo. No crea órdenes ni genera etiquetas.</p>
 <form id="quote-form">
 <label for="postal-code">Código postal de destino</label>
@@ -28,7 +28,7 @@
 <input id="declared-value" type="number" min="0" step="1" value="100000" required>
 <button id="quote-button" type="submit">Cotizar envío</button>
 </form>
-<div id="quote-result" role="status" aria-live="polite" style="margin-top:18px;line-height:1.6"></div>
+<div id="quote-result" role="status" aria-live="polite"></div>
 </section>
 <small>Esta pantalla no guarda la contraseña ni muestra el token de sesión. La cotización no crea ni cobra envíos.</small>
 </main>
@@ -41,10 +41,12 @@ const quoteSection=document.getElementById("quote-section");
 const quoteForm=document.getElementById("quote-form");
 const quoteButton=document.getElementById("quote-button");
 const quoteResult=document.getElementById("quote-result");
+
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   button.disabled=true;
   result.textContent="Iniciando sesión en el Worker de pruebas…";
+  quoteSection.hidden=true;
   try{
     const login=await fetch(API+"/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
     const loginData=await login.json();
@@ -67,9 +69,7 @@ form.addEventListener("submit",async event=>{
     button.disabled=false;
   }
 });
-</script>
-</body>
-</html>
+
 quoteForm.addEventListener("submit",async event=>{
   event.preventDefault();
   quoteButton.disabled=true;
@@ -95,3 +95,6 @@ quoteForm.addEventListener("submit",async event=>{
     quoteButton.disabled=false;
   }
 });
+</script>
+</body>
+</html>
