@@ -104,10 +104,17 @@
     )?.value;
   }
 
+  function getSelectedShippingCost() {
+    const selected = document.querySelector('input[name="shipping_method"]:checked');
+    if (!selected || selected.value !== "epick" || selected.disabled) return 0;
+    const cost = Number(selected.dataset.shippingCost);
+    return Number.isSafeInteger(cost) && cost >= 0 ? cost : 0;
+  }
+
   function getEstimatedTransferTotal() {
     return Math.max(
       0,
-      subtotal - getCouponDiscount() - getTransferDiscount()
+      subtotal - getCouponDiscount() - getTransferDiscount() + getSelectedShippingCost()
     );
   }
 
@@ -216,6 +223,8 @@
 
     const transferRow = getElement("checkout-transfer-row");
     const transferAmount = getElement("checkout-transfer-discount");
+    const shippingRow = getElement("checkout-shipping-row");
+    const shippingAmount = getElement("checkout-shipping-cost");
 
     const totalElement = getElement("checkout-total");
 
@@ -252,14 +261,19 @@
         "− " + formatPrice(transferDiscount);
     }
 
+    /* COSTO DE ENVÍO */
+
+    const shippingCost = getSelectedShippingCost();
+    if (shippingRow && shippingAmount) {
+      setRowVisibility(shippingRow, shippingCost > 0);
+      shippingAmount.textContent = formatPrice(shippingCost);
+    }
+
     /* TOTAL */
 
     if (totalElement) {
       totalElement.textContent = formatPrice(
-        Math.max(
-          0,
-          subtotal - couponDiscount - transferDiscount
-        )
+        Math.max(0, subtotal - couponDiscount - transferDiscount + shippingCost)
       );
     }
 
@@ -420,6 +434,17 @@
     if (postalCode.length < 4) {
       container.hidden = true;
       if (hint) hint.hidden = false;
+      const epickInput = container.querySelector('input[name="shipping_method"][value="epick"]');
+      if (epickInput) {
+        epickInput.disabled = true;
+        epickInput.dataset.shippingCost = "";
+        if (epickInput.checked) {
+          epickInput.checked = false;
+          const fallback = document.querySelector('input[name="shipping_method"][value="coordinar"]');
+          if (fallback) fallback.checked = true;
+        }
+      }
+      renderSummary();
       return;
     }
 
@@ -428,9 +453,16 @@
     if (hint) hint.hidden = true;
 
     container.querySelectorAll("[data-shipping-provider]").forEach(card => {
+      const input = card.querySelector('input[type="radio"]');
       const message = card.querySelector(".shipping-option-message");
+      if (input) {
+        input.disabled = true;
+        input.dataset.shippingCost = "";
+      }
+      card.classList.add("disabled");
       if (message) message.textContent = "consultando disponibilidad...";
     });
+    renderSummary();
 
     try {
       const response = await fetch(
@@ -468,7 +500,17 @@
   }
 
   function scheduleShippingLookup() {
-    shippingLookupValue = String(getElement("postal_code")?.value || "").trim();
+    const nextPostalCode = String(getElement("postal_code")?.value || "").trim();
+    if (nextPostalCode !== shippingLookupValue) {
+      const selectedEpick = document.querySelector('input[name="shipping_method"][value="epick"]');
+      if (selectedEpick?.checked) {
+        selectedEpick.checked = false;
+        const fallback = document.querySelector('input[name="shipping_method"][value="coordinar"]');
+        if (fallback) fallback.checked = true;
+      }
+      renderSummary();
+    }
+    shippingLookupValue = nextPostalCode;
     clearTimeout(shippingLookupTimer);
     shippingLookupTimer = setTimeout(loadShippingOptions, 350);
   }
@@ -969,6 +1011,12 @@
       'input[name="payment_method"]'
     ).forEach(input => {
       input.addEventListener("change", updatePaymentDisplay);
+    });
+
+    document.querySelectorAll(
+      'input[name="shipping_method"]'
+    ).forEach(input => {
+      input.addEventListener("change", renderSummary);
     });
 
     getElement("checkout-form")
