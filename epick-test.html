@@ -18,13 +18,29 @@
 <button id="login-button" type="submit">Iniciar prueba</button>
 </form>
 <div id="result" role="status" aria-live="polite"></div>
-<small>Esta pantalla no guarda la contraseña ni muestra el token de sesión.</small>
+<section id="quote-section" hidden style="margin-top:30px;padding-top:22px;border-top:1px solid #aaa">
+<h2 style="font-size:17px;font-weight:500">Probar cotización de envío</h2>
+<p>Consulta el cotizador real de E-Pick en el ambiente de desarrollo. No crea órdenes ni genera etiquetas.</p>
+<form id="quote-form">
+<label for="postal-code">Código postal de destino</label>
+<input id="postal-code" inputmode="numeric" autocomplete="postal-code" maxlength="4" pattern="[0-9]{4}" placeholder="Ej. 1708" required>
+<label for="declared-value">Valor declarado de los productos ($)</label>
+<input id="declared-value" type="number" min="0" step="1" value="100000" required>
+<button id="quote-button" type="submit">Cotizar envío</button>
+</form>
+<div id="quote-result" role="status" aria-live="polite" style="margin-top:18px;line-height:1.6"></div>
+</section>
+<small>Esta pantalla no guarda la contraseña ni muestra el token de sesión. La cotización no crea ni cobra envíos.</small>
 </main>
 <script>
 const API="https://moron-madrid-epick-test.moronmadrid.workers.dev";
 const form=document.getElementById("login-form");
 const button=document.getElementById("login-button");
 const result=document.getElementById("result");
+const quoteSection=document.getElementById("quote-section");
+const quoteForm=document.getElementById("quote-form");
+const quoteButton=document.getElementById("quote-button");
+const quoteResult=document.getElementById("quote-result");
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   button.disabled=true;
@@ -43,6 +59,7 @@ form.addEventListener("submit",async event=>{
     const test=await testResponse.json();
     if(!testResponse.ok||!test.ok)throw new Error(test.error||"E-Pick rechazó la autenticación.");
     result.textContent="¡Conexión con E-Pick exitosa!\nCuenta: "+(test.name||"verificada")+"\nCustomer ID: "+(test.customer_id||"recibido")+"\nToken: validado y descartado de forma segura.";
+    quoteSection.hidden=false;
   }catch(error){
     result.textContent="No se pudo completar la prueba.\n"+error.message;
   }finally{
@@ -53,3 +70,28 @@ form.addEventListener("submit",async event=>{
 </script>
 </body>
 </html>
+quoteForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  quoteButton.disabled=true;
+  quoteResult.textContent="Consultando tarifa…";
+  try{
+    const postalCode=document.getElementById("postal-code").value.trim();
+    const value=Number(document.getElementById("declared-value").value);
+    if(!/^\\d{4}$/.test(postalCode))throw new Error("Ingresá un código postal argentino de 4 dígitos.");
+    if(!Number.isSafeInteger(value)||value<0)throw new Error("Ingresá un valor declarado válido.");
+    const response=await fetch(API+"/shipping/options?postal_code="+encodeURIComponent(postalCode)+"&value="+encodeURIComponent(value));
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo cotizar.");
+    const option=(data.options||[]).find(item=>item.id==="epick");
+    if(!option)throw new Error("El Worker no devolvió una opción de E-Pick.");
+    if(!option.available){
+      quoteResult.textContent="E-Pick no disponible. "+(option.message||option.quote_status||"Sin detalle.");
+      return;
+    }
+    quoteResult.textContent="Cotización recibida\nPrecio: $"+Number(option.price).toLocaleString("es-AR")+"\nEntrega estimada: "+(option.eta||"No informada")+"\nServicio: "+(option.service||"E-Pick")+"\nPaquete: "+(option.package||"Definido por E-Pick")+"\nValor declarado: $"+Number(option.declared_value).toLocaleString("es-AR");
+  }catch(error){
+    quoteResult.textContent="No se pudo cotizar.\n"+error.message;
+  }finally{
+    quoteButton.disabled=false;
+  }
+});
