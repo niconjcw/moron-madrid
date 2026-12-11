@@ -878,6 +878,43 @@
     .portfolio-grid .portfolio-item:nth-child(4n+4),.portfolio-grid .item:nth-child(4n+4){grid-column:3 / 13!important}
     @media(max-width:700px){.portfolio-grid{grid-template-columns:repeat(8,minmax(0,1fr));padding:20px 10px 55px}.portfolio-grid .portfolio-item,.portfolio-grid .item{grid-column:1 / 8!important;grid-template-columns:minmax(0,7fr) minmax(58px,3fr);gap:8px}.portfolio-grid .portfolio-item:nth-child(even),.portfolio-grid .item:nth-child(even){grid-column:2 / 9!important;grid-template-columns:minmax(58px,3fr) minmax(0,7fr);margin-top:-1px!important}.portfolio-grid .portfolio-item:nth-child(even) img,.portfolio-grid .item:nth-child(even) img{grid-column:2}.portfolio-grid .portfolio-item:nth-child(even) .caption,.portfolio-grid .item:nth-child(even) .caption{grid-column:1;align-self:end}.portfolio-grid .portfolio-item:nth-child(4n+3),.portfolio-grid .item:nth-child(4n+3){grid-column:1 / 8!important}.portfolio-grid .portfolio-item:nth-child(4n+4),.portfolio-grid .item:nth-child(4n+4){grid-column:2 / 9!important}.portfolio-grid .portfolio-item img,.portfolio-grid .item img{aspect-ratio:4/5}}
     @media(prefers-reduced-motion:reduce){.portfolio-grid *{transition:none!important;scroll-behavior:auto!important}}
+  
+    /* GRILLA A SANGRE: CADA IMAGEN VA DEL BORDE AL CENTRO */
+    .portfolio-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      column-gap: 0 !important;
+      row-gap: 24px;
+    }
+    .portfolio-grid > .portfolio-item {
+      grid-column: auto !important;
+      width: 100%;
+      margin: 0 0 70px !important;
+      overflow: visible;
+    }
+    .portfolio-grid > .portfolio-item:nth-child(odd) {
+      grid-column: 1 !important;
+      justify-self: start;
+    }
+    .portfolio-grid > .portfolio-item:nth-child(even) {
+      grid-column: 2 !important;
+      justify-self: end;
+    }
+    .portfolio-item img,
+    .portfolio-item:hover img {
+      transform: none !important;
+      transition: none !important;
+    }
+    @media (max-width: 700px) {
+      .portfolio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        column-gap: 0 !important;
+        row-gap: 14px;
+      }
+      .portfolio-grid > .portfolio-item {
+        margin-bottom: 48px !important;
+      }
+    }
+
   </style>
 </head>
 
