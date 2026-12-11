@@ -1001,6 +1001,68 @@
       }
     }
 
+
+    /* AJUSTE: cada fila ocupa el ancho completo; la foto llega exactamente al centro */
+    #portfolioGrid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      width: 100% !important;
+      max-width: none !important;
+      gap: 0 !important;
+      padding: 0 !important;
+    }
+    #portfolioGrid > article.portfolio-item {
+      grid-column: 1 / -1 !important;
+      justify-self: stretch !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 0 !important;
+    }
+    #portfolioGrid > article.portfolio-item > img,
+    #portfolioGrid > article.portfolio-item > a.portfolio-link > img {
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      height: auto !important;
+      grid-row: 1 !important;
+      grid-column: 1 !important;
+      object-fit: contain !important;
+      margin: 0 !important;
+    }
+    #portfolioGrid > article.portfolio-item > a.portfolio-link {
+      display: contents !important;
+    }
+    #portfolioGrid > article.portfolio-item > .caption,
+    #portfolioGrid > article.portfolio-item > a.portfolio-link > .caption {
+      grid-row: 1 !important;
+      grid-column: 2 !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      align-self: start !important;
+      justify-self: stretch !important;
+      text-align: left !important;
+    }
+    #portfolioGrid > article.portfolio-item.is-even > img,
+    #portfolioGrid > article.portfolio-item.is-even > a.portfolio-link > img {
+      grid-column: 2 !important;
+    }
+    #portfolioGrid > article.portfolio-item.is-even > .caption,
+    #portfolioGrid > article.portfolio-item.is-even > a.portfolio-link > .caption {
+      grid-column: 1 !important;
+      align-self: end !important;
+      text-align: right !important;
+    }
+    #portfolioGrid > article.portfolio-item[hidden] {
+      display: none !important;
+    }
+
     /* EL PORTFOLIO ARRANCA INMEDIATAMENTE DEBAJO DEL HEADER */
     .portfolio {
       padding-top: 0 !important;
