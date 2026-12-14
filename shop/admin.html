@@ -4497,47 +4497,7 @@ shipping_label_url:labelURL.value.trim()
 },save));
 edit.append(statusLabel,detailStatus,trackingLabel,tracking,labelLabel,labelURL,save);
 
-if(order.shipping_method==="epick" && order.payment_status==="paid" && !order.archived_at){
-  const epickCreate=document.createElement("button");
-  epickCreate.type="button";
-  epickCreate.className="secondary";
-  epickCreate.textContent="Crear envío E-Pick (pruebas)";
-  const epickFeedback=document.createElement("p");
-  epickFeedback.className="hint";
-  epickFeedback.setAttribute("role","status");
-  epickCreate.addEventListener("click",async()=>{
-    if(!confirm("¿Crear el envío de prueba en E-Pick para este pedido? Esta acción genera una orden de envío y no debe repetirse."))return;
-    epickCreate.disabled=true;
-    epickCreate.textContent="Creando envío...";
-    epickFeedback.textContent="Conectando con E-Pick de pruebas...";
-    try{
-      const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/create",{
-        method:"POST",
-        headers:{Authorization:"Bearer "+token()}
-      });
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"No se pudo crear el envío.");
-      epickFeedback.textContent="Envío creado: "+(data.epick_id||"")+". El flete se abona por separado.";
-      if(data.cho_url){
-        const payLink=document.createElement("a");
-        payLink.href=data.cho_url;
-        payLink.target="_blank";
-        payLink.rel="noopener noreferrer";
-        payLink.textContent="Abrir pago del flete en Mercado Pago";
-        epickFeedback.append(document.createTextNode(" "),payLink);
-      }else{
-        epickFeedback.append(document.createTextNode(" E-Pick no devolvió un enlace de pago."));
-      }
-      epickCreate.textContent="Envío E-Pick creado";
-    }catch(error){
-      epickFeedback.textContent=error.message;
-      epickCreate.textContent="Revisar estado de E-Pick";
-    }finally{
-      epickCreate.disabled=false;
-    }
-  });
-  edit.append(epickCreate,epickFeedback);
-}
+
 actionsColumn.append(edit);
 layout.append(infoColumn,actionsColumn);
 detail.append(layout);
