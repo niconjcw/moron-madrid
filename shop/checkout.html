@@ -782,9 +782,24 @@
 
             <div class="checkout-fields" style="margin-top:18px">
 
-              <div class="checkout-field full">
-                <label for="shipping_address">dirección de entrega *</label>
-                <input id="shipping_address" name="shipping_address" required maxlength="250" autocomplete="street-address">
+              <div class="checkout-field">
+                <label for="shipping_street">calle *</label>
+                <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1">
+              </div>
+
+              <div class="checkout-field">
+                <label for="shipping_number">altura *</label>
+                <input id="shipping_number" name="shipping_number" required maxlength="30">
+              </div>
+
+              <div class="checkout-field">
+                <label for="shipping_city">localidad *</label>
+                <input id="shipping_city" name="shipping_city" required maxlength="100" autocomplete="address-level2">
+              </div>
+
+              <div class="checkout-field">
+                <label for="shipping_province">provincia *</label>
+                <input id="shipping_province" name="shipping_province" required maxlength="100" autocomplete="address-level1">
               </div>
 
               <div class="checkout-field">
@@ -792,9 +807,9 @@
                 <input id="postal_code" name="postal_code" required maxlength="15" autocomplete="postal-code">
               </div>
 
-              <div class="checkout-field">
-                <label for="shipping_note">localidad / provincia</label>
-                <input id="shipping_note" name="shipping_note" maxlength="150" placeholder="localidad, provincia">
+              <div class="checkout-field full">
+                <label for="shipping_extra">piso / departamento / indicaciones</label>
+                <input id="shipping_extra" name="shipping_extra" maxlength="150" autocomplete="address-line2">
               </div>
 
             </div>
