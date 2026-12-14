@@ -543,9 +543,31 @@
         formData.get("customer_dni") || ""
       ).trim(),
 
-      shipping_address: String(
-        formData.get("shipping_address") || ""
+      shipping_street: String(
+        formData.get("shipping_street") || ""
       ).trim(),
+
+      shipping_number: String(
+        formData.get("shipping_number") || ""
+      ).trim(),
+
+      shipping_city: String(
+        formData.get("shipping_city") || ""
+      ).trim(),
+
+      shipping_province: String(
+        formData.get("shipping_province") || ""
+      ).trim(),
+
+      shipping_extra: String(
+        formData.get("shipping_extra") || ""
+      ).trim(),
+
+      shipping_address: [
+        String(formData.get("shipping_street") || "").trim(),
+        String(formData.get("shipping_number") || "").trim(),
+        String(formData.get("shipping_extra") || "").trim()
+      ].filter(Boolean).join(" "),
 
       postal_code: String(
         formData.get("postal_code") || ""
@@ -553,9 +575,10 @@
 
       shipping_method: shippingMethod,
 
-      shipping_note: String(
-        formData.get("shipping_note") || ""
-      ).trim(),
+      shipping_note: [
+        String(formData.get("shipping_city") || "").trim(),
+        String(formData.get("shipping_province") || "").trim()
+      ].filter(Boolean).join(", "),
 
       payment_method: paymentMethod,
 
