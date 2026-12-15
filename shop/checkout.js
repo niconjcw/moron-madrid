@@ -758,10 +758,10 @@
     const holder = paymentSettings?.transfer_holder || "";
 
     getElement("transfer-modal-alias").textContent =
-      alias || "No configurado";
+      TEST_MODE ? "simulación — no transferir" : (alias || "No configurado");
 
     getElement("transfer-modal-holder").textContent =
-      holder || "No configurado";
+      TEST_MODE ? "confirmación manual en administración" : (holder || "No configurado");
 
     getElement("transfer-modal-total").textContent =
       formatPrice(getEstimatedTransferTotal());
@@ -771,13 +771,17 @@
     const warning = getElement("transfer-modal-warning");
     const confirmButton = getElement("confirm-transfer-order");
 
-    const bankDataComplete = Boolean(alias && holder);
+    const bankDataComplete = TEST_MODE || Boolean(alias && holder);
 
     warning.hidden = bankDataComplete;
 
     if (!bankDataComplete) {
       warning.textContent =
         "Los datos bancarios todavía no están completos. Contactanos antes de realizar la transferencia.";
+    } else if (TEST_MODE) {
+      warning.hidden = false;
+      warning.textContent =
+        "Esta es una simulación. No realices ninguna transferencia; el pedido quedará pendiente para confirmarlo manualmente en administración.";
     }
 
     confirmButton.disabled = !bankDataComplete;
@@ -888,8 +892,16 @@
     getElement("transfer-success-total").textContent =
       formatPrice(order.total);
 
-    getElement("transfer-email-link").href =
-      buildTransferEmail(order);
+    if (TEST_MODE) {
+      const description = getElement("transfer-modal-success").querySelector(".checkout-modal-description");
+      if (description) description.textContent =
+        "Pedido de prueba registrado. No realices ninguna transferencia; confirmá el pago manualmente desde el panel de pedidos de prueba.";
+      getElement("transfer-modal-success").querySelector(".checkout-email-note").hidden = true;
+      getElement("transfer-email-link").hidden = true;
+    } else {
+      getElement("transfer-email-link").href =
+        buildTransferEmail(order);
+    }
 
     getElement("transfer-modal-close").hidden = true;
 
