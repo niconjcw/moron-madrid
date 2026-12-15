@@ -8,7 +8,8 @@
   const STORAGE_KEY = "mm_cart";
   const COUPON_STORAGE_KEY = "mm_cart_coupon";
   const CART_CURRENCY = "es-AR";
-  const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
+  const API_URL = "https://moron-madrid-epick-test.moronmadrid.workers.dev";
+  const IS_TEST_PREVIEW = true;
   const CHECKOUT_URL = "/shop/checkout.html";
 
   let cart = loadCart();
@@ -1054,8 +1055,15 @@
     transferDiscountElement.textContent = "− " + formatPrice(transferDiscount);
     if (transferToggle) transferToggle.checked = showTransferPrice;
 
-    couponForm.hidden = Boolean(appliedCoupon);
-    couponApplied.hidden = !appliedCoupon;
+    if (IS_TEST_PREVIEW) {
+      localStorage.removeItem(COUPON_STORAGE_KEY);
+      appliedCoupon = null;
+      couponForm.hidden = true;
+      couponApplied.hidden = true;
+    } else {
+      couponForm.hidden = Boolean(appliedCoupon);
+      couponApplied.hidden = !appliedCoupon;
+    }
 
     checkoutButton.disabled = cart.length === 0;
 
