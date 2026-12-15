@@ -21,6 +21,10 @@
   let subtotal = 0;
   let submitting = false;
   let paymentSettings = null;
+  let epickQuote = null;
+  let epickQuotePostalCode = "";
+  let epickQuoteTimer = null;
+  let epickQuoteRequest = 0;
 
   /* =========================================
      UTILIDADES
@@ -99,16 +103,179 @@
   }
 
   function getSelectedPaymentMethod() {
-    return document.querySelector(
-      'input[name="payment_method"]:checked'
-    )?.value;
+    return document.querySelector('input[name="payment_method"]:checked')?.value;
   }
 
-  function getEstimatedTransferTotal() {
-    return Math.max(
-      0,
-      subtotal - getCouponDiscount() - getTransferDiscount()
-    );
+  function getSelectedShippingMethod() {
+    return document.querySelector(
+      'input[name="shipping_method"]:checked'
+    )?.value || null;
+  }
+
+  function getActiveEpickShippingCost() {
+    const postalCode = String(getElement("postal_code")?.value || "").trim();
+    return getSelectedShippingMethod() === "epick" &&
+      epickQuote &&
+      epickQuotePostalCode === postalCode &&
+      epickQuote.available === true
+        ? Number(epickQuote.price) || 0
+        : 0;
+  }
+
+  function updateEpickQuoteMessage(message, type = "") {
+    const element = getElement("epick-quote-message");
+    if (!element) return;
+    element.textContent = message;
+    element.style.color = type === "error" ? "#b3261e" : "#555";
+    element.hidden = !message;
+  }
+
+  function shippingDetailsComplete() {
+    return [
+      "customer_name", "email", "phone", "shipping_street",
+      "shipping_number", "shipping_city", "shipping_province", "postal_code"
+    ].every(id => String(getElement(id)?.value || "").trim());
+  }
+
+  function renderShippingOptions(options = []) {
+    const container = getElement("shipping-options");
+    if (!container) return;
+    container.replaceChildren();
+
+    const epick = options.find(option => option.id === "epick");
+    const correo = options.find(option => option.id === "correo_argentino");
+
+    if (epick && epick.available === true && Number.isFinite(Number(epick.price))) {
+      const label = document.createElement("label");
+      label.className = "checkout-option";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "shipping_method";
+      radio.value = "epick";
+
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = "e-pick · " + formatPrice(epick.price);
+      const description = document.createElement("small");
+      description.textContent = (epick.eta ? "entrega estimada: " + epick.eta + ". " : "") +
+        "el costo se suma al total de la compra.";
+      details.append(title, description);
+      label.append(radio, details);
+      container.appendChild(label);
+    } else if (epick) {
+      const unavailable = document.createElement("div");
+      unavailable.className = "checkout-option disabled";
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = "e-pick";
+      const description = document.createElement("small");
+      description.textContent = epick.message || "sin tarifa disponible para este código postal.";
+      details.append(title, description);
+      unavailable.appendChild(details);
+      container.appendChild(unavailable);
+    }
+
+    if (correo && correo.available !== true) {
+      const unavailable = document.createElement("div");
+      unavailable.className = "checkout-option disabled";
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = "correo argentino";
+      const description = document.createElement("small");
+      description.textContent = correo.message || "cotización automática todavía no disponible.";
+      details.append(title, description);
+      unavailable.appendChild(details);
+      container.appendChild(unavailable);
+    } else if (correo && correo.available === true && Number.isFinite(Number(correo.price))) {
+      const label = document.createElement("label");
+      label.className = "checkout-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "shipping_method";
+      radio.value = "correo_argentino";
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = "correo argentino · " + formatPrice(correo.price);
+      const description = document.createElement("small");
+      description.textContent = correo.eta ? "entrega estimada: " + correo.eta : "el costo se suma al total de la compra.";
+      details.append(title, description);
+      label.append(radio, details);
+      container.appendChild(label);
+    }
+
+    const coordinateLabel = document.createElement("label");
+    coordinateLabel.className = "checkout-option";
+    const coordinateRadio = document.createElement("input");
+    coordinateRadio.type = "radio";
+    coordinateRadio.name = "shipping_method";
+    coordinateRadio.value = "coordinar";
+    coordinateRadio.checked = true;
+    const coordinateDetails = document.createElement("span");
+    const coordinateTitle = document.createElement("strong");
+    coordinateTitle.textContent = "envío a coordinar";
+    const coordinateDescription = document.createElement("small");
+    coordinateDescription.textContent = "coordinaremos el envío después de confirmar la compra. El costo se abona por separado.";
+    coordinateDetails.append(coordinateTitle, coordinateDescription);
+    coordinateLabel.append(coordinateRadio, coordinateDetails);
+    container.appendChild(coordinateLabel);
+  }
+
+  async function requestEpickQuote() {
+    const requestId = ++epickQuoteRequest;
+    const postalCode = String(getElement("postal_code")?.value || "").trim();
+    epickQuote = null;
+    epickQuotePostalCode = "";
+    epickQuoteError = "";
+    renderShippingOptions([]);
+    renderSummary();
+
+    if (!shippingDetailsComplete()) {
+      updateEpickQuoteMessage("Completá nombre, email, teléfono, dirección, código postal y localidad/provincia para consultar las tarifas.");
+      return;
+    }
+
+    if (!/^\d{4}$/.test(postalCode)) {
+      updateEpickQuoteMessage("Ingresá un código postal argentino de 4 dígitos para consultar las tarifas.", "error");
+      return;
+    }
+
+    updateEpickQuoteMessage("consultando opciones de envío…");
+
+    const declaredValue = Math.max(0, subtotal - getCouponDiscount());
+    try {
+      const response = await fetch(
+        `${API_URL}/shipping/options?postal_code=${encodeURIComponent(postalCode)}&value=${encodeURIComponent(declaredValue)}`,
+        { method: "GET", cache: "no-store" }
+      );
+      const data = await readResponse(response);
+      if (requestId !== epickQuoteRequest) return;
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar las tarifas.");
+
+      const options = Array.isArray(data.options) ? data.options : [];
+      if (!options.length) throw new Error("No hay opciones de envío disponibles para ese código postal.");
+
+      epickQuote = options.find(item =>
+        item.id === "epick" &&
+        item.available === true &&
+        Number.isFinite(Number(item.price))
+      ) || null;
+      epickQuotePostalCode = epickQuote ? postalCode : "";
+      renderShippingOptions(options);
+      updateEpickQuoteMessage("Estas son las opciones disponibles para tu dirección. Elegí una para actualizar el total.");
+    } catch (error) {
+      if (requestId !== epickQuoteRequest) return;
+      epickQuoteError = error.message;
+      updateEpickQuoteMessage(error.message, "error");
+      renderShippingOptions([]);
+    }
+
+    renderSummary();
+  }
+
+  function scheduleEpickQuote() {
+    clearTimeout(epickQuoteTimer);
+    epickQuoteTimer = setTimeout(requestEpickQuote, 500);
   }
 
   /* =========================================
@@ -218,8 +385,11 @@
     const transferAmount = getElement("checkout-transfer-discount");
 
     const totalElement = getElement("checkout-total");
+    const shippingRow = getElement("checkout-shipping-row");
+    const shippingAmount = getElement("checkout-shipping-cost");
 
     const method = getSelectedPaymentMethod();
+    const selectedShippingMethod = getSelectedShippingMethod();
     const isTransfer = method === "transferencia";
 
     const couponDiscount = getCouponDiscount();
@@ -252,13 +422,21 @@
         "− " + formatPrice(transferDiscount);
     }
 
-    /* TOTAL */
+    /* ENVÍO E-PICK */
+    const activeShippingCost = getActiveEpickShippingCost();
+    if (shippingRow && shippingAmount) {
+      const currentPostalCode = String(getElement("postal_code")?.value || "").trim();
+      const showShipping = selectedShippingMethod === "epick" && Boolean(epickQuote && epickQuotePostalCode === currentPostalCode);
+      setRowVisibility(shippingRow, showShipping);
+      shippingAmount.textContent = formatPrice(activeShippingCost);
+    }
 
+    /* TOTAL */
     if (totalElement) {
       totalElement.textContent = formatPrice(
         Math.max(
           0,
-          subtotal - couponDiscount - transferDiscount
+          subtotal - couponDiscount - transferDiscount + activeShippingCost
         )
       );
     }
@@ -410,49 +588,34 @@
   function getCheckoutData() {
     const form = getElement("checkout-form");
     const formData = new FormData(form);
-
     const shippingMethod = formData.get("shipping_method");
     const paymentMethod = formData.get("payment_method");
+    const street = String(formData.get("shipping_street") || "").trim();
+    const number = String(formData.get("shipping_number") || "").trim();
+    const city = String(formData.get("shipping_city") || "").trim();
+    const province = String(formData.get("shipping_province") || "").trim();
+    const extra = String(formData.get("shipping_extra") || "").trim();
 
     return {
-      customer_name: String(
-        formData.get("customer_name") || ""
-      ).trim(),
-
-      email: String(
-        formData.get("email") || ""
-      ).trim(),
-
-      phone: String(
-        formData.get("phone") || ""
-      ).trim(),
-
-      customer_dni: String(
-        formData.get("customer_dni") || ""
-      ).trim(),
-
-      shipping_address: String(
-        formData.get("shipping_address") || ""
-      ).trim(),
-
-      postal_code: String(
-        formData.get("postal_code") || ""
-      ).trim(),
-
+      customer_name: String(formData.get("customer_name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      customer_dni: String(formData.get("customer_dni") || "").trim(),
+      shipping_address: [street + " " + number, city, province].filter(Boolean).join(", "),
+      shipping_street: street,
+      shipping_number: number,
+      shipping_city: city,
+      shipping_province: province,
+      shipping_extra: extra,
+      postal_code: String(formData.get("postal_code") || "").trim(),
       shipping_method: shippingMethod,
-
-      shipping_note: String(
-        formData.get("shipping_note") || ""
-      ).trim(),
-
+      shipping_note: extra,
       payment_method: paymentMethod,
-
       items: cart.map(item => ({
         product_id: item.product_id,
         variant_id: item.variant_id || null,
         quantity: Number(item.quantity)
       })),
-
       discount_code: coupon?.code || null
     };
   }
@@ -496,6 +659,16 @@
 
     if (totalElement) {
       totalElement.textContent = formatPrice(order.total);
+    }
+
+    if (order.shipping_cost !== undefined) {
+      const shippingRow = getElement("checkout-shipping-row");
+      const shippingAmount = getElement("checkout-shipping-cost");
+      const isEpick = order.shipping_method === "epick";
+      if (shippingRow && shippingAmount) {
+        setRowVisibility(shippingRow, isEpick);
+        shippingAmount.textContent = formatPrice(order.shipping_cost);
+      }
     }
 
     if (order.transfer_discount !== undefined) {
@@ -780,6 +953,21 @@
       return;
     }
 
+    const selectedShippingMethod = getSelectedShippingMethod();
+    if (!selectedShippingMethod) {
+      showMessage("Completá tus datos, consultá las tarifas y elegí una opción de envío.", "error");
+      requestEpickQuote();
+      return;
+    }
+    if (selectedShippingMethod === "epick") {
+      const postalCode = String(getElement("postal_code").value || "").trim();
+      if (!epickQuote || epickQuotePostalCode !== postalCode || epickQuote.available !== true) {
+        showMessage("Necesitamos una cotización vigente de E-Pick para ese código postal.", "error");
+        requestEpickQuote();
+        return;
+      }
+    }
+
     const method = getSelectedPaymentMethod();
 
     if (
@@ -887,6 +1075,25 @@
     await validateCoupon();
 
     disableUnavailablePayments();
+
+    getElement("shipping-options").addEventListener("change", event => {
+      if (event.target.matches('input[name="shipping_method"]')) renderSummary();
+    });
+
+    [
+      "customer_name", "email", "phone", "shipping_street",
+      "shipping_number", "shipping_city", "shipping_province",
+      "shipping_extra", "postal_code"
+    ].forEach(id => {
+      getElement(id).addEventListener("input", () => {
+        epickQuoteRequest += 1;
+        epickQuote = null;
+        epickQuotePostalCode = "";
+        renderShippingOptions([]);
+        renderSummary();
+        scheduleEpickQuote();
+      });
+    });
 
     document.querySelectorAll(
       'input[name="payment_method"]'
