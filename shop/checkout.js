@@ -402,6 +402,7 @@
     const shippingAmount = getElement("checkout-shipping-cost");
 
     const method = getSelectedPaymentMethod();
+    const selectedShippingMethod = getSelectedShippingMethod();
     const isTransfer = method === "transferencia";
 
     const couponDiscount = getCouponDiscount();
@@ -438,7 +439,7 @@
     const activeShippingCost = getActiveEpickShippingCost();
     if (shippingRow && shippingAmount) {
       const currentPostalCode = String(getElement("postal_code")?.value || "").trim();
-      const showShipping = method === "epick" && Boolean(epickQuote && epickQuotePostalCode === currentPostalCode);
+      const showShipping = selectedShippingMethod === "epick" && Boolean(epickQuote && epickQuotePostalCode === currentPostalCode);
       setRowVisibility(shippingRow, showShipping);
       shippingAmount.textContent = formatPrice(activeShippingCost);
     }
