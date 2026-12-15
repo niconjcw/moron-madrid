@@ -248,7 +248,7 @@
       return;
     }
 
-    if (!/^\\d{4}$/.test(postalCode)) {
+    if (!/^\d{4}$/.test(postalCode)) {
       updateEpickQuoteMessage("Ingresá un código postal argentino de 4 dígitos para consultar las tarifas.", "error");
       return;
     }
