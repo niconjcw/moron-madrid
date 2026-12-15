@@ -461,6 +461,10 @@
   ========================================= */
 
   async function validateCoupon() {
+    localStorage.removeItem(COUPON_KEY);
+    coupon = null;
+    renderSummary();
+    return;
     const code = localStorage.getItem(COUPON_KEY);
 
     if (!code) {
@@ -613,11 +617,12 @@
       shipping_note: extra,
       payment_method: paymentMethod,
       items: cart.map(item => ({
-        product_id: item.product_id,
-        variant_id: item.variant_id || null,
-        quantity: Number(item.quantity)
+        name: item.name || item.product_name || "Producto Morón Madrid",
+        price: Number(item.price),
+        quantity: Number(item.quantity),
+        variant: item.size || item.variant_name || null
       })),
-      discount_code: coupon?.code || null
+      discount_code: null
     };
   }
 
@@ -626,7 +631,7 @@
   ========================================= */
 
   async function createOrder(orderData) {
-    const response = await fetch(`${API_URL}/checkout/create`, {
+    const response = await fetch(`${API_URL}/checkout/test-create`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -892,8 +897,8 @@
 
   async function createPayment(orderId, method) {
     const endpoints = {
-      mercadopago: "/payments/mercadopago/create",
-      uala: "/payments/uala/create"
+      mercadopago: "/payments/mercadopago/test-create",
+      uala: "/payments/uala/test-create"
     };
 
     const endpoint = endpoints[method];
