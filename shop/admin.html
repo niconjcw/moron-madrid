@@ -4453,6 +4453,82 @@ const discount=document.createElement("div");
 discount.textContent="Subtotal: $"+Number(order.subtotal||0).toLocaleString("es-AR")+" · Cupón: "+(order.discount_code||"Ninguno")+" · Descuento: $"+Number(order.discount_amount||0).toLocaleString("es-AR")+" · Descuento transferencia: $"+Number(order.transfer_discount||0).toLocaleString("es-AR");
 details.append(customer,contact,payment,shipping,address,itemsBox,discount);
 
+const epickData=shippingData.epick||{};
+if(order.shipping_method==="epick"){
+ const epickBox=document.createElement("div");
+ epickBox.style.marginTop="12px";
+ epickBox.style.paddingTop="12px";
+ epickBox.style.borderTop="1px solid #ccc";
+ const epickTitle=document.createElement("strong");
+ epickTitle.textContent="E-Pick · "+({
+  pending_epick_payment:"pendiente de pago del flete",
+  payed:"flete pagado",
+  confirmed:"retiro confirmado",
+  creating:"creando envío",
+  unknown_remote_result:"resultado por verificar en E-Pick",
+  creation_rejected:"E-Pick rechazó la creación",
+  login_error:"error de conexión con E-Pick",
+  confirm_error:"error al confirmar retiro"
+ }[epickData.status]||epickData.status||"pendiente de creación");
+ epickBox.append(epickTitle);
+ if(epickData.order_id){
+  const guide=document.createElement("div");
+  guide.textContent="Guía E-Pick: "+epickData.order_id+(epickData.physical_number?" · "+epickData.physical_number:"");
+  epickBox.append(guide);
+ }
+ if(epickData.payment_url&&epickData.status==="pending_epick_payment"){
+  const payLink=document.createElement("a");
+  payLink.href=epickData.payment_url;
+  payLink.target="_blank";
+  payLink.rel="noopener noreferrer";
+  payLink.textContent="Abrir pago del flete en E-Pick";
+  payLink.style.display="inline-block";
+  payLink.style.marginTop="8px";
+  payLink.style.color="#111";
+  payLink.style.textDecoration="underline";
+  epickBox.append(payLink);
+ }
+ if(["payed","confirmed"].includes(String(epickData.status||"").toLowerCase())){
+  const labelButton=document.createElement("button");
+  labelButton.type="button";
+  labelButton.className="secondary";
+  labelButton.textContent="Descargar etiqueta E-Pick";
+  labelButton.style.marginTop="10px";
+  labelButton.addEventListener("click",async()=>{
+   labelButton.disabled=true;
+   const oldText=labelButton.textContent;
+   labelButton.textContent="Preparando etiqueta…";
+   try{
+    const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick-label",{
+     headers:{Authorization:"Bearer "+token()}
+    });
+    if(!response.ok){
+     const data=await response.json().catch(()=>({}));
+     throw new Error(data.error||"No se pudo descargar la etiqueta.");
+    }
+    const blob=await response.blob();
+    const objectUrl=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=objectUrl;
+    link.download="moron-madrid-"+(epickData.order_id||order.id)+".pdf";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+    labelButton.textContent="Etiqueta descargada";
+   }catch(error){
+    labelButton.textContent=oldText;
+    message.textContent=error.message;
+   }finally{
+    labelButton.disabled=false;
+   }
+  });
+  epickBox.append(labelButton);
+ }
+ details.append(epickBox);
+}
+
+
 const layout=document.createElement("div");
 layout.className="order-layout";
 const infoColumn=document.createElement("div");
