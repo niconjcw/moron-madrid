@@ -1016,13 +1016,22 @@
       'input[name="shipping_method"]'
     ).forEach(input => {
       input.addEventListener("change", () => {
-        renderSummary();
-        if (getSelectedShippingMethod() === "epick") requestEpickQuote();
-        else updateEpickQuoteMessage("");
+        if (getSelectedShippingMethod() === "epick") {
+          renderSummary();
+          requestEpickQuote();
+        } else {
+          epickQuoteRequest += 1;
+          clearTimeout(epickQuoteTimer);
+          epickQuote = null;
+          epickQuotePostalCode = "";
+          updateEpickQuoteMessage("");
+          renderSummary();
+        }
       });
     });
 
     getElement("postal_code").addEventListener("input", () => {
+      epickQuoteRequest += 1;
       epickQuote = null;
       epickQuotePostalCode = "";
       renderSummary();
