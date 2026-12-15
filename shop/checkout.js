@@ -641,6 +641,8 @@
       items: cart.map(item => ({
         product_id: item.product_id,
         variant_id: item.variant_id || null,
+        name: String(item.name || "Producto de prueba"),
+        price: Number(item.price),
         quantity: Number(item.quantity)
       })),
 
@@ -653,7 +655,7 @@
   ========================================= */
 
   async function createOrder(orderData) {
-    const response = await fetch(`${API_URL}/checkout/create`, {
+    const response = await fetch(`${API_URL}/checkout/test-create`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -919,7 +921,7 @@
 
   async function createPayment(orderId, method) {
     const endpoints = {
-      mercadopago: "/payments/mercadopago/create",
+      mercadopago: "/payments/mercadopago/test-create",
       uala: "/payments/uala/create"
     };
 
@@ -998,6 +1000,11 @@
     }
 
     const method = getSelectedPaymentMethod();
+
+    if (method !== "mercadopago") {
+      showMessage("En esta prueba solo está habilitado Mercado Pago con credenciales de prueba.", "error");
+      return;
+    }
 
     if (
       method === "transferencia" &&
