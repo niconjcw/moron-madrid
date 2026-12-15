@@ -4473,6 +4473,29 @@ if(order.shipping_method==="epick"){
  }[epickData.status]||epickData.status||"pendiente de creación");
  epickBox.append(epickTitle);
  if(epickData.order_id){
+  const refreshButton=document.createElement("button");
+  refreshButton.type="button";
+  refreshButton.className="secondary";
+  refreshButton.textContent="Actualizar estado en E-Pick";
+  refreshButton.style.marginTop="10px";
+  refreshButton.addEventListener("click",async()=>{
+   refreshButton.disabled=true;
+   refreshButton.textContent="Consultando E-Pick…";
+   try{
+    const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick-refresh",{
+     method:"POST",
+     headers:{Authorization:"Bearer "+token()}
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"No se pudo consultar E-Pick.");
+    message.textContent="Estado E-Pick actualizado: "+(data.epick_status||"sin estado informado")+".";
+    await loadOrders();
+   }catch(error){
+    refreshButton.textContent="Actualizar estado en E-Pick";
+    message.textContent=error.message;
+   }finally{refreshButton.disabled=false;}
+  });
+  epickBox.append(refreshButton);
   const guide=document.createElement("div");
   guide.textContent="Guía E-Pick: "+epickData.order_id+(epickData.physical_number?" · "+epickData.physical_number:"");
   epickBox.append(guide);
