@@ -22,6 +22,7 @@
   let submitting = false;
   let paymentSettings = null;
   let epickQuote = null;
+  let epickQuoteError = "";
   let epickQuotePostalCode = "";
   let epickQuoteTimer = null;
   let epickQuoteRequest = 0;
