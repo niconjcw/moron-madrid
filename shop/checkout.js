@@ -983,9 +983,18 @@
   async function init() {
     cart = loadCart();
 
+    // Preview aislado: permite probar la cotización sin depender del carrito.
+    // Este producto ficticio solo alimenta el resumen y el valor declarado;
+    // el botón de compra permanece deshabilitado en checkout.html.
     if (!cart.length) {
-      window.location.replace("/shop/");
-      return;
+      cart = [{
+        product_id: "epick-preview-test",
+        variant_id: null,
+        name: "producto de prueba",
+        quantity: 1,
+        price: 100000,
+        image: ""
+      }];
     }
 
     renderProducts();
