@@ -796,24 +796,24 @@
                 </span>
               </label>
 
-              <label class="checkout-option">
-                <input type="radio" name="payment_method" value="uala">
+              <label class="checkout-option" hidden>
+                <input type="radio" name="payment_method" value="uala" disabled>
                 <span>
                   <strong>ualá bis</strong>
                   <small>pagá en cuotas según las opciones habilitadas.</small>
                 </span>
               </label>
 
-              <label class="checkout-option">
-                <input type="radio" name="payment_method" value="transferencia">
+              <label class="checkout-option" hidden>
+                <input type="radio" name="payment_method" value="transferencia" disabled>
                 <span>
                   <strong>transferencia bancaria</strong>
                   <small>obtené un descuento adicional sobre el importe después del cupón.</small>
                 </span>
               </label>
 
-              <label class="checkout-option">
-                <input type="radio" name="payment_method" value="acordar">
+              <label class="checkout-option" hidden>
+                <input type="radio" name="payment_method" value="acordar" disabled>
                 <span>
                   <strong>acordar pago</strong>
                   <small>esta opción es únicamente para retiro en Haedo, Buenos Aires.</small>
@@ -866,10 +866,10 @@
 
           <p class="checkout-message" id="checkout-message" aria-live="polite"></p>
 
-          <p class="checkout-transfer-note" style="margin:0 0 12px">entorno de pruebas: solo se verifica la cotización de E-Pick DEV. No se registran compras ni se inician pagos.</p>
+          <p class="checkout-transfer-note" style="margin:0 0 12px">entorno de pruebas aislado: se registra un pedido ficticio y se abre Mercado Pago únicamente con credenciales de prueba. No se descuenta stock ni se envían notificaciones. No completes ni confirmes el pago.</p>
 
-          <button class="checkout-submit" id="checkout-submit" type="submit" disabled>
-            compra deshabilitada en pruebas
+          <button class="checkout-submit" id="checkout-submit" type="submit">
+            continuar a mercado pago · prueba
           </button>
 
           <a class="checkout-back" href="/shop/">volver a la tienda</a>
