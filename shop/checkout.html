@@ -796,19 +796,19 @@
                 </span>
               </label>
 
-              <label class="checkout-option" hidden>
-                <input type="radio" name="payment_method" value="uala" disabled>
+              <label class="checkout-option">
+                <input type="radio" name="payment_method" value="uala">
                 <span>
                   <strong>ualá bis</strong>
-                  <small>pagá en cuotas según las opciones habilitadas.</small>
+                  <small>checkout de prueba con credenciales de staging.</small>
                 </span>
               </label>
 
-              <label class="checkout-option" hidden>
-                <input type="radio" name="payment_method" value="transferencia" disabled>
+              <label class="checkout-option">
+                <input type="radio" name="payment_method" value="transferencia">
                 <span>
                   <strong>transferencia bancaria</strong>
-                  <small>obtené un descuento adicional sobre el importe después del cupón.</small>
+                  <small>simulación de transferencia; se confirma manualmente en administración.</small>
                 </span>
               </label>
 
@@ -866,10 +866,10 @@
 
           <p class="checkout-message" id="checkout-message" aria-live="polite"></p>
 
-          <p class="checkout-transfer-note" style="margin:0 0 12px">entorno de pruebas aislado: se registra un pedido ficticio y se abre Mercado Pago únicamente con credenciales de prueba. No se descuenta stock ni se envían notificaciones. No completes ni confirmes el pago.</p>
+          <p class="checkout-transfer-note" style="margin:0 0 12px">entorno de pruebas aislado: Mercado Pago y Ualá usan credenciales de prueba; transferencia es simulada. No se descuenta stock ni se envían notificaciones.</p>
 
           <button class="checkout-submit" id="checkout-submit" type="submit">
-            continuar a mercado pago · prueba
+            continuar · prueba
           </button>
 
           <a class="checkout-back" href="/shop/">volver a la tienda</a>
