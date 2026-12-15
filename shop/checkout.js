@@ -11,6 +11,7 @@
   ========================================= */
 
   const API_URL = "https://moron-madrid-epick-test.moronmadrid.workers.dev";
+  const IS_TEST_PREVIEW = true;
   const CART_KEY = "mm_cart";
   const COUPON_KEY = "mm_cart_coupon";
   const CURRENCY = "es-AR";
@@ -721,15 +722,17 @@
     const confirmButton = getElement("confirm-transfer-order");
 
     const bankDataComplete = Boolean(alias && holder);
+    const canRegisterTestTransfer = IS_TEST_PREVIEW;
 
-    warning.hidden = bankDataComplete;
+    warning.hidden = bankDataComplete && !IS_TEST_PREVIEW;
 
-    if (!bankDataComplete) {
-      warning.textContent =
-        "Los datos bancarios todavía no están completos. Contactanos antes de realizar la transferencia.";
+    if (IS_TEST_PREVIEW) {
+      warning.textContent = "Modo de prueba: no hagas una transferencia real. El pedido quedará pendiente y la acreditación se simula desde el panel de pruebas.";
+    } else if (!bankDataComplete) {
+      warning.textContent = "Los datos bancarios todavía no están completos. Contactanos antes de realizar la transferencia.";
     }
 
-    confirmButton.disabled = !bankDataComplete;
+    confirmButton.disabled = !bankDataComplete && !canRegisterTestTransfer;
 
     getElement("transfer-modal-details").hidden = false;
     getElement("transfer-modal-success").hidden = true;
@@ -837,8 +840,14 @@
     getElement("transfer-success-total").textContent =
       formatPrice(order.total);
 
-    getElement("transfer-email-link").href =
-      buildTransferEmail(order);
+    const transferEmailLink = getElement("transfer-email-link");
+    if (IS_TEST_PREVIEW) {
+      transferEmailLink.href = "#";
+      transferEmailLink.textContent = "comprobante deshabilitado en pruebas";
+      transferEmailLink.addEventListener("click", event => event.preventDefault(), { once: true });
+    } else {
+      transferEmailLink.href = buildTransferEmail(order);
+    }
 
     getElement("transfer-modal-close").hidden = true;
 
