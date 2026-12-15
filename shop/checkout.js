@@ -116,10 +116,26 @@
     );
   }
 
+  const TEST_MODE = API_URL.includes("moron-madrid-epick-test");
+
   function getSelectedShippingMethod() {
     return document.querySelector(
       'input[name="shipping_method"]:checked'
     )?.value || null;
+  }
+
+  function parseShippingAddress() {
+    const address = String(getElement("shipping_address")?.value || "").trim();
+    const match = address.match(/^(.+?)\s+(\d+[A-Za-z]?(?:\s.*)?)$/);
+    const location = String(getElement("shipping_note")?.value || "");
+    const parts = location.split(",").map(value => value.trim()).filter(Boolean);
+    return {
+      street: match ? match[1].trim() : "",
+      number: match ? match[2].trim() : "",
+      city: parts.length >= 2 ? parts.slice(0, -1).join(", ") : "",
+      province: parts.length >= 2 ? parts[parts.length - 1] : "",
+      extra: ""
+    };
   }
 
   function getActiveEpickShippingCost() {
@@ -141,14 +157,14 @@
   }
 
   function shippingDetailsComplete() {
+    const recipient = parseShippingAddress();
     return [
       "customer_name",
       "email",
       "phone",
-      "shipping_address",
-      "postal_code",
-      "shipping_note"
-    ].every(id => String(getElement(id)?.value || "").trim());
+      "postal_code"
+    ].every(id => String(getElement(id)?.value || "").trim()) &&
+      Boolean(recipient.street && recipient.number && recipient.city && recipient.province);
   }
 
   function renderShippingOptions(options = []) {
@@ -636,6 +652,17 @@
         formData.get("shipping_note") || ""
       ).trim(),
 
+      ...(() => {
+        const recipient = parseShippingAddress();
+        return {
+          shipping_street: recipient.street,
+          shipping_number: recipient.number,
+          shipping_city: recipient.city,
+          shipping_province: recipient.province,
+          shipping_extra: recipient.extra
+        };
+      })(),
+
       payment_method: paymentMethod,
 
       items: cart.map(item => ({
@@ -922,7 +949,7 @@
   async function createPayment(orderId, method) {
     const endpoints = {
       mercadopago: "/payments/mercadopago/test-create",
-      uala: "/payments/uala/create"
+      uala: "/payments/uala/test-create"
     };
 
     const endpoint = endpoints[method];
@@ -1000,11 +1027,6 @@
     }
 
     const method = getSelectedPaymentMethod();
-
-    if (method !== "mercadopago") {
-      showMessage("En esta prueba solo está habilitado Mercado Pago con credenciales de prueba.", "error");
-      return;
-    }
 
     if (
       method === "transferencia" &&
