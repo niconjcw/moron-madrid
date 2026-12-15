@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Morón Madrid — Checkout de prueba</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#111;font:14px Arial,sans-serif;padding:24px}
+.wrap{max-width:980px;margin:4vh auto}.panel,.order{border:1px solid #111;padding:20px;margin:12px 0}
+h1{font-size:16px;font-weight:500;text-transform:lowercase;margin:0 0 8px}
+button,input{border:1px solid #111;border-radius:0;padding:11px;font:inherit;background:transparent}
+button{cursor:pointer;background:#111;color:#fff}button:disabled{opacity:.35;cursor:not-allowed}
+.muted{color:#666;font-size:12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:220px}.pill{border:1px solid #111;padding:4px 7px;font-size:11px;text-transform:uppercase}
+a{color:#111}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace;background:#fff;border:1px solid #111;padding:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="panel">
+<h1>morón madrid / checkout · entorno de pruebas</h1>
+<p class="muted">Pedidos aislados. Mercado Pago y Ualá se acreditan únicamente mediante notificaciones verificadas del proveedor. Transferencia permite simular acreditación desde este panel. No se modifica producción.</p>
+<form id="login" class="row">
+<input id="password" type="password" autocomplete="current-password" placeholder="Contraseña de administrador de pruebas" required>
+<button>Ingresar</button>
+</form>
+<div id="tools" class="row" hidden>
+<button id="refresh">Actualizar pedidos</button>
+<button id="logout">Cerrar sesión</button>
+</div>
+</section>
+<pre id="result">Iniciá sesión para ver los pedidos.</pre>
+<section id="orders"></section>
+</main>
+<script>
+"use strict";
+const API_URL = "https://moron-madrid-epick-test.moronmadrid.workers.dev";
+let token = "";
+const $ = id => document.getElementById(id);
+const out = $("result");
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token,
+    ...(options.headers || {})
+  };
+  const response = await fetch(API_URL + path, {...options, headers});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Error de solicitud");
+  return data;
+}
+async function loadOrders() {
+  const data = await api("/admin/epick/checkout-test-orders");
+  const container = $("orders");
+  container.innerHTML = (data.orders || []).map(order => {
+    const shipment = order.shipment_status
+      ? '<p class="muted">E-Pick: ' + esc(order.shipment_status) +
+        (order.epick_id ? ' · ID ' + esc(order.epick_id) : '') +
+        (order.shipment_error ? ' · ' + esc(order.shipment_error) : '') + '</p>'
+      : '';
+    const freightLink = order.cho_url
+      ? '<p><a href="' + esc(order.cho_url) + '" target="_blank" rel="noopener">abrir pago del flete E-Pick</a></p>'
+      : '';
+    const markPaid = order.payment_method === "transferencia" && order.payment_status === "pending"
+      ? '<button data-mark-paid="' + esc(order.id) + '">Simular acreditación de transferencia</button>'
+      : '';
+    const createShipment = order.payment_status === "paid" && !order.epick_id && !order.shipment_status
+      ? '<button data-create-shipment="' + esc(order.id) + '">Crear envío E-Pick DEV</button>'
+      : '';
+    const epickActions = order.epick_id
+      ? '<button data-tracking="' + esc(order.id) + '">Consultar tracking</button>' +
+        '<button data-confirm="' + esc(order.id) + '">Confirmar retiro</button>' +
+        '<button data-label="normal" data-id="' + esc(order.id) + '">Etiqueta A4</button>' +
+        '<button data-label="thermal" data-id="' + esc(order.id) + '">Etiqueta térmica</button>'
+      : '';
+    return '<article class="order">' +
+      '<div class="row"><strong>' + esc(order.order_number) + '</strong>' +
+      '<span class="pill">' + esc(order.payment_method) + '</span>' +
+      '<span class="pill">' + esc(order.payment_status) + '</span></div>' +
+      '<p>' + esc(order.customer_name) + ' · ' + esc(order.email) + ' · CP ' + esc(order.postal_code) + '</p>' +
+      '<p>Subtotal: $' + esc(order.subtotal) + ' · Envío: $' + esc(order.shipping_cost) + ' · Total: $' + esc(order.total) + '</p>' +
+      shipment + freightLink + '<div class="row">' + markPaid + createShipment + epickActions + '</div></article>';
+  }).join("") || '<p class="muted">Todavía no hay pedidos del checkout de prueba.</p>';
+
+  container.querySelectorAll("[data-mark-paid]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Esto solo cambia el estado en la base de pruebas; no verifica ni mueve dinero. ¿Simular acreditación?")) return;
+      button.disabled = true;
+      try {
+        await api("/admin/epick/checkout-test-orders/" + encodeURIComponent(button.dataset.markPaid) + "/mark-paid", {method:"POST", body:"{}"});
+        out.textContent = "Acreditación simulada en la base de pruebas.";
+        await loadOrders();
+      } catch (error) { out.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  });
+
+  container.querySelectorAll("[data-create-shipment]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Se creará un único envío en E-Pick DEV para un pedido marcado como pagado. El flete quedará pendiente. ¿Continuar?")) return;
+      button.disabled = true;
+      out.textContent = "Creando envío en E-Pick DEV… No cierres esta página.";
+      try {
+        const result = await api("/admin/epick/checkout-test-orders/" + encodeURIComponent(button.dataset.createShipment) + "/create", {method:"POST", body:"{}"});
+        out.textContent = "Envío creado: " + result.epick_id + " · Flete: $" + result.shipping_price + " · " + (result.cho_url || "Sin link de pago");
+        await loadOrders();
+      } catch (error) {
+        out.textContent = "No reintentes la creación sin revisar E-Pick DEV. " + error.message;
+      } finally { button.disabled = false; }
+    });
+  });
+
+  container.querySelectorAll("[data-tracking]").forEach(button => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const result = await api("/admin/epick/checkout-test-orders/" + encodeURIComponent(button.dataset.tracking) + "/tracking");
+        out.textContent = "Tracking E-Pick DEV · " + result.epick_id + "\n" + JSON.stringify(result.tracking, null, 2);
+      } catch (error) { out.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  });
+
+  container.querySelectorAll("[data-confirm]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Solo confirmar si el tracking de E-Pick ya indica que el flete está PAGADO. ¿Verificar y confirmar retiro?")) return;
+      button.disabled = true;
+      try {
+        const result = await api("/admin/epick/checkout-test-orders/" + encodeURIComponent(button.dataset.confirm) + "/confirm", {method:"POST", body:"{}"});
+        out.textContent = result.message || "Retiro confirmado.";
+        await loadOrders();
+      } catch (error) { out.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  });
+
+  container.querySelectorAll("[data-label]").forEach(button => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const response = await fetch(API_URL + "/admin/epick/checkout-test-orders/" + encodeURIComponent(button.dataset.id) + "/label?format=" + encodeURIComponent(button.dataset.label), {
+          headers: {"Authorization":"Bearer " + token}
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || "No se pudo descargar la etiqueta");
+        }
+        const blob = await response.blob();
+        const href = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = href;
+        link.download = "moron-madrid-" + button.dataset.id + "-" + button.dataset.label + ".pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(href);
+        out.textContent = "Etiqueta descargada.";
+      } catch (error) { out.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  });
+}
+$("login").addEventListener("submit", async event => {
+  event.preventDefault();
+  out.textContent = "Verificando acceso…";
+  try {
+    const response = await fetch(API_URL + "/admin/login", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({password:$("password").value})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "No se pudo iniciar sesión");
+    token = data.token;
+    $("password").value = "";
+    $("login").hidden = true;
+    $("tools").hidden = false;
+    await loadOrders();
+    out.textContent = "Sesión de pruebas iniciada.";
+  } catch (error) { out.textContent = error.message; }
+});
+$("refresh").addEventListener("click", () => loadOrders().catch(error => out.textContent = error.message));
+$("logout").addEventListener("click", async () => {
+  try { await api("/admin/logout", {method:"POST", body:"{}"}); } catch {}
+  token = "";
+  $("tools").hidden = true;
+  $("login").hidden = false;
+  $("orders").innerHTML = "";
+  out.textContent = "Sesión cerrada.";
+});
+</script>
+</body>
+</html>
