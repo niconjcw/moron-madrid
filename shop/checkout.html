@@ -764,6 +764,14 @@
               </label>
 
               <label class="checkout-option">
+                <input type="radio" name="shipping_method" value="epick">
+                <span>
+                  <strong>e-pick</strong>
+                  <small>cotización automática según tu código postal. El envío se suma al total de la compra.</small>
+                </span>
+              </label>
+
+              <label class="checkout-option">
                 <input type="radio" name="shipping_method" value="coordinar" checked>
                 <span>
                   <strong>envío a coordinar</strong>
@@ -784,6 +792,8 @@
                 <label for="postal_code">código postal *</label>
                 <input id="postal_code" name="postal_code" required maxlength="15" autocomplete="postal-code">
               </div>
+
+              <p id="epick-quote-message" class="checkout-transfer-note" hidden aria-live="polite" style="grid-column:1/-1;margin:0"></p>
 
               <div class="checkout-field">
                 <label for="shipping_note">localidad / provincia</label>
@@ -860,6 +870,11 @@
           <div class="checkout-summary-row discount" id="checkout-transfer-row" hidden>
             <span>descuento transferencia</span>
             <strong id="checkout-transfer-discount">− $ 0</strong>
+          </div>
+
+          <div class="checkout-summary-row" id="checkout-shipping-row" hidden>
+            <span>envío E-Pick</span>
+            <strong id="checkout-shipping-cost">$ 0</strong>
           </div>
 
           <div class="checkout-total">
