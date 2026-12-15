@@ -465,62 +465,6 @@
     localStorage.removeItem(COUPON_KEY);
     coupon = null;
     renderSummary();
-    return;
-    const code = localStorage.getItem(COUPON_KEY);
-
-    if (!code) {
-      coupon = null;
-      renderSummary();
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/discounts/validate`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          code,
-          items: cart.map(item => ({
-            product_id: item.product_id,
-            quantity: Number(item.quantity)
-          }))
-        })
-      });
-
-      const data = await readResponse(response);
-
-      if (!response.ok || !data.valido) {
-        localStorage.removeItem(COUPON_KEY);
-        coupon = null;
-
-        showMessage(
-          "El cupón ya no está disponible y no se aplicará a esta compra.",
-          "error"
-        );
-
-        renderSummary();
-        return;
-      }
-
-      coupon = {
-        code: data.code || code,
-        discount_amount: Number(data.discount_amount) || 0
-      };
-
-      renderCoupon();
-
-    } catch (error) {
-      coupon = null;
-
-      showMessage(
-        "No se pudo verificar el cupón. Podés continuar sin él.",
-        "error"
-      );
-
-      renderSummary();
-    }
   }
 
   /* =========================================
