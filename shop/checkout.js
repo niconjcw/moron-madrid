@@ -243,7 +243,7 @@
 
     updateEpickQuoteMessage("consultando opciones de envío…");
 
-    const declaredValue = Math.max(0, subtotal - getCouponDiscount());
+    const declaredValue = 100000;
     try {
       const response = await fetch(
         `${API_URL}/shipping/options?postal_code=${encodeURIComponent(postalCode)}&value=${encodeURIComponent(declaredValue)}`,
