@@ -254,6 +254,24 @@
 
     .checkout-option.disabled { opacity: .45; cursor: not-allowed; }
 
+    .checkout-payment-copy { min-width: 0; }
+    .checkout-payment-logos {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 5px 0;
+    }
+    .checkout-payment-logos img {
+      display: block;
+      width: auto;
+      max-width: 48px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .checkout-payment-disclaimer { white-space: normal; }
+
+
     /* RESUMEN */
 
     .checkout-summary {
@@ -748,24 +766,12 @@
             </div>
           </section>
 
-          <!-- ENVÍO -->
+          <!-- DATOS DE ENVÍO -->
 
           <section class="checkout-section">
-            <h2>envío</h2>
+            <h2>datos de envío</h2>
 
-            <p class="checkout-transfer-note" style="margin:0 0 14px">
-              completá tus datos y el domicilio de entrega para consultar las tarifas disponibles.
-            </p>
-
-            <div id="shipping-options" class="checkout-options" aria-live="polite">
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="coordinar" checked>
-                <span><strong>envío a coordinar</strong><small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small></span>
-              </label>
-            </div>
-            <p id="epick-quote-message" class="checkout-transfer-note" hidden aria-live="polite" style="margin:12px 0 0"></p>
-
-            <div class="checkout-fields" style="margin-top:18px">
+            <div class="checkout-fields">
               <div class="checkout-field">
                 <label for="shipping_street">calle *</label>
                 <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1">
@@ -791,44 +797,69 @@
                 <input id="shipping_extra" name="shipping_extra" maxlength="150">
               </div>
             </div>
+
+            <p class="checkout-transfer-note" style="margin:20px 0 14px">
+              cotizaciones disponibles para tu domicilio
+            </p>
+            <div id="shipping-options" class="checkout-options" aria-live="polite">
+              <label class="checkout-option">
+                <input type="radio" name="shipping_method" value="coordinar" checked>
+                <span><strong>envío a coordinar</strong><small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small></span>
+              </label>
+            </div>
+            <p id="epick-quote-message" class="checkout-transfer-note" hidden aria-live="polite" style="margin:12px 0 0"></p>
           </section>
 
-          <!-- MEDIOS DE PAGO -->
+          <!-- OPCIONES DE PAGO -->
 
           <section class="checkout-section">
-            <h2>medio de pago</h2>
+            <h2>opciones de pago</h2>
 
             <div class="checkout-options">
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="mercadopago" checked>
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>mercado pago</strong>
-                  <small>pagá con los medios disponibles en Mercado Pago.</small>
+                  <small>2 y 3 cuotas sin interés. Hasta 6 cuotas con interés, según tarjeta y banco.</small>
+                  <span class="checkout-payment-logos">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/visa.gif" alt="Visa">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/master.gif" alt="Mastercard">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/cabal.gif" alt="Cabal">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/amex.gif" alt="American Express">
+                  </span>
+                  <small class="checkout-payment-disclaimer"><strong>Los valores de financiación son orientativos y se calculan tomando como referencia una tarjeta. Pueden variar según la tarjeta, el banco o las actualizaciones de Mercado Pago.</strong></small>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="uala">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>ualá bis</strong>
-                  <small>pagá en cuotas según las opciones habilitadas.</small>
+                  <small>hasta 3 cuotas sin interés con tarjetas de crédito.</small>
+                  <span class="checkout-payment-logos">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/visa.gif" alt="Visa">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/master.gif" alt="Mastercard">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/amex.gif" alt="American Express">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/cabal.gif" alt="Cabal">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/naranja.gif" alt="Naranja">
+                  </span>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="transferencia">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>transferencia bancaria</strong>
-                  <small>obtené un descuento adicional sobre el importe después del cupón.</small>
+                  <small id="checkout-transfer-payment-description">descuento sobre el importe después del cupón.</small>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="acordar">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>acordar pago</strong>
-                  <small>esta opción es únicamente para retiro en Haedo, Buenos Aires.</small>
+                  <small>únicamente para retiro en Haedo, Buenos Aires.</small>
                 </span>
               </label>
 
