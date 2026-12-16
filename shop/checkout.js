@@ -26,6 +26,7 @@
   let epickQuotePostalCode = "";
   let epickQuoteTimer = null;
   let epickQuoteRequest = 0;
+  let preferredShippingMethod = "coordinar";
   let installmentsRequestId = 0;
   let installmentsLastRequestedAmount = 0;
 
@@ -156,6 +157,7 @@
       radio.type = "radio";
       radio.name = "shipping_method";
       radio.value = "epick";
+      radio.checked = preferredShippingMethod === "epick";
 
       const details = document.createElement("span");
       const title = document.createElement("strong");
@@ -213,7 +215,7 @@
     coordinateRadio.type = "radio";
     coordinateRadio.name = "shipping_method";
     coordinateRadio.value = "coordinar";
-    coordinateRadio.checked = true;
+    coordinateRadio.checked = preferredShippingMethod !== "epick";
     const coordinateDetails = document.createElement("span");
     const coordinateTitle = document.createElement("strong");
     coordinateTitle.textContent = "envío a coordinar";
@@ -1148,7 +1150,10 @@
     disableUnavailablePayments();
 
     getElement("shipping-options").addEventListener("change", event => {
-      if (event.target.matches('input[name="shipping_method"]')) renderSummary();
+      if (event.target.matches('input[name="shipping_method"]')) {
+        preferredShippingMethod = event.target.value;
+        renderSummary();
+      }
     });
 
     [
