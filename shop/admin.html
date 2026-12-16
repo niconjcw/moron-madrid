@@ -4456,6 +4456,33 @@ details.append(customer,contact,payment,shipping,address,itemsBox,discount);
 const epickData=shippingData.epick||{};
 if(order.shipping_method==="epick"){
  const epickBox=document.createElement("div");
+ if(order.payment_status==="paid"&&!epickData.order_id){
+  const createButton=document.createElement("button");
+  createButton.type="button";
+  createButton.className="secondary";
+  createButton.textContent="Generar envío en E-Pick";
+  createButton.style.marginTop="10px";
+  createButton.addEventListener("click",async()=>{
+   if(!confirm("¿Generar ahora el envío de este pedido en E-Pick? Esta acción crea una guía y no debe repetirse."))return;
+   createButton.disabled=true;
+   createButton.textContent="Generando envío…";
+   try{
+    const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick-create",{
+     method:"POST",
+     headers:{Authorization:"Bearer "+token()}
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"No se pudo generar el envío E-Pick.");
+    message.textContent="Envío E-Pick generado correctamente.";
+    await loadOrders();
+   }catch(error){
+    createButton.disabled=false;
+    createButton.textContent="Generar envío en E-Pick";
+    message.textContent=error.message;
+   }
+  });
+  epickBox.append(createButton);
+ }
  epickBox.style.marginTop="12px";
  epickBox.style.paddingTop="12px";
  epickBox.style.borderTop="1px solid #ccc";
