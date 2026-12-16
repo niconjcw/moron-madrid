@@ -4490,7 +4490,7 @@ if(order.shipping_method==="epick"){
  const epickTitle=document.createElement("strong");
  epickTitle.textContent="E-Pick · "+({
   pending_epick_payment:"pendiente de pago del flete",
-  price_mismatch:"revisar diferencia de tarifa E-Pick",
+  pickup_planned:"retiro planificado",pickup_scheduled:"retiro programado",collected:"paquete retirado",at_base:"en base E-Pick",in_delivery_service:"en distribución",transferred:"transferido",size_difference:"diferencia de dimensiones",delivery_planned:"entrega planificada",delivery_scheduled:"entrega programada",delivered:"entregado",canceled:"cancelado",pickup_exception:"retiro no realizado",delivery_exception:"entrega no realizada",
   payed:"flete pagado",
   confirmed:"retiro confirmado",
   creating:"creando envío",
@@ -4530,7 +4530,7 @@ if(order.shipping_method==="epick"){
  }
  if(epickData.status==="price_mismatch"){
   const warning=document.createElement("div");
-  warning.textContent="La tarifa final de E-Pick no coincide con la cotizada al cliente. No pagues el flete todavía: revisá la diferencia antes de continuar.";
+  warning.textContent="La tarifa final de E-Pick difiere de la cotizada al cliente. El cliente ya pagó el envío cotizado; esta diferencia queda a cargo de Morón Madrid.";
   warning.style.marginTop="8px";
   warning.style.fontWeight="600";
   epickBox.append(warning);
@@ -4540,7 +4540,7 @@ if(order.shipping_method==="epick"){
   difference.textContent="Tarifa cotizada al cliente: $"+Number(epickData.expected_shipping||0).toLocaleString("es-AR")+" · Tarifa E-Pick: $"+Number(epickData.total||0).toLocaleString("es-AR")+" · Diferencia: $"+Number(epickData.price_difference||0).toLocaleString("es-AR");
   epickBox.append(difference);
  }
- if(epickData.payment_url&&epickData.status==="pending_epick_payment"){
+ if(epickData.payment_url&&["pending_epick_payment","price_mismatch"].includes(epickData.status)){
   const payLink=document.createElement("a");
   payLink.href=epickData.payment_url;
   payLink.target="_blank";
@@ -4551,6 +4551,24 @@ if(order.shipping_method==="epick"){
   payLink.style.color="#111";
   payLink.style.textDecoration="underline";
   epickBox.append(payLink);
+ }
+ if(epickData.status==="payed"){
+  const confirmButton=document.createElement("button");
+  confirmButton.type="button";
+  confirmButton.className="secondary";
+  confirmButton.textContent="Confirmar retiro con E-Pick";
+  confirmButton.style.marginTop="10px";
+  confirmButton.addEventListener("click",async()=>{
+   if(!confirm("¿Confirmar el retiro del paquete con E-Pick? Esto habilita la coordinación de la recolección."))return;
+   confirmButton.disabled=true;confirmButton.textContent="Confirmando retiro…";
+   try{
+    const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick-confirm",{method:"POST",headers:{Authorization:"Bearer "+token()}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"No se pudo confirmar el retiro.");
+    message.textContent="Retiro confirmado con E-Pick.";await loadOrders();
+   }catch(error){message.textContent=error.message;confirmButton.disabled=false;confirmButton.textContent="Confirmar retiro con E-Pick";}
+  });
+  epickBox.append(confirmButton);
  }
  if(["payed","confirmed"].includes(String(epickData.status||"").toLowerCase())){
   const labelButton=document.createElement("button");
