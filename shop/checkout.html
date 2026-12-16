@@ -736,8 +736,8 @@
               </div>
 
               <div class="checkout-field">
-                <label for="phone">teléfono</label>
-                <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+                <label for="phone">teléfono *</label>
+                <input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel">
               </div>
 
               <div class="checkout-field full">
@@ -753,25 +753,11 @@
           <section class="checkout-section">
             <h2>envío</h2>
 
-            <div class="checkout-options">
+            <p class="checkout-transfer-note" style="margin:0 0 14px">
+              completá tus datos y la dirección de entrega. después consultaremos las opciones de envío disponibles para tu código postal.
+            </p>
 
-              <label class="checkout-option disabled">
-                <input type="radio" name="shipping_method" value="correo_argentino" disabled>
-                <span>
-                  <strong>correo argentino</strong>
-                  <small>disponibilidad y cotización próximamente.</small>
-                </span>
-              </label>
-
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="coordinar" checked>
-                <span>
-                  <strong>envío a coordinar</strong>
-                  <small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small>
-                </span>
-              </label>
-
-            </div>
+            <div id="shipping-options" class="checkout-options" aria-live="polite"></div>
 
             <div class="checkout-fields" style="margin-top:18px">
 
@@ -785,9 +771,11 @@
                 <input id="postal_code" name="postal_code" required maxlength="15" autocomplete="postal-code">
               </div>
 
+              <p id="epick-quote-message" class="checkout-transfer-note" hidden aria-live="polite" style="grid-column:1/-1;margin:0"></p>
+
               <div class="checkout-field">
-                <label for="shipping_note">localidad / provincia</label>
-                <input id="shipping_note" name="shipping_note" maxlength="150" placeholder="localidad, provincia">
+                <label for="shipping_note">localidad / provincia *</label>
+                <input id="shipping_note" name="shipping_note" required maxlength="150" placeholder="localidad, provincia">
               </div>
 
             </div>
@@ -812,7 +800,7 @@
                 <input type="radio" name="payment_method" value="uala">
                 <span>
                   <strong>ualá bis</strong>
-                  <small>pagá en cuotas según las opciones habilitadas.</small>
+                  <small>checkout de prueba con credenciales de staging.</small>
                 </span>
               </label>
 
@@ -820,12 +808,12 @@
                 <input type="radio" name="payment_method" value="transferencia">
                 <span>
                   <strong>transferencia bancaria</strong>
-                  <small>obtené un descuento adicional sobre el importe después del cupón.</small>
+                  <small>simulación de transferencia; se confirma manualmente en administración.</small>
                 </span>
               </label>
 
-              <label class="checkout-option">
-                <input type="radio" name="payment_method" value="acordar">
+              <label class="checkout-option" hidden>
+                <input type="radio" name="payment_method" value="acordar" disabled>
                 <span>
                   <strong>acordar pago</strong>
                   <small>esta opción es únicamente para retiro en Haedo, Buenos Aires.</small>
@@ -862,6 +850,11 @@
             <strong id="checkout-transfer-discount">− $ 0</strong>
           </div>
 
+          <div class="checkout-summary-row" id="checkout-shipping-row" hidden>
+            <span>envío</span>
+            <strong id="checkout-shipping-cost">$ 0</strong>
+          </div>
+
           <div class="checkout-total">
             <span>total</span>
             <strong id="checkout-total">$ 0</strong>
@@ -873,8 +866,10 @@
 
           <p class="checkout-message" id="checkout-message" aria-live="polite"></p>
 
+          <p class="checkout-transfer-note" style="margin:0 0 12px">entorno de pruebas aislado: Mercado Pago y Ualá usan credenciales de prueba; transferencia es simulada. No se descuenta stock ni se envían notificaciones.</p>
+
           <button class="checkout-submit" id="checkout-submit" type="submit">
-            confirmar compra
+            continuar · prueba
           </button>
 
           <a class="checkout-back" href="/shop/">volver a la tienda</a>
