@@ -1352,7 +1352,7 @@ document.getElementById("refresh-shipping-settings")?.addEventListener("click",l
 </script>
 <script>
 
-const API="https://moron-madrid-api.moronmadrid.workers.dev";
+const API=location.hostname.endsWith(".vercel.app")?"https://moron-madrid-epick-test.moronmadrid.workers.dev":"https://moron-madrid-api.moronmadrid.workers.dev";
 
 const loginSection=document.getElementById("login");
 const dashboard=document.getElementById("dashboard");
