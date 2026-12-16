@@ -4528,12 +4528,19 @@ if(order.shipping_method==="epick"){
   guide.textContent="Guía E-Pick: "+epickData.order_id+(epickData.physical_number?" · "+epickData.physical_number:"");
   epickBox.append(guide);
  }
+ if(epickData.status==="price_mismatch"){
+  const warning=document.createElement("div");
+  warning.textContent="La tarifa final de E-Pick no coincide con la cotizada al cliente. No pagues el flete todavía: revisá la diferencia antes de continuar.";
+  warning.style.marginTop="8px";
+  warning.style.fontWeight="600";
+  epickBox.append(warning);
+ }
  if(epickData.price_difference){
   const difference=document.createElement("div");
   difference.textContent="Tarifa cotizada al cliente: $"+Number(epickData.expected_shipping||0).toLocaleString("es-AR")+" · Tarifa E-Pick: $"+Number(epickData.total||0).toLocaleString("es-AR")+" · Diferencia: $"+Number(epickData.price_difference||0).toLocaleString("es-AR");
   epickBox.append(difference);
  }
- if(epickData.payment_url&&["pending_epick_payment","price_mismatch"].includes(epickData.status)){
+ if(epickData.payment_url&&epickData.status==="pending_epick_payment"){
   const payLink=document.createElement("a");
   payLink.href=epickData.payment_url;
   payLink.target="_blank";
