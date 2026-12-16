@@ -4528,7 +4528,7 @@ if(order.shipping_method==="epick"){
   guide.textContent="Guía E-Pick: "+epickData.order_id+(epickData.physical_number?" · "+epickData.physical_number:"");
   epickBox.append(guide);
  }
- if(epickData.status==="price_mismatch"){
+ if(Number(epickData.price_difference||0)!==0){
   const warning=document.createElement("div");
   warning.textContent="La tarifa final de E-Pick difiere de la cotizada al cliente. El cliente ya pagó el envío cotizado; esta diferencia queda a cargo de Morón Madrid.";
   warning.style.marginTop="8px";
