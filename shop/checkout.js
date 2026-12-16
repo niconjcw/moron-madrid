@@ -162,10 +162,7 @@
       if (wrapper) wrapper.hidden = pickup;
     });
     const section = getElement("shipping_street")?.closest(".checkout-section");
-    if (section) {
-      const heading = section.querySelector("h2");
-      if (heading) heading.textContent = pickup ? "datos personales para el retiro" : "datos de envío";
-    }
+    if (section) section.hidden = pickup;
   }
 
   function updateAcordarAvailability() {
