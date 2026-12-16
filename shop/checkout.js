@@ -1236,6 +1236,7 @@
         preferredShippingMethod = event.target.value;
         updateShippingFields();
         updateAcordarAvailability();
+        if (event.target.value === "retiro_haedo") updateEpickQuoteMessage("");
         renderSummary();
       }
     });
