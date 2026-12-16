@@ -26,6 +26,8 @@
   let epickQuotePostalCode = "";
   let epickQuoteTimer = null;
   let epickQuoteRequest = 0;
+  let installmentsRequestId = 0;
+  let installmentsLastRequestedAmount = 0;
 
   /* =========================================
      UTILIDADES
@@ -382,6 +384,64 @@
     renderSummary();
   }
 
+  async function requestCheckoutInstallments() {
+    const amount = Math.round(
+      Math.max(0, subtotal - getCouponDiscount() + getActiveEpickShippingCost())
+    );
+    const body = getElement("checkout-mp-installments");
+    if (!body || amount < 100 || amount === installmentsLastRequestedAmount) return;
+
+    installmentsLastRequestedAmount = amount;
+    const requestId = ++installmentsRequestId;
+    body.innerHTML = '<tr><td colspan="3">consultando financiación…</td></tr>';
+
+    try {
+      const response = await fetch(
+        `${API_URL}/payment-installments?amount=${encodeURIComponent(amount)}`,
+        { method: "GET", cache: "no-store" }
+      );
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar las cuotas.");
+      if (requestId !== installmentsRequestId) return;
+
+      const apiRows = Array.isArray(data.installments) ? data.installments : [];
+      const rows = [
+        { installments: 2, installment_amount: amount / 2, total_amount: amount, no_interest: true },
+        { installments: 3, installment_amount: amount / 3, total_amount: amount, no_interest: true },
+        ...apiRows.filter(item => Number(item.installments) === 6)
+      ];
+      body.replaceChildren();
+
+      rows.forEach(item => {
+        const labels = (item.labels || []).flatMap(label => String(label).split("|"));
+        const cft = labels.find(label => /CFT_/i.test(label)) || "CFT: —";
+        const tea = labels.find(label => /TEA_/i.test(label)) || "TEA: —";
+        const interest = item.no_interest
+          ? "sin interés"
+          : [cft.replace(/_/g, " "), tea.replace(/_/g, " ")].join(" ");
+
+        const row = document.createElement("tr");
+        const installmentsCell = document.createElement("td");
+        installmentsCell.textContent = `${item.installments}x ${formatPrice(item.installment_amount)}`;
+        const interestCell = document.createElement("td");
+        interestCell.textContent = interest;
+        const totalCell = document.createElement("td");
+        totalCell.textContent = formatPrice(item.total_amount);
+        row.append(installmentsCell, interestCell, totalCell);
+        body.appendChild(row);
+      });
+
+      if (!rows.some(item => Number(item.installments) === 6)) {
+        const row = document.createElement("tr");
+        row.innerHTML = '<td colspan="3">hasta 6 cuotas con interés, según tarjeta y banco.</td>';
+        body.appendChild(row);
+      }
+    } catch (error) {
+      if (requestId !== installmentsRequestId) return;
+      body.innerHTML = '<tr><td colspan="3">2 y 3 cuotas sin interés; hasta 6 con interés.</td></tr>';
+    }
+  }
+
   function renderCoupon() {
     renderSummary();
   }
@@ -449,6 +509,8 @@
         )
       );
     }
+
+    requestCheckoutInstallments();
 
     /* NOTA DE TRANSFERENCIA */
 
