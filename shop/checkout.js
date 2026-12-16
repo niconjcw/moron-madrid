@@ -1169,7 +1169,10 @@
     document.querySelectorAll(
       'input[name="payment_method"]'
     ).forEach(input => {
-      input.addEventListener("change", updatePaymentDisplay);
+      input.addEventListener("change", () => {
+        updatePaymentDisplay();
+        if (getSelectedShippingMethod() === "epick") requestEpickQuote();
+      });
     });
 
     getElement("checkout-form")
