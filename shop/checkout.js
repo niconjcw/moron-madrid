@@ -10,7 +10,10 @@
      CONFIGURACIÓN
   ========================================= */
 
-  const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
+  const IS_PREVIEW_HOST = location.hostname.endsWith(".vercel.app");
+  const API_URL = IS_PREVIEW_HOST
+    ? "https://moron-madrid-epick-test.moronmadrid.workers.dev"
+    : "https://moron-madrid-api.moronmadrid.workers.dev";
   const CART_KEY = "mm_cart";
   const COUPON_KEY = "mm_cart_coupon";
   const CURRENCY = "es-AR";
