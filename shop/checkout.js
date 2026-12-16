@@ -148,6 +148,7 @@
 
     const epick = options.find(option => option.id === "epick");
     const correo = options.find(option => option.id === "correo_argentino");
+    if (options.length && preferredShippingMethod === "epick" && (!epick || epick.available !== true)) preferredShippingMethod = "coordinar";
 
     if (epick && epick.available === true && Number.isFinite(Number(epick.price))) {
       const label = document.createElement("label");
