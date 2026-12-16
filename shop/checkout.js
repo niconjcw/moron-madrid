@@ -141,7 +141,52 @@
     element.hidden = !message;
   }
 
+  function isPickupSelected() {
+    return getSelectedShippingMethod() === "retiro_haedo";
+  }
+
+  function methodIsAcordar(method) {
+    return method === "acordar";
+  }
+
+  function updateShippingFields() {
+    const pickup = isPickupSelected();
+    [
+      "shipping_street", "shipping_number", "shipping_city",
+      "shipping_province", "postal_code", "shipping_extra"
+    ].forEach(id => {
+      const field = getElement(id);
+      if (!field) return;
+      field.required = !pickup && id !== "shipping_extra";
+      const wrapper = field.closest(".checkout-field");
+      if (wrapper) wrapper.hidden = pickup;
+    });
+    const section = getElement("shipping_street")?.closest(".checkout-section");
+    if (section) {
+      const heading = section.querySelector("h2");
+      if (heading) heading.textContent = pickup ? "datos personales para el retiro" : "datos de envío";
+    }
+  }
+
+  function updateAcordarAvailability() {
+    const input = document.querySelector('input[name="payment_method"][value="acordar"]');
+    if (!input) return;
+    const label = input.closest("label");
+    const available = isPickupSelected();
+    input.disabled = !available;
+    if (label) label.hidden = !available;
+    if (!available && input.checked) {
+      const alternative = document.querySelector('input[name="payment_method"][value="mercadopago"]');
+      if (alternative) alternative.checked = true;
+    }
+  }
+
   function shippingDetailsComplete() {
+    if (isPickupSelected()) {
+      return ["customer_name", "email", "phone"].every(id =>
+        String(getElement(id)?.value || "").trim()
+      );
+    }
     return [
       "customer_name", "email", "phone", "shipping_street",
       "shipping_number", "shipping_city", "shipping_province", "postal_code"
@@ -217,13 +262,29 @@
       container.appendChild(label);
     }
 
+    const pickupLabel = document.createElement("label");
+    pickupLabel.className = "checkout-option";
+    const pickupRadio = document.createElement("input");
+    pickupRadio.type = "radio";
+    pickupRadio.name = "shipping_method";
+    pickupRadio.value = "retiro_haedo";
+    pickupRadio.checked = preferredShippingMethod === "retiro_haedo";
+    const pickupDetails = document.createElement("span");
+    const pickupTitle = document.createElement("strong");
+    pickupTitle.textContent = "retiro en Haedo · sin costo";
+    const pickupDescription = document.createElement("small");
+    pickupDescription.textContent = "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.";
+    pickupDetails.append(pickupTitle, pickupDescription);
+    pickupLabel.append(pickupRadio, pickupDetails);
+    container.appendChild(pickupLabel);
+
     const coordinateLabel = document.createElement("label");
     coordinateLabel.className = "checkout-option";
     const coordinateRadio = document.createElement("input");
     coordinateRadio.type = "radio";
     coordinateRadio.name = "shipping_method";
     coordinateRadio.value = "coordinar";
-    coordinateRadio.checked = preferredShippingMethod !== "epick";
+    coordinateRadio.checked = preferredShippingMethod === "coordinar";
     const coordinateDetails = document.createElement("span");
     const coordinateTitle = document.createElement("strong");
     coordinateTitle.textContent = "envío a coordinar";
@@ -242,6 +303,11 @@
     epickQuoteError = "";
     renderShippingOptions([]);
     renderSummary();
+
+    if (isPickupSelected()) {
+      updateEpickQuoteMessage("");
+      return;
+    }
 
     if (!shippingDetailsComplete()) {
       updateEpickQuoteMessage("Completá nombre, email, teléfono, dirección, código postal y localidad/provincia para consultar las tarifas.");
@@ -1040,6 +1106,10 @@
       requestEpickQuote();
       return;
     }
+    if (methodIsAcordar(getSelectedPaymentMethod()) && selectedShippingMethod !== "retiro_haedo") {
+      showMessage("Acordar pago está disponible únicamente para retiro en Haedo.", "error");
+      return;
+    }
     if (selectedShippingMethod === "epick") {
       const postalCode = String(getElement("postal_code").value || "").trim();
       if (!epickQuote || epickQuotePostalCode !== postalCode || epickQuote.available !== true) {
@@ -1050,6 +1120,11 @@
     }
 
     const method = getSelectedPaymentMethod();
+
+    if (method === "acordar" && selectedShippingMethod !== "retiro_haedo") {
+      showMessage("Acordar pago está disponible únicamente para retiro en Haedo.", "error");
+      return;
+    }
 
     if (
       method === "transferencia" &&
@@ -1156,10 +1231,14 @@
     await validateCoupon();
 
     disableUnavailablePayments();
+    updateShippingFields();
+    updateAcordarAvailability();
 
     getElement("shipping-options").addEventListener("change", event => {
       if (event.target.matches('input[name="shipping_method"]')) {
         preferredShippingMethod = event.target.value;
+        updateShippingFields();
+        updateAcordarAvailability();
         renderSummary();
       }
     });
