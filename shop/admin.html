@@ -4429,7 +4429,8 @@ pending:"Pendiente de confirmación",paid:"Pagado",rejected:"Rechazado",cancelle
 const shipping=document.createElement("div");
 shipping.textContent="Envío: "+(order.shipping_method||"No informado");
 const shippingData=safeOrderJSON(order.shipping_data,{});
-const shippingAddress=[shippingData.address,shippingData.street,shippingData.number,shippingData.city,shippingData.province,shippingData.postal_code,order.postal_code].filter(Boolean);
+const recipient=shippingData.recipient||{};
+const shippingAddress=[shippingData.address,[recipient.street,recipient.number].filter(Boolean).join(" "),recipient.city,recipient.province,shippingData.postal_code||order.postal_code,recipient.extra].filter(Boolean);
 const address=document.createElement("div");
 address.textContent="Dirección: "+(shippingAddress.length?shippingAddress.join(", "):(order.shipping_address||"No informada"));
 const itemsBox=document.createElement("ul");
