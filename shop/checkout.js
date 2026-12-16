@@ -319,6 +319,14 @@
       transfer_alias: String(data.settings.transfer_alias || "").trim(),
       transfer_holder: String(data.settings.transfer_holder || "").trim()
     };
+
+    const transferDescription = getElement("checkout-transfer-payment-description");
+    if (transferDescription) {
+      const percent = paymentSettings.transfer_percent;
+      transferDescription.textContent = percent > 0
+        ? `descuento del ${percent}% sobre el importe después del cupón.`
+        : "descuento por transferencia sujeto a disponibilidad.";
+    }
   }
 
   /* =========================================
