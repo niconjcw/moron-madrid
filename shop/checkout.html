@@ -270,6 +270,17 @@
       object-fit: contain;
     }
     .checkout-payment-disclaimer { white-space: normal; }
+    .checkout-installments-table-wrap { width: 100%; overflow-x: auto; }
+    .checkout-installments-table { width: 100%; border-collapse: collapse; font-size: .66rem; }
+    .checkout-installments-table th,
+    .checkout-installments-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      font-weight: 400;
+    }
+    .checkout-installments-table th { color: #666; }
+
 
 
     /* RESUMEN */
@@ -834,6 +845,14 @@
                     <img src="https://www.mercadopago.com/org-img/MP3/API/logos/cabal.gif" alt="Cabal">
                     <img src="https://www.mercadopago.com/org-img/MP3/API/logos/amex.gif" alt="American Express">
                   </span>
+                  <div class="checkout-installments-table-wrap">
+                    <table class="checkout-installments-table">
+                      <thead><tr><th>cuotas</th><th>intereses</th><th>total</th></tr></thead>
+                      <tbody id="checkout-mp-installments">
+                        <tr><td colspan="3">consultando financiación…</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
                   <small class="checkout-payment-disclaimer"><strong>Los valores de financiación son orientativos y se calculan tomando como referencia una tarjeta. Pueden variar según la tarjeta, el banco o las actualizaciones de Mercado Pago.</strong></small>
                 </span>
               </label>
