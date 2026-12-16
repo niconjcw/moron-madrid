@@ -106,6 +106,13 @@
     );
   }
 
+  function getEstimatedTransferTotal() {
+    return Math.max(
+      0,
+      subtotal - getCouponDiscount() - getTransferDiscount() + getActiveEpickShippingCost()
+    );
+  }
+
   function getSelectedPaymentMethod() {
     return document.querySelector('input[name="payment_method"]:checked')?.value;
   }
