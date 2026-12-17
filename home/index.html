@@ -1111,6 +1111,14 @@
       }
     }
   </style>
+<style>
+html,body,body *{text-transform:lowercase!important}
+.contact{min-height:0!important;height:auto!important;display:block!important;padding:0!important}
+.contact .site-footer{width:100%!important;margin:0!important}
+.contact .site-footer .footer-bottom{border-top:1px solid #000}
+.about-content{max-width:1200px;margin:0 auto}
+.about-content p{margin:0 0 1em}
+</style>
 </head>
 
 <body id="inicio">
@@ -1121,7 +1129,6 @@
   <header class="home-header">
     <nav class="home-nav home-nav-left" aria-label="Navegación principal">
       <a href="#inicio" data-portfolio-filter="todos">inicio</a>
-      <a href="#coleccion" data-portfolio-filter="coleccion">colección</a>
       <a href="#estudio" data-portfolio-filter="estudio">estudio</a>
     </nav>
 
@@ -1149,7 +1156,6 @@
   <nav class="home-mobile-menu" id="homeMobileMenu" aria-label="Menú móvil" hidden>
     <button class="home-menu-close" id="homeMenuClose" type="button" aria-label="Cerrar menú">×</button>
     <a href="#inicio" data-portfolio-filter="todos">inicio</a>
-    <a href="#coleccion" data-portfolio-filter="coleccion">colección</a>
     <a href="#estudio" data-portfolio-filter="estudio">estudio</a>
     <a href="https://moronmadrid.com.ar" class="home-store-link">tienda<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEguX14GzmThK94GeMibceKA7zICqad06YxNNfXdMDJWfekWmO24pdYg9z9BdkouOws5N-Haa-0IfN-U79hTyy7-EB1WS40G4UsRYDb8xFVnx9iB5SYvx0J5BH5a5E35dx3srcSqWHckxVBJ/s1600/nuevo-2.gif" alt="" class="home-store-gif"></a>
     <a href="#nosotros">nosotros</a>
@@ -1269,63 +1275,23 @@
     <!-- ABOUT -->
 
     <section class="about" id="nosotros">
-
-      <p>
-        Somos <a href="http://instagram.com/matias.otero">Mati</a> y
-        <a href="http://instagram.com/nico.njcw">Nico</a>. Desde 2015,
-        nos dedicamos a Morón Madrid, donde diseñamos y fabricamos nuestros propios productos.<br>
-        Como estudio, también desarrollamos y producimos soluciones textiles para diversas necesidades, ya sean artísticas o funcionales, o una combinación de ambas.<br>
-        Nos enfocamos en una producción responsable, trabajando de manera artesanal en pequeñas cantidades o por encargo.<br>
-        Valoramos la colaboración entre emprendedores, promoviendo un consumo que priorice lo humano y responsable.
-      </p>
-
+      <div class="about-content">
+        <p>somos <a href="https://instagram.com/matias.otero" target="_blank" rel="noopener noreferrer">mati</a> y <a href="https://instagram.com/nico.njcw" target="_blank" rel="noopener noreferrer">nico</a>. desde 2015 llevamos adelante morón madrid, un proyecto independiente dedicado al diseño y la producción de objetos y prendas propias.</p>
+        <p>en paralelo, trabajamos desde nuestro estudio en el desarrollo y la realización de proyectos textiles para distintos ámbitos, explorando sus posibilidades estéticas y funcionales.</p>
+        <p>nos interesa trabajar a pequeña escala, cuidar los procesos y producir con criterio, prestando atención a los materiales, los tiempos y las particularidades de cada proyecto.</p>
+        <p>entendemos el diseño como un espacio de exploración y colaboración, en el que la autonomía y la libertad de trabajar de distintas maneras son parte fundamental de nuestra práctica.</p>
+      </div>
     </section>
 
     <!-- CONTACT -->
 
     <section class="contact" id="contacto">
-
-      <a href="http://instagram.com/moronmadrid">
-        <img src="https://cdn.pixabay.com/animation/2024/05/03/12/05/12-05-51-13_512.gif" style="max-width: auto; height: 70px;">
-      </a>
-
-      <a href="mailto:hola@moronmadrid.com">
-        <img src="https://mugmanfr.neocities.org/Images/Nouvelles/Email/Mailmenu.gif" style="max-width: auto; height: 50px;">
-      </a>
-
       <footer class="site-footer">
-        <div class="footer-top">
-          <div class="footer-columns">
-            <div class="footer-column">
-              <p class="footer-heading">explorar</p>
-              <a href="https://moronmadrid.com/shop/">tienda</a>
-              <a href="#coleccion">archivo</a>
-            </div>
-            <div class="footer-column">
-              <p class="footer-heading">información</p>
-              <a href="#nosotros">nosotros</a>
-              <a href="https://moronmadrid.com/shop/compras-envios.html">compras/envíos</a>
-              <a href="https://moronmadrid.com/shop/devoluciones.html">devoluciones</a>
-            </div>
-            <div class="footer-column">
-              <p class="footer-heading">contactanos</p>
-              <a href="https://www.instagram.com/moronmadrid/" target="_blank" rel="noopener noreferrer">instagram ↗</a>
-              <a href="mailto:hola@moronmadrid.com?subject=newsletter">newsletter</a>
-              <a href="mailto:hola@moronmadrid.com">contacto</a>
-            </div>
-            <div class="footer-column">
-              <a href="https://moronmadrid.com" class="footer-heart">
-                <img src="images/sticker.png" alt="morón madrid">
-              </a>
-            </div>
-          </div>
-        </div>
         <div class="footer-bottom">
           <span>© morón madrid — 2026</span>
           <time class="footer-clock" id="footer-clock">00:00:00</time>
         </div>
       </footer>
-
     </section>
 
   </main>
