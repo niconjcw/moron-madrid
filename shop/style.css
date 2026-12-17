@@ -1634,3 +1634,15 @@ textarea,
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* carrusel de banners: sin efecto hover */
+.catalog-banner{position:relative}
+.catalog-banner-track{position:relative;width:100%;overflow:hidden}
+.catalog-banner-content{display:none!important;opacity:1!important;transition:none!important}
+.catalog-banner-content.is-active{display:block!important}
+.catalog-banner-content:hover{opacity:1!important}
+.catalog-banner-arrow{position:absolute;top:50%;z-index:5;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;background:transparent;color:#000;font-size:28px;cursor:pointer}
+.catalog-banner-arrow.previous{left:12px}
+.catalog-banner-arrow.next{right:12px}
+.catalog-banner-arrow:hover{opacity:.65}
+@media(max-width:700px){.catalog-banner-arrow{width:34px;height:34px;font-size:23px}.catalog-banner-arrow.previous{left:5px}.catalog-banner-arrow.next{right:5px}}
