@@ -755,8 +755,7 @@
       saveCouponCode(appliedCoupon.code);
     }
 
-    const testMode = new URLSearchParams(window.location.search).get("epick_test") === "1" || sessionStorage.getItem("mm_epick_test") === "1";
-    window.location.href = CHECKOUT_URL + (testMode ? "?epick_test=1" : "");
+    window.location.href = CHECKOUT_URL;
   }
 
   /* =========================================
