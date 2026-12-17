@@ -529,8 +529,32 @@ async function loadStore() {
     const categoriesData = await categoriesResponse.json();
     const editorialData = editorialResponse.ok ? await editorialResponse.json() : {};
     catalogEditorial=editorialData.settings||{banner:"",sectors:[]};
+    let bannerSlides=[];
+    try{const parsed=JSON.parse(catalogEditorial.banner||"");if(Array.isArray(parsed))bannerSlides=parsed.filter(value=>typeof value==="string"&&value);else if(catalogEditorial.banner)bannerSlides=[catalogEditorial.banner];}catch{if(catalogEditorial.banner)bannerSlides=[catalogEditorial.banner];}
+    catalogEditorial.bannerSlides=bannerSlides;
+    catalogEditorial.banner=bannerSlides[0]||"";
     const banner=document.getElementById("catalog-banner");banner.replaceChildren();
-    if(catalogEditorial.banner){const content=document.createElement(catalogEditorial.banner_link?"a":"div");content.className="catalog-banner-content";if(catalogEditorial.banner_link){content.href=catalogEditorial.banner_link;content.rel="noopener";}const img=document.createElement("img");img.src=catalogEditorial.banner;img.alt=catalogEditorial.banner_text||"Morón Madrid";img.loading="eager";img.style.objectPosition=(Number(catalogEditorial.banner_position_x)||50)+"% "+(Number(catalogEditorial.banner_position_y)||50)+"%";content.append(img);if(catalogEditorial.banner_text){const label=document.createElement("span");label.className="catalog-banner-label";label.textContent=catalogEditorial.banner_text;content.append(label);}banner.append(content);banner.hidden=false;}else banner.hidden=true;
+    if(bannerSlides.length){
+      const track=document.createElement("div");track.className="catalog-banner-track";
+      const slides=bannerSlides.map((src,index)=>{
+        const content=document.createElement(catalogEditorial.banner_link?"a":"div");content.className="catalog-banner-content";content.dataset.slide=String(index);
+        if(catalogEditorial.banner_link){content.href=catalogEditorial.banner_link;content.rel="noopener";}
+        const img=document.createElement("img");img.src=src;img.alt=catalogEditorial.banner_text||"morón madrid";img.loading=index===0?"eager":"lazy";img.style.objectPosition=(Number(catalogEditorial.banner_position_x)||50)+"% "+(Number(catalogEditorial.banner_position_y)||50)+"%";content.append(img);
+        if(catalogEditorial.banner_text){const label=document.createElement("span");label.className="catalog-banner-label";label.textContent=catalogEditorial.banner_text;content.append(label);}
+        track.append(content);return content;
+      });
+      banner.append(track);
+      if(slides.length>1){
+        const prev=document.createElement("button");prev.type="button";prev.className="catalog-banner-arrow previous";prev.innerHTML='<i class="fas fa-angle-left" aria-hidden="true"></i>';prev.setAttribute("aria-label","banner anterior");
+        const next=document.createElement("button");next.type="button";next.className="catalog-banner-arrow next";next.innerHTML='<i class="fas fa-angle-right" aria-hidden="true"></i>';next.setAttribute("aria-label","banner siguiente");
+        let active=0;
+        const show=()=>slides.forEach((slide,index)=>slide.classList.toggle("is-active",index===active));
+        const move=direction=>{active=(active+direction+slides.length)%slides.length;show();};
+        prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));banner.append(prev,next);show();
+        window.setInterval(()=>move(1),5000);
+      }else{slides[0].classList.add("is-active");}
+      banner.hidden=false;
+    }else banner.hidden=true;
 
     allProducts = Array.isArray(productsData.products)
       ? productsData.products
