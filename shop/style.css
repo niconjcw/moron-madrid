@@ -23,6 +23,7 @@ body {
   font-weight: 500;
   line-height: 1.2;
 }
+body,body *{text-transform:lowercase!important}
 
 /* MARCO NEGRO PERIMETRAL DE TODA LA PÁGINA */
 body {
