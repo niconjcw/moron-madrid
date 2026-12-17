@@ -21,11 +21,6 @@
   let subtotal = 0;
   let submitting = false;
   let paymentSettings = null;
-  let epickQuote = null;
-  let epickQuoteError = "";
-  let epickQuotePostalCode = "";
-  let epickQuoteTimer = null;
-  let epickQuoteRequest = 0;
   let preferredShippingMethod = "coordinar";
   let installmentsRequestId = 0;
   let installmentsLastRequestedAmount = 0;
@@ -109,7 +104,7 @@
   function getEstimatedTransferTotal() {
     return Math.max(
       0,
-      subtotal - getCouponDiscount() - getTransferDiscount() + getActiveEpickShippingCost()
+      subtotal - getCouponDiscount() - getTransferDiscount()
     );
   }
 
@@ -121,24 +116,6 @@
     return document.querySelector(
       'input[name="shipping_method"]:checked'
     )?.value || null;
-  }
-
-  function getActiveEpickShippingCost() {
-    const postalCode = String(getElement("postal_code")?.value || "").trim();
-    return getSelectedShippingMethod() === "epick" &&
-      epickQuote &&
-      epickQuotePostalCode === postalCode &&
-      epickQuote.available === true
-        ? Number(epickQuote.price) || 0
-        : 0;
-  }
-
-  function updateEpickQuoteMessage(message, type = "") {
-    const element = getElement("epick-quote-message");
-    if (!element) return;
-    element.textContent = message;
-    element.style.color = type === "error" ? "#b3261e" : "#555";
-    element.hidden = !message;
   }
 
   function isPickupSelected() {
@@ -190,168 +167,31 @@
     ].every(id => String(getElement(id)?.value || "").trim());
   }
 
-  function renderShippingOptions(options = []) {
+  function renderShippingOptions() {
     const container = getElement("shipping-options");
     if (!container) return;
     container.replaceChildren();
-
-    const epick = options.find(option => option.id === "epick");
-    const correo = options.find(option => option.id === "correo_argentino");
-    if (options.length && preferredShippingMethod === "epick" && (!epick || epick.available !== true)) preferredShippingMethod = "coordinar";
-
-    if (epick && epick.available === true && Number.isFinite(Number(epick.price))) {
-      const label = document.createElement("label");
-      label.className = "checkout-option";
-
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "shipping_method";
-      radio.value = "epick";
-      radio.checked = preferredShippingMethod === "epick";
-
-      const details = document.createElement("span");
-      const title = document.createElement("strong");
-      title.textContent = "e-pick · " + formatPrice(epick.price);
-      const description = document.createElement("small");
-      description.textContent = (epick.eta ? "entrega estimada: " + epick.eta + ". " : "") +
-        "el costo se suma al total de la compra.";
-      details.append(title, description);
-      label.append(radio, details);
-      container.appendChild(label);
-    } else if (epick) {
-      const unavailable = document.createElement("div");
-      unavailable.className = "checkout-option disabled";
-      const details = document.createElement("span");
-      const title = document.createElement("strong");
-      title.textContent = "e-pick";
-      const description = document.createElement("small");
-      description.textContent = epick.message || "sin tarifa disponible para este código postal.";
-      details.append(title, description);
-      unavailable.appendChild(details);
-      container.appendChild(unavailable);
-    }
-
-    if (correo && correo.available !== true) {
-      const unavailable = document.createElement("div");
-      unavailable.className = "checkout-option disabled";
-      const details = document.createElement("span");
-      const title = document.createElement("strong");
-      title.textContent = "correo argentino";
-      const description = document.createElement("small");
-      description.textContent = correo.message || "cotización automática todavía no disponible.";
-      details.append(title, description);
-      unavailable.appendChild(details);
-      container.appendChild(unavailable);
-    } else if (correo && correo.available === true && Number.isFinite(Number(correo.price))) {
+    const choices = [
+      ["retiro_haedo", "retiro en Haedo · sin costo", "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario."],
+      ["coordinar", "envío a coordinar", "coordinaremos el envío después de confirmar la compra. El costo se abona por separado."]
+    ];
+    choices.forEach(([value, titleText, descriptionText]) => {
       const label = document.createElement("label");
       label.className = "checkout-option";
       const radio = document.createElement("input");
       radio.type = "radio";
       radio.name = "shipping_method";
-      radio.value = "correo_argentino";
+      radio.value = value;
+      radio.checked = preferredShippingMethod === value;
       const details = document.createElement("span");
       const title = document.createElement("strong");
-      title.textContent = "correo argentino · " + formatPrice(correo.price);
+      title.textContent = titleText;
       const description = document.createElement("small");
-      description.textContent = correo.eta ? "entrega estimada: " + correo.eta : "el costo se suma al total de la compra.";
+      description.textContent = descriptionText;
       details.append(title, description);
       label.append(radio, details);
       container.appendChild(label);
-    }
-
-    const pickupLabel = document.createElement("label");
-    pickupLabel.className = "checkout-option";
-    const pickupRadio = document.createElement("input");
-    pickupRadio.type = "radio";
-    pickupRadio.name = "shipping_method";
-    pickupRadio.value = "retiro_haedo";
-    pickupRadio.checked = preferredShippingMethod === "retiro_haedo";
-    const pickupDetails = document.createElement("span");
-    const pickupTitle = document.createElement("strong");
-    pickupTitle.textContent = "retiro en Haedo · sin costo";
-    const pickupDescription = document.createElement("small");
-    pickupDescription.textContent = "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.";
-    pickupDetails.append(pickupTitle, pickupDescription);
-    pickupLabel.append(pickupRadio, pickupDetails);
-    container.appendChild(pickupLabel);
-
-    const coordinateLabel = document.createElement("label");
-    coordinateLabel.className = "checkout-option";
-    const coordinateRadio = document.createElement("input");
-    coordinateRadio.type = "radio";
-    coordinateRadio.name = "shipping_method";
-    coordinateRadio.value = "coordinar";
-    coordinateRadio.checked = preferredShippingMethod === "coordinar";
-    const coordinateDetails = document.createElement("span");
-    const coordinateTitle = document.createElement("strong");
-    coordinateTitle.textContent = "envío a coordinar";
-    const coordinateDescription = document.createElement("small");
-    coordinateDescription.textContent = "coordinaremos el envío después de confirmar la compra. El costo se abona por separado.";
-    coordinateDetails.append(coordinateTitle, coordinateDescription);
-    coordinateLabel.append(coordinateRadio, coordinateDetails);
-    container.appendChild(coordinateLabel);
-  }
-
-  async function requestEpickQuote() {
-    const requestId = ++epickQuoteRequest;
-    const postalCode = String(getElement("postal_code")?.value || "").trim();
-    epickQuote = null;
-    epickQuotePostalCode = "";
-    epickQuoteError = "";
-    renderShippingOptions([]);
-    renderSummary();
-
-    if (isPickupSelected()) {
-      updateEpickQuoteMessage("");
-      return;
-    }
-
-    if (!shippingDetailsComplete()) {
-      updateEpickQuoteMessage("Completá nombre, email, teléfono, dirección, código postal y localidad/provincia para consultar las tarifas.");
-      return;
-    }
-
-    if (!/^\d{4}$/.test(postalCode)) {
-      updateEpickQuoteMessage("Ingresá un código postal argentino de 4 dígitos para consultar las tarifas.", "error");
-      return;
-    }
-
-    updateEpickQuoteMessage("consultando opciones de envío…");
-
-    const declaredValue = Math.max(0, Number(subtotal) - getCouponDiscount());
-    try {
-      const response = await fetch(
-        `${API_URL}/shipping/options?postal_code=${encodeURIComponent(postalCode)}&value=${encodeURIComponent(declaredValue)}`,
-        { method: "GET", cache: "no-store" }
-      );
-      const data = await readResponse(response);
-      if (requestId !== epickQuoteRequest) return;
-      if (!response.ok) throw new Error(data.error || "No se pudieron consultar las tarifas.");
-
-      const options = Array.isArray(data.options) ? data.options : [];
-      if (!options.length) throw new Error("No hay opciones de envío disponibles para ese código postal.");
-
-      epickQuote = options.find(item =>
-        item.id === "epick" &&
-        item.available === true &&
-        Number.isFinite(Number(item.price))
-      ) || null;
-      epickQuotePostalCode = epickQuote ? postalCode : "";
-      renderShippingOptions(options);
-      updateEpickQuoteMessage("Estas son las opciones disponibles para tu dirección. Elegí una para actualizar el total.");
-    } catch (error) {
-      if (requestId !== epickQuoteRequest) return;
-      epickQuoteError = error.message;
-      updateEpickQuoteMessage(error.message, "error");
-      renderShippingOptions([]);
-    }
-
-    renderSummary();
-  }
-
-  function scheduleEpickQuote() {
-    clearTimeout(epickQuoteTimer);
-    epickQuoteTimer = setTimeout(requestEpickQuote, 500);
+    });
   }
 
   /* =========================================
@@ -459,7 +299,7 @@
 
   async function requestCheckoutInstallments() {
     const amount = Math.round(
-      Math.max(0, subtotal - getCouponDiscount() + getActiveEpickShippingCost())
+      Math.max(0, subtotal - getCouponDiscount())
     );
     const body = getElement("checkout-mp-installments");
     if (!body || amount < 100 || amount === installmentsLastRequestedAmount) return;
@@ -564,23 +404,15 @@
         "− " + formatPrice(transferDiscount);
     }
 
-    /* ENVÍO E-PICK */
-    const activeShippingCost = getActiveEpickShippingCost();
+    /* ENVÍO A COORDINAR: se abona por separado */
     if (shippingRow && shippingAmount) {
-      const currentPostalCode = String(getElement("postal_code")?.value || "").trim();
-      const showShipping = selectedShippingMethod === "epick" && Boolean(epickQuote && epickQuotePostalCode === currentPostalCode);
-      setRowVisibility(shippingRow, showShipping);
-      shippingAmount.textContent = formatPrice(activeShippingCost);
+      setRowVisibility(shippingRow, false);
+      shippingAmount.textContent = formatPrice(0);
     }
 
     /* TOTAL */
     if (totalElement) {
-      totalElement.textContent = formatPrice(
-        Math.max(
-          0,
-          subtotal - couponDiscount - transferDiscount + activeShippingCost
-        )
-      );
+      totalElement.textContent = formatPrice(Math.max(0, subtotal - couponDiscount - transferDiscount));
     }
 
     requestCheckoutInstallments();
@@ -808,10 +640,9 @@
     if (order.shipping_cost !== undefined) {
       const shippingRow = getElement("checkout-shipping-row");
       const shippingAmount = getElement("checkout-shipping-cost");
-      const isEpick = order.shipping_method === "epick";
       if (shippingRow && shippingAmount) {
-        setRowVisibility(shippingRow, isEpick);
-        shippingAmount.textContent = formatPrice(order.shipping_cost);
+        setRowVisibility(shippingRow, false);
+        shippingAmount.textContent = formatPrice(0);
       }
     }
 
@@ -1095,23 +926,13 @@
 
     const selectedShippingMethod = getSelectedShippingMethod();
     if (!selectedShippingMethod) {
-      showMessage("Completá tus datos, consultá las tarifas y elegí una opción de envío.", "error");
-      requestEpickQuote();
+      showMessage("Completá tus datos y elegí una opción de envío.", "error");
       return;
     }
     if (methodIsAcordar(getSelectedPaymentMethod()) && selectedShippingMethod !== "retiro_haedo") {
       showMessage("Acordar pago está disponible únicamente para retiro en Haedo.", "error");
       return;
     }
-    if (selectedShippingMethod === "epick") {
-      const postalCode = String(getElement("postal_code").value || "").trim();
-      if (!epickQuote || epickQuotePostalCode !== postalCode || epickQuote.available !== true) {
-        showMessage("Necesitamos una cotización vigente de E-Pick para ese código postal.", "error");
-        requestEpickQuote();
-        return;
-      }
-    }
-
     const method = getSelectedPaymentMethod();
 
     if (method === "acordar" && selectedShippingMethod !== "retiro_haedo") {
@@ -1227,12 +1048,13 @@
     updateShippingFields();
     updateAcordarAvailability();
 
+    renderShippingOptions();
+
     getElement("shipping-options").addEventListener("change", event => {
       if (event.target.matches('input[name="shipping_method"]')) {
         preferredShippingMethod = event.target.value;
         updateShippingFields();
         updateAcordarAvailability();
-        if (event.target.value === "retiro_haedo") updateEpickQuoteMessage("");
         renderSummary();
       }
     });
@@ -1242,14 +1064,7 @@
       "shipping_number", "shipping_city", "shipping_province",
       "shipping_extra", "postal_code"
     ].forEach(id => {
-      getElement(id).addEventListener("input", () => {
-        epickQuoteRequest += 1;
-        epickQuote = null;
-        epickQuotePostalCode = "";
-        renderShippingOptions([]);
-        renderSummary();
-        scheduleEpickQuote();
-      });
+      getElement(id).addEventListener("input", renderSummary);
     });
 
     document.querySelectorAll(
@@ -1257,7 +1072,6 @@
     ).forEach(input => {
       input.addEventListener("change", () => {
         updatePaymentDisplay();
-        if (getSelectedShippingMethod() === "epick") requestEpickQuote();
       });
     });
 
