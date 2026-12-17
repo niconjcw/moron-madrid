@@ -10,11 +10,7 @@
      CONFIGURACIÓN
   ========================================= */
 
-  const IS_PREVIEW_HOST = location.hostname.endsWith(".vercel.app");
-  const IS_CHECKOUT_TEST = IS_PREVIEW_HOST || new URLSearchParams(location.search).get("epick_test") === "1";
-  const API_URL = IS_CHECKOUT_TEST
-    ? "https://00b2f5d3-moron-madrid-epick-test.moronmadrid.workers.dev"
-    : "https://moron-madrid-api.moronmadrid.workers.dev";
+  const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
   const CART_KEY = "mm_cart";
   const COUPON_KEY = "mm_cart_coupon";
   const CURRENCY = "es-AR";
