@@ -4571,13 +4571,14 @@ if(order.shipping_method==="epick"){
     epickBox.append(confirmPickup);
   }else{
     const epickHelp=document.createElement("p");
-    epickHelp.textContent=order.payment_status==="paid"
+    epickHelp.textContent=epickPaymentConfirmed
       ?"El pedido está pagado. Podés generar el envío cuando esté listo."
-      :"El envío se habilita cuando el pago esté acreditado.";
+      :"El envío se habilita cuando el pago esté acreditado y confirmado en Administración.";
     const createEpick=document.createElement("button");
     createEpick.type="button";
     createEpick.textContent="Generar envío E-Pick";
-    createEpick.disabled=order.payment_status!=="paid";
+    const epickPaymentConfirmed=order.payment_status==="paid"||(order.payment_method==="transferencia"&&["paid","preparing"].includes(order.order_status));
+    createEpick.disabled=!epickPaymentConfirmed;
     createEpick.addEventListener("click",async()=>{
       if(!confirm("Esto crea una orden REAL en E-Pick para el pedido #"+(order.order_number??order.id)+". ¿Continuar?"))return;
       createEpick.disabled=true;
