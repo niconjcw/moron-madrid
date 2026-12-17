@@ -644,6 +644,7 @@
       postal_code: String(formData.get("postal_code") || "").trim(),
       shipping_method: shippingMethod,
       shipping_note: extra,
+      shipping_quote_price: shippingMethod === "epick" ? Number(shippingQuote?.price) : null,
       payment_method: paymentMethod,
       items: cart.map(item => ({
         product_id: item.product_id,
