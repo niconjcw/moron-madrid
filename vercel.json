@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/catalog/:path*",
+      "destination": "https://moron-madrid-api.moronmadrid.workers.dev/:path*"
+    }
+  ]
+}
