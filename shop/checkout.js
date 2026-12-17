@@ -1131,6 +1131,10 @@
     ].forEach(id => {
       getElement(id).addEventListener("input", renderSummary);
     });
+    getElement("postal_code").addEventListener("blur", () => {
+      const postalCode = String(getElement("postal_code").value || "").trim();
+      if (/^\\d{4}$/.test(postalCode) && !shippingQuote && !shippingQuoteLoading) requestShippingQuote();
+    });
     getElement("postal_code").addEventListener("input", () => {
       const postalCode = String(getElement("postal_code").value || "").trim();
       if (postalCode.length === 4 && postalCode !== lastShippingPostalCode) requestShippingQuote();
