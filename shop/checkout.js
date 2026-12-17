@@ -21,7 +21,11 @@
   let subtotal = 0;
   let submitting = false;
   let paymentSettings = null;
-  let preferredShippingMethod = "coordinar";
+  let preferredShippingMethod = "epick";
+  let shippingQuote = null;
+  let shippingQuoteLoading = false;
+  let shippingQuoteRequestId = 0;
+  let lastShippingPostalCode = "";
   let installmentsRequestId = 0;
   let installmentsLastRequestedAmount = 0;
 
@@ -167,27 +171,78 @@
     ].every(id => String(getElement(id)?.value || "").trim());
   }
 
+  async function requestShippingQuote() {
+    const postalCode = String(getElement("postal_code")?.value || "").trim();
+    if (!/^\\d{4}$/.test(postalCode)) {
+      shippingQuote = null;
+      shippingQuoteLoading = false;
+      renderShippingOptions();
+      renderSummary();
+      return;
+    }
+    if (postalCode === lastShippingPostalCode && shippingQuote) return;
+    lastShippingPostalCode = postalCode;
+    const requestId = ++shippingQuoteRequestId;
+    shippingQuote = null;
+    shippingQuoteLoading = true;
+    renderShippingOptions();
+    try {
+      const response = await fetch(\`${API_URL}/shipping/epick/quote\`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          postal_code: postalCode,
+          items: cart.map(item => ({ product_id: item.product_id, quantity: Number(item.quantity) }))
+        })
+      });
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error || "No se pudo cotizar E-Pick.");
+      if (requestId !== shippingQuoteRequestId) return;
+      if (!data.available || !data.option) throw new Error(data.message || "E-Pick no tiene cobertura para este código postal.");
+      shippingQuote = data.option;
+      preferredShippingMethod = "epick";
+    } catch (error) {
+      if (requestId !== shippingQuoteRequestId) return;
+      shippingQuote = null;
+      if (preferredShippingMethod === "epick") preferredShippingMethod = "retiro_haedo";
+      showMessage(error.message, "error");
+    } finally {
+      if (requestId === shippingQuoteRequestId) {
+        shippingQuoteLoading = false;
+        renderShippingOptions();
+        updateShippingFields();
+        updateAcordarAvailability();
+        renderSummary();
+      }
+    }
+  }
+
   function renderShippingOptions() {
     const container = getElement("shipping-options");
     if (!container) return;
     container.replaceChildren();
     const choices = [
-      ["retiro_haedo", "retiro en Haedo · sin costo", "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario."],
-      ["coordinar", "envío a coordinar", "coordinaremos el envío después de confirmar la compra. El costo se abona por separado."]
+      { value: "epick", title: "E-Pick", description: shippingQuoteLoading
+        ? "calculando envío…"
+        : shippingQuote
+          ? \`${formatPrice(shippingQuote.price)} · ${shippingQuote.eta?.[0] ?? "—"} a ${shippingQuote.eta?.[1] ?? "—"} días · ${shippingQuote.package || "servicio según destino"}\`
+          : "ingresá tu código postal para cotizar.", disabled: !shippingQuote },
+      { value: "retiro_haedo", title: "retiro en Haedo · sin costo", description: "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.", disabled: false }
     ];
-    choices.forEach(([value, titleText, descriptionText]) => {
+    choices.forEach(choice => {
       const label = document.createElement("label");
       label.className = "checkout-option";
       const radio = document.createElement("input");
       radio.type = "radio";
       radio.name = "shipping_method";
-      radio.value = value;
-      radio.checked = preferredShippingMethod === value;
+      radio.value = choice.value;
+      radio.checked = preferredShippingMethod === choice.value;
+      radio.disabled = choice.disabled;
       const details = document.createElement("span");
       const title = document.createElement("strong");
-      title.textContent = titleText;
+      title.textContent = choice.title;
       const description = document.createElement("small");
-      description.textContent = descriptionText;
+      description.textContent = choice.description;
       details.append(title, description);
       label.append(radio, details);
       container.appendChild(label);
@@ -404,15 +459,18 @@
         "− " + formatPrice(transferDiscount);
     }
 
-    /* ENVÍO A COORDINAR: se abona por separado */
+    /* COSTO DE ENVÍO E-PICK */
+    const shippingCost = selectedShippingMethod === "epick" && shippingQuote
+      ? Number(shippingQuote.price) || 0
+      : 0;
     if (shippingRow && shippingAmount) {
-      setRowVisibility(shippingRow, false);
-      shippingAmount.textContent = formatPrice(0);
+      setRowVisibility(shippingRow, shippingCost > 0);
+      shippingAmount.textContent = formatPrice(shippingCost);
     }
 
     /* TOTAL */
     if (totalElement) {
-      totalElement.textContent = formatPrice(Math.max(0, subtotal - couponDiscount - transferDiscount));
+      totalElement.textContent = formatPrice(Math.max(0, subtotal - couponDiscount - transferDiscount + shippingCost));
     }
 
     requestCheckoutInstallments();
@@ -1049,6 +1107,7 @@
     updateAcordarAvailability();
 
     renderShippingOptions();
+    requestShippingQuote();
 
     getElement("shipping-options").addEventListener("change", event => {
       if (event.target.matches('input[name="shipping_method"]')) {
@@ -1065,6 +1124,19 @@
       "shipping_extra", "postal_code"
     ].forEach(id => {
       getElement(id).addEventListener("input", renderSummary);
+    });
+    getElement("postal_code").addEventListener("input", () => {
+      const postalCode = String(getElement("postal_code").value || "").trim();
+      if (postalCode.length === 4 && postalCode !== lastShippingPostalCode) requestShippingQuote();
+      if (postalCode.length < 4) {
+        lastShippingPostalCode = "";
+        shippingQuote = null;
+        shippingQuoteRequestId++;
+        shippingQuoteLoading = false;
+        if (preferredShippingMethod === "epick") preferredShippingMethod = "retiro_haedo";
+        renderShippingOptions();
+        renderSummary();
+      }
     });
 
     document.querySelectorAll(
