@@ -10,6 +10,8 @@
   const CART_CURRENCY = "es-AR";
   const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
   const CHECKOUT_URL = "/shop/checkout.html";
+  const initialTestMode = new URLSearchParams(window.location.search).get("epick_test") === "1";
+  if (initialTestMode) sessionStorage.setItem("mm_epick_test", "1");
 
   let cart = loadCart();
   let appliedCoupon = null;
@@ -755,7 +757,7 @@
       saveCouponCode(appliedCoupon.code);
     }
 
-    const testMode = new URLSearchParams(window.location.search).get("epick_test") === "1";
+    const testMode = new URLSearchParams(window.location.search).get("epick_test") === "1" || sessionStorage.getItem("mm_epick_test") === "1";
     window.location.href = CHECKOUT_URL + (testMode ? "?epick_test=1" : "");
   }
 
