@@ -714,13 +714,6 @@
 
     if (!ualaInput) return;
 
-    if (IS_CHECKOUT_TEST) {
-      ualaInput.disabled = true;
-      const testLabel = ualaInput.closest("label");
-      if (testLabel) { testLabel.hidden = true; }
-      return;
-    }
-
     ualaInput.disabled = false;
 
     const ualaLabel = ualaInput.closest("label");
@@ -776,8 +769,7 @@
   ========================================= */
 
   async function createOrder(orderData) {
-    const createEndpoint = IS_CHECKOUT_TEST ? "/checkout/test-create" : "/checkout/create";
-    const response = await fetch(`${API_URL}${createEndpoint}`, {
+    const response = await fetch(`${API_URL}/checkout/create`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -1043,15 +1035,11 @@
 
   async function createPayment(orderId, method) {
     const endpoints = {
-      mercadopago: IS_CHECKOUT_TEST ? "/payments/mercadopago/test-create" : "/payments/mercadopago/create",
-      uala: IS_CHECKOUT_TEST ? null : "/payments/uala/create"
+      mercadopago: "/payments/mercadopago/create",
+      uala: "/payments/uala/create"
     };
 
     const endpoint = endpoints[method];
-
-    if (!endpoint) {
-      throw new Error("Ualá Bis no está habilitado en esta prueba. Usá Mercado Pago de prueba o transferencia.");
-    }
 
     const response = await fetch(
       `${API_URL}${endpoint}`,
