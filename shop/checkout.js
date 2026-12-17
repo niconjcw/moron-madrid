@@ -106,10 +106,10 @@
   }
 
   function getEstimatedTransferTotal() {
-    return Math.max(
-      0,
-      subtotal - getCouponDiscount() - getTransferDiscount()
-    );
+    const shippingCost = getSelectedShippingMethod() === "epick" && shippingQuote
+      ? Number(shippingQuote.price) || 0
+      : 0;
+    return Math.max(0, subtotal - getCouponDiscount() - getTransferDiscount() + shippingCost);
   }
 
   function getSelectedPaymentMethod() {
@@ -699,8 +699,9 @@
       const shippingRow = getElement("checkout-shipping-row");
       const shippingAmount = getElement("checkout-shipping-cost");
       if (shippingRow && shippingAmount) {
-        setRowVisibility(shippingRow, false);
-        shippingAmount.textContent = formatPrice(0);
+        const shippingCost = Number(order.shipping_cost) || 0;
+        setRowVisibility(shippingRow, shippingCost > 0);
+        shippingAmount.textContent = formatPrice(shippingCost);
       }
     }
 
@@ -985,6 +986,10 @@
     const selectedShippingMethod = getSelectedShippingMethod();
     if (!selectedShippingMethod) {
       showMessage("Completá tus datos y elegí una opción de envío.", "error");
+      return;
+    }
+    if (selectedShippingMethod === "epick" && !shippingQuote) {
+      showMessage("Esperá a que se complete la cotización de E-Pick para continuar.", "error");
       return;
     }
     if (methodIsAcordar(getSelectedPaymentMethod()) && selectedShippingMethod !== "retiro_haedo") {
