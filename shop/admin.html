@@ -4499,6 +4499,84 @@ shipping_label_url:labelURL.value.trim()
 },save));
 edit.append(statusLabel,detailStatus,trackingLabel,tracking,labelLabel,labelURL,save);
 actionsColumn.append(edit);
+
+if(order.shipping_method==="epick"){
+  const epickBox=document.createElement("div");
+  epickBox.className="order-edit";
+  const epickTitle=document.createElement("strong");
+  epickTitle.textContent="E-Pick";
+  epickBox.append(epickTitle);
+  if(order.epick_id){
+    const epickInfo=document.createElement("p");
+    epickInfo.textContent="Envío: "+order.epick_id+" · Estado: "+(order.epick_status||"creado")+(order.epick_physical_number?" · Guía: "+order.epick_physical_number:"");
+    epickBox.append(epickInfo);
+    if(order.epick_cho_url){
+      const payLink=document.createElement("a");
+      payLink.href=order.epick_cho_url;
+      payLink.target="_blank";
+      payLink.rel="noopener noreferrer";
+      payLink.textContent="Abrir pago del envío E-Pick";
+      payLink.style.display="block";
+      payLink.style.margin="8px 0";
+      epickBox.append(payLink);
+    }
+    const trackingButton=document.createElement("button");
+    trackingButton.type="button";
+    trackingButton.textContent="Consultar estado E-Pick";
+    trackingButton.addEventListener("click",async()=>{
+      trackingButton.disabled=true;
+      trackingButton.textContent="Consultando...";
+      try{
+        const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/tracking",{headers:{Authorization:"Bearer "+token()}});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"No se pudo consultar E-Pick.");
+        const tracking=data.tracking||{};
+        epickInfo.textContent="Envío: "+order.epick_id+" · "+(tracking.message||tracking.stage||"Estado actualizado");
+        if(typeof tracking.serviceTracking==="string"){
+          const link=document.createElement("a");
+          link.href=tracking.serviceTracking;
+          link.target="_blank";
+          link.rel="noopener noreferrer";
+          link.textContent="Seguimiento del transportista";
+          epickBox.append(link);
+        }
+        message.textContent="Estado E-Pick actualizado.";
+      }catch(error){message.textContent=error.message;}
+      finally{trackingButton.disabled=false;trackingButton.textContent="Consultar estado E-Pick";}
+    });
+    epickBox.append(trackingButton);
+  }else{
+    const epickHelp=document.createElement("p");
+    epickHelp.textContent=order.payment_status==="paid"
+      ?"El pedido está pagado. Podés generar el envío cuando esté listo."
+      :"El envío se habilita cuando el pago esté acreditado.";
+    const createEpick=document.createElement("button");
+    createEpick.type="button";
+    createEpick.textContent="Generar envío E-Pick";
+    createEpick.disabled=order.payment_status!=="paid";
+    createEpick.addEventListener("click",async()=>{
+      if(!confirm("Esto crea una orden REAL en E-Pick para el pedido #"+(order.order_number??order.id)+". ¿Continuar?"))return;
+      createEpick.disabled=true;
+      createEpick.textContent="Generando envío...";
+      try{
+        const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/create",{
+          method:"POST",
+          headers:{Authorization:"Bearer "+token()}
+        });
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"No se pudo crear el envío.");
+        message.textContent="Envío E-Pick creado: "+(data.shipment?.epick_id||"OK");
+        await loadOrders();
+      }catch(error){
+        message.textContent=error.message;
+        createEpick.disabled=false;
+        createEpick.textContent="Generar envío E-Pick";
+      }
+    });
+    epickBox.append(epickHelp,createEpick);
+  }
+  actionsColumn.append(epickBox);
+}
 layout.append(infoColumn,actionsColumn);
 detail.append(layout);
 card.append(row,detail);
