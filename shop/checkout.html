@@ -26,6 +26,8 @@
     }
 
     button, input, select, textarea { font: inherit; }
+    body,body *{text-transform:lowercase!important}
+    .checkout-payment-logos,.checkout-installments-table-wrap,.checkout-payment-disclaimer{display:none!important}
     a { color: inherit; }
 
     /* =========================================
@@ -682,10 +684,6 @@
 <body>
 
   <!-- HEADER SIMPLIFICADO: LOGO + INICIO + INFORMACIÓN + CONTACTO -->
-  <div class="checkout-announcement">
-    <marquee>3 cuotas sin interés / descuentos por transferencia / envíos a todo el país /</marquee>
-  </div>
-
   <header class="checkout-site-header">
     <button class="checkout-mobile-menu-button" id="checkout-mobile-menu-toggle"
       type="button" aria-label="Abrir menú" aria-expanded="false">
