@@ -11,7 +11,8 @@
   ========================================= */
 
   const IS_PREVIEW_HOST = location.hostname.endsWith(".vercel.app");
-  const API_URL = IS_PREVIEW_HOST
+  const IS_CHECKOUT_TEST = IS_PREVIEW_HOST || new URLSearchParams(location.search).get("epick_test") === "1";
+  const API_URL = IS_CHECKOUT_TEST
     ? "https://00b2f5d3-moron-madrid-epick-test.moronmadrid.workers.dev"
     : "https://moron-madrid-api.moronmadrid.workers.dev";
   const CART_KEY = "mm_cart";
@@ -717,6 +718,13 @@
 
     if (!ualaInput) return;
 
+    if (IS_CHECKOUT_TEST) {
+      ualaInput.disabled = true;
+      const testLabel = ualaInput.closest("label");
+      if (testLabel) { testLabel.hidden = true; }
+      return;
+    }
+
     ualaInput.disabled = false;
 
     const ualaLabel = ualaInput.closest("label");
@@ -772,7 +780,8 @@
   ========================================= */
 
   async function createOrder(orderData) {
-    const response = await fetch(`${API_URL}/checkout/create`, {
+    const createEndpoint = IS_CHECKOUT_TEST ? "/checkout/test-create" : "/checkout/create";
+    const response = await fetch(`${API_URL}${createEndpoint}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -1038,14 +1047,14 @@
 
   async function createPayment(orderId, method) {
     const endpoints = {
-      mercadopago: "/payments/mercadopago/create",
-      uala: "/payments/uala/create"
+      mercadopago: IS_CHECKOUT_TEST ? "/payments/mercadopago/test-create" : "/payments/mercadopago/create",
+      uala: IS_CHECKOUT_TEST ? null : "/payments/uala/create"
     };
 
     const endpoint = endpoints[method];
 
     if (!endpoint) {
-      throw new Error("Método de pago no disponible.");
+      throw new Error("Ualá Bis no está habilitado en esta prueba. Usá Mercado Pago de prueba o transferencia.");
     }
 
     const response = await fetch(
