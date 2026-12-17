@@ -187,7 +187,7 @@
     shippingQuoteLoading = true;
     renderShippingOptions();
     try {
-      const response = await fetch(\`${API_URL}/shipping/epick/quote\`, {
+      const response = await fetch(`${API_URL}/shipping/epick/quote`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -225,7 +225,7 @@
       { value: "epick", title: "E-Pick", description: shippingQuoteLoading
         ? "calculando envío…"
         : shippingQuote
-          ? \`${formatPrice(shippingQuote.price)} · ${shippingQuote.eta?.[0] ?? "—"} a ${shippingQuote.eta?.[1] ?? "—"} días · ${shippingQuote.package || "servicio según destino"}\`
+          ? `${formatPrice(shippingQuote.price)} · ${shippingQuote.eta?.[0] ?? "—"} a ${shippingQuote.eta?.[1] ?? "—"} días · ${shippingQuote.package || "servicio según destino"}`
           : "ingresá tu código postal para cotizar.", disabled: !shippingQuote },
       { value: "retiro_haedo", title: "retiro en Haedo · sin costo", description: "retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.", disabled: false }
     ];
