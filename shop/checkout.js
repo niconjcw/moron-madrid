@@ -1133,7 +1133,7 @@
     });
     getElement("postal_code").addEventListener("blur", () => {
       const postalCode = String(getElement("postal_code").value || "").trim();
-      if (/^\\d{4}$/.test(postalCode) && !shippingQuote && !shippingQuoteLoading) requestShippingQuote();
+      if (/^\d{4}$/.test(postalCode) && !shippingQuote && !shippingQuoteLoading) requestShippingQuote();
     });
     getElement("postal_code").addEventListener("input", () => {
       const postalCode = String(getElement("postal_code").value || "").trim();
