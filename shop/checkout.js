@@ -173,7 +173,7 @@
 
   async function requestShippingQuote() {
     const postalCode = String(getElement("postal_code")?.value || "").trim();
-    if (!/^\\d{4}$/.test(postalCode)) {
+    if (!/^\d{4}$/.test(postalCode)) {
       shippingQuote = null;
       shippingQuoteLoading = false;
       renderShippingOptions();
