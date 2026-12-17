@@ -63,6 +63,7 @@
  document.addEventListener("DOMContentLoaded", () => {
 
 const API_URL = "https://00b2f5d3-moron-madrid-epick-test.moronmadrid.workers.dev";
+const CATALOG_API_URL = "/api/catalog";
 
 const catalog = document.getElementById("catalog");
 const dynamicCategories = document.getElementById("dynamic-categories");
@@ -516,9 +517,9 @@ function renderCategoryMenu(categories) {
 async function loadStore() {
   try {
     const [productsResponse, categoriesResponse, editorialResponse] = await Promise.all([
-      fetch(`${API_URL}/products`),
-      fetch(`${API_URL}/categories`),
-      fetch(`${API_URL}/catalog-editorial`)
+      fetch(`${CATALOG_API_URL}/products`),
+      fetch(`${CATALOG_API_URL}/categories`),
+      fetch(`${CATALOG_API_URL}/catalog-editorial`)
     ]);
 
     if (!productsResponse.ok || !categoriesResponse.ok) {
