@@ -27,6 +27,9 @@
       .product-catalog-toolbar .catalog-categories a{font-size:.65rem}
     }
     .product-gallery{box-sizing:border-box;border-right:1px solid #000}
+    body,body *{text-transform:lowercase!important}
+    .product-share-link.is-copied{position:relative}
+    .product-share-link.is-copied::after{content:attr(data-copy-feedback);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:6px 9px;background:#000;color:#fff;font-size:10px;z-index:20}
 
         .carousel-slide{position:relative}
     .product-lightbox{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:5vh 5vw;box-sizing:border-box;background:rgba(245,245,245,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -1639,11 +1642,15 @@
             if (!copied) throw new Error("No se pudo copiar el enlace.");
           }
 
-          shareButton.setAttribute("aria-label", "enlace copiado");
-          shareButton.title = "enlace copiado";
+          shareButton.setAttribute("aria-label", "enlace copiado!");
+          shareButton.title = "enlace copiado!";
+          shareButton.dataset.copyFeedback = "enlace copiado!";
+          shareButton.classList.add("is-copied");
           setTimeout(() => {
             shareButton.setAttribute("aria-label", "compartir producto");
             shareButton.title = "compartir producto";
+            shareButton.classList.remove("is-copied");
+            delete shareButton.dataset.copyFeedback;
           }, 2200);
         } catch (error) {
           if (error && error.name === "AbortError") return;
