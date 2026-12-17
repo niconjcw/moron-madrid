@@ -126,6 +126,9 @@
     style.id = "mm-cart-styles";
 
     style.textContent = `
+      .mm-cart-transfer-option input[type='checkbox']{appearance:none;-webkit-appearance:none;width:14px;height:14px;min-width:14px;min-height:14px;margin:0 8px 0 0;border:1px solid #000;border-radius:0;background:transparent;display:inline-grid;place-content:center;cursor:pointer;}
+      .mm-cart-transfer-option input[type='checkbox']:checked{background:#000;}
+      .mm-cart-transfer-option input[type='checkbox']:checked::after{content:'✓';color:#fff;font-size:10px;line-height:1;}
       .mm-cart-overlay {
         position: fixed;
         inset: 0;
