@@ -104,10 +104,17 @@
     )?.value;
   }
 
+  function getSelectedShippingCost() {
+    const selected = document.querySelector('input[name="shipping_method"]:checked');
+    if (!selected || selected.value !== "epick" || selected.disabled) return 0;
+    const cost = Number(selected.dataset.shippingCost);
+    return Number.isSafeInteger(cost) && cost >= 0 ? cost : 0;
+  }
+
   function getEstimatedTransferTotal() {
     return Math.max(
       0,
-      subtotal - getCouponDiscount() - getTransferDiscount()
+      subtotal - getCouponDiscount() - getTransferDiscount() + getSelectedShippingCost()
     );
   }
 
@@ -216,6 +223,8 @@
 
     const transferRow = getElement("checkout-transfer-row");
     const transferAmount = getElement("checkout-transfer-discount");
+    const shippingRow = getElement("checkout-shipping-row");
+    const shippingAmount = getElement("checkout-shipping-cost");
 
     const totalElement = getElement("checkout-total");
 
@@ -252,14 +261,19 @@
         "− " + formatPrice(transferDiscount);
     }
 
+    /* COSTO DE ENVÍO */
+
+    const shippingCost = getSelectedShippingCost();
+    if (shippingRow && shippingAmount) {
+      setRowVisibility(shippingRow, shippingCost > 0);
+      shippingAmount.textContent = formatPrice(shippingCost);
+    }
+
     /* TOTAL */
 
     if (totalElement) {
       totalElement.textContent = formatPrice(
-        Math.max(
-          0,
-          subtotal - couponDiscount - transferDiscount
-        )
+        Math.max(0, subtotal - couponDiscount - transferDiscount + shippingCost)
       );
     }
 
@@ -404,6 +418,104 @@
   }
 
   /* =========================================
+     OPCIONES DE ENVÍO SEGÚN CÓDIGO POSTAL
+  ========================================= */
+
+  let shippingLookupTimer = null;
+  let shippingLookupValue = "";
+
+  async function loadShippingOptions() {
+    const postalInput = getElement("postal_code");
+    const container = getElement("shipping-options");
+    const hint = document.querySelector(".checkout-shipping-hint");
+    if (!postalInput || !container) return;
+
+    const postalCode = String(postalInput.value || "").trim();
+    if (postalCode.length < 4) {
+      container.hidden = true;
+      if (hint) hint.hidden = false;
+      const epickInput = container.querySelector('input[name="shipping_method"][value="epick"]');
+      if (epickInput) {
+        epickInput.disabled = true;
+        epickInput.dataset.shippingCost = "";
+        if (epickInput.checked) {
+          epickInput.checked = false;
+          const fallback = document.querySelector('input[name="shipping_method"][value="coordinar"]');
+          if (fallback) fallback.checked = true;
+        }
+      }
+      renderSummary();
+      return;
+    }
+
+    shippingLookupValue = postalCode;
+    container.hidden = false;
+    if (hint) hint.hidden = true;
+
+    container.querySelectorAll("[data-shipping-provider]").forEach(card => {
+      const input = card.querySelector('input[type="radio"]');
+      const message = card.querySelector(".shipping-option-message");
+      if (input) {
+        input.disabled = true;
+        input.dataset.shippingCost = "";
+      }
+      card.classList.add("disabled");
+      if (message) message.textContent = "consultando disponibilidad...";
+    });
+    renderSummary();
+
+    try {
+      const response = await fetch(
+        API_URL + "/shipping/options?postal_code=" + encodeURIComponent(postalCode) +
+          "&value=" + encodeURIComponent(String(Math.max(0, Math.round(subtotal - getCouponDiscount())))),
+        { method: "GET", cache: "no-store" }
+      );
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar los envíos.");
+      if (shippingLookupValue !== postalCode) return;
+
+      (data.options || []).forEach(option => {
+        const card = container.querySelector('[data-shipping-provider="' + option.id + '"]');
+        if (!card) return;
+        const input = card.querySelector('input[type="radio"]');
+        const message = card.querySelector(".shipping-option-message");
+        const available = Boolean(option.available && Number.isFinite(Number(option.price)));
+        if (input) {
+          input.disabled = !available;
+          input.dataset.shippingCost = available ? String(Number(option.price)) : "";
+          input.dataset.quoteId = option.quote_id || "";
+        }
+        card.classList.toggle("disabled", !available);
+        if (message) {
+          message.textContent = available
+            ? formatPrice(option.price) + (option.eta ? " · " + option.eta : "")
+            : (option.message || "servicio temporalmente no disponible");
+        }
+      });
+    } catch (error) {
+      container.querySelectorAll(".shipping-option-message").forEach(node => {
+        node.textContent = "no se pudo consultar. Intentá nuevamente.";
+      });
+    }
+  }
+
+  function scheduleShippingLookup() {
+    const nextPostalCode = String(getElement("postal_code")?.value || "").trim();
+    if (nextPostalCode !== shippingLookupValue) {
+      const selectedEpick = document.querySelector('input[name="shipping_method"][value="epick"]');
+      if (selectedEpick?.checked) {
+        selectedEpick.checked = false;
+        const fallback = document.querySelector('input[name="shipping_method"][value="coordinar"]');
+        if (fallback) fallback.checked = true;
+      }
+      renderSummary();
+    }
+    shippingLookupValue = nextPostalCode;
+    clearTimeout(shippingLookupTimer);
+    shippingLookupTimer = setTimeout(loadShippingOptions, 350);
+  }
+
+  /* =========================================
      DATOS DEL PEDIDO
   ========================================= */
 
@@ -431,9 +543,31 @@
         formData.get("customer_dni") || ""
       ).trim(),
 
-      shipping_address: String(
-        formData.get("shipping_address") || ""
+      shipping_street: String(
+        formData.get("shipping_street") || ""
       ).trim(),
+
+      shipping_number: String(
+        formData.get("shipping_number") || ""
+      ).trim(),
+
+      shipping_city: String(
+        formData.get("shipping_city") || ""
+      ).trim(),
+
+      shipping_province: String(
+        formData.get("shipping_province") || ""
+      ).trim(),
+
+      shipping_extra: String(
+        formData.get("shipping_extra") || ""
+      ).trim(),
+
+      shipping_address: [
+        String(formData.get("shipping_street") || "").trim(),
+        String(formData.get("shipping_number") || "").trim(),
+        String(formData.get("shipping_extra") || "").trim()
+      ].filter(Boolean).join(" "),
 
       postal_code: String(
         formData.get("postal_code") || ""
@@ -441,9 +575,10 @@
 
       shipping_method: shippingMethod,
 
-      shipping_note: String(
-        formData.get("shipping_note") || ""
-      ).trim(),
+      shipping_note: [
+        String(formData.get("shipping_city") || "").trim(),
+        String(formData.get("shipping_province") || "").trim()
+      ].filter(Boolean).join(", "),
 
       payment_method: paymentMethod,
 
@@ -496,6 +631,16 @@
 
     if (totalElement) {
       totalElement.textContent = formatPrice(order.total);
+    }
+
+    if (order.shipping_cost !== undefined) {
+      const shippingRow = getElement("checkout-shipping-row");
+      const shippingAmount = getElement("checkout-shipping-cost");
+      const shippingCost = Number(order.shipping_cost) || 0;
+      if (shippingRow && shippingAmount) {
+        setRowVisibility(shippingRow, shippingCost > 0);
+        shippingAmount.textContent = formatPrice(shippingCost);
+      }
     }
 
     if (order.transfer_discount !== undefined) {
@@ -888,10 +1033,23 @@
 
     disableUnavailablePayments();
 
+    const postalInput = getElement("postal_code");
+    if (postalInput) {
+      postalInput.addEventListener("input", scheduleShippingLookup);
+      postalInput.addEventListener("change", loadShippingOptions);
+      if (postalInput.value.trim().length >= 4) loadShippingOptions();
+    }
+
     document.querySelectorAll(
       'input[name="payment_method"]'
     ).forEach(input => {
       input.addEventListener("change", updatePaymentDisplay);
+    });
+
+    document.querySelectorAll(
+      'input[name="shipping_method"]'
+    ).forEach(input => {
+      input.addEventListener("change", renderSummary);
     });
 
     getElement("checkout-form")
