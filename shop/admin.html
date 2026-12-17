@@ -848,7 +848,7 @@ button{font-size:10px;padding:10px 13px}
       <h2>Diseño de la tienda</h2>
       <p class="hint">El banner aparece debajo de las categorías y ocupa todo el ancho de la grilla. Medida recomendada: <strong>2400 × 800 px (proporción 3:1)</strong>. Usá una imagen horizontal y mantené textos o elementos importantes cerca del centro: en mobile se recorta a una proporción más panorámica. Formato JPG, PNG o WebP.</p>
       <p class="hint">Los cinco sectores se intercalan aleatoriamente entre productos y ocupan una tarjeta completa.</p>
-      <div class="home-editorial-field"><strong>Banner del catálogo</strong><label for="home-banner-text">Texto que se muestra sobre el banner</label><input id="home-banner-text" type="text" maxlength="120" placeholder="Ej. nueva colección"><label for="home-banner-link">Link al que dirige</label><input id="home-banner-link" type="text" maxlength="2048" placeholder="https://..."><input id="home-banner-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div id="home-banner-preview" class="home-editorial-preview"></div><p class="banner-crop-hint">Arrastrá la imagen para elegir qué parte se muestra en el banner.</p></div>
+      <div class="home-editorial-field"><strong>Banner del catálogo</strong><label for="home-banner-text">Texto que se muestra sobre el banner</label><input id="home-banner-text" type="text" maxlength="120" placeholder="Ej. nueva colección"><label for="home-banner-link">Link al que dirige</label><input id="home-banner-link" type="text" maxlength="2048" placeholder="https://..."><input id="home-banner-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div id="home-banner-preview" class="home-editorial-preview"></div><p class="banner-crop-hint">Podés agregar varias imágenes. Se mostrarán automáticamente en un carrusel con flechas.</p></div>
       <div class="home-editorial-slots">
         <div class="home-editorial-field"><strong>Sector 1</strong><label>Imagen principal</label><input id="home-sector-1-main" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label>Imagen para hover</label><input id="home-sector-1-hover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label for="home-sector-1-text">Texto debajo de la imagen (opcional)</label><input id="home-sector-1-text" type="text" maxlength="120" placeholder="Ej. ver colección"><label for="home-sector-1-link">Link del texto (opcional)</label><input id="home-sector-1-link" type="text" maxlength="2048" placeholder="https://... o /shop/..."><div id="home-sector-1-preview" class="home-editorial-preview"></div></div>
         <div class="home-editorial-field"><strong>Sector 2</strong><label>Imagen principal</label><input id="home-sector-2-main" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label>Imagen para hover</label><input id="home-sector-2-hover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label for="home-sector-2-text">Texto debajo de la imagen (opcional)</label><input id="home-sector-2-text" type="text" maxlength="120" placeholder="Ej. ver colección"><label for="home-sector-2-link">Link del texto (opcional)</label><input id="home-sector-2-link" type="text" maxlength="2048" placeholder="https://... o /shop/..."><div id="home-sector-2-preview" class="home-editorial-preview"></div></div>
@@ -1387,7 +1387,7 @@ let portfolioSelectedIds=new Set();
 let editingPortfolioId=null;
 let portfolioImageUrl=null;
 let portfolioPreviewUrls=[];
-let homeEditorialSettings={banner:"",banner_text:"",banner_link:"",banner_position_x:50,banner_position_y:50,sectors:Array.from({length:5},()=>({main:"",hover:""}))};
+let homeEditorialSettings={banner:"",banners:[],banner_text:"",banner_link:"",banner_position_x:50,banner_position_y:50,sectors:Array.from({length:5},()=>({main:"",hover:""}))};
 let bannerCropObjectUrl="";
 
 /* DISEÑO EDITORIAL DE LA HOME */
@@ -1396,7 +1396,9 @@ async function loadHomeEditorialSettings(){
     const r=await fetch(API+"/admin/catalog-editorial",{headers:{Authorization:"Bearer "+token()}});
     const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo cargar el diseño.");
     const incoming=d.settings||{};
-    homeEditorialSettings={banner:incoming.banner||"",banner_text:incoming.banner_text||"",banner_link:incoming.banner_link||"",banner_position_x:Number.isFinite(Number(incoming.banner_position_x))?Number(incoming.banner_position_x):50,banner_position_y:Number.isFinite(Number(incoming.banner_position_y))?Number(incoming.banner_position_y):50,sectors:Array.from({length:5},(_,i)=>({main:incoming.sectors?.[i]?.main||"",hover:incoming.sectors?.[i]?.hover||"",text:incoming.sectors?.[i]?.text||"",link:incoming.sectors?.[i]?.link||""}))};
+    let bannerSlides=[];
+    try{const parsed=JSON.parse(incoming.banner||"");if(Array.isArray(parsed))bannerSlides=parsed.filter(value=>typeof value==="string"&&value);else if(incoming.banner)bannerSlides=[incoming.banner];}catch{if(incoming.banner)bannerSlides=[incoming.banner];}
+    homeEditorialSettings={banner:bannerSlides[0]||"",banners:bannerSlides,banner_text:incoming.banner_text||"",banner_link:incoming.banner_link||"",banner_position_x:Number.isFinite(Number(incoming.banner_position_x))?Number(incoming.banner_position_x):50,banner_position_y:Number.isFinite(Number(incoming.banner_position_y))?Number(incoming.banner_position_y):50,sectors:Array.from({length:5},(_,i)=>({main:incoming.sectors?.[i]?.main||"",hover:incoming.sectors?.[i]?.hover||"",text:incoming.sectors?.[i]?.text||"",link:incoming.sectors?.[i]?.link||""}))};
      homeEditorialSettings.sectors.forEach((slot,index)=>{document.getElementById("home-sector-"+(index+1)+"-text").value=slot.text;document.getElementById("home-sector-"+(index+1)+"-link").value=slot.link;});
      document.getElementById("home-banner-text").value=homeEditorialSettings.banner_text;
      document.getElementById("home-banner-link").value=homeEditorialSettings.banner_link;
@@ -1405,19 +1407,16 @@ async function loadHomeEditorialSettings(){
 }
 function renderHomeEditorialPreviews(){
   const banner=document.getElementById("home-banner-preview");banner.replaceChildren();
-  const bannerFile=document.getElementById("home-banner-file").files[0];
-  const bannerSource=bannerFile?(bannerCropObjectUrl||(bannerCropObjectUrl=URL.createObjectURL(bannerFile))):homeEditorialSettings.banner;
-  if(bannerSource){
-    const crop=document.createElement("div");crop.className="banner-crop-preview";crop.title="Arrastrá para ajustar el recorte";
-    const img=document.createElement("img");img.src=bannerSource;img.alt="Vista previa del banner";
-    const updatePosition=()=>{img.style.objectPosition=homeEditorialSettings.banner_position_x+"% "+homeEditorialSettings.banner_position_y+"%";};updatePosition();crop.append(img);
-    let drag=null;
-    crop.addEventListener("pointerdown",event=>{drag={id:event.pointerId,x:event.clientX,y:event.clientY,px:homeEditorialSettings.banner_position_x,py:homeEditorialSettings.banner_position_y};crop.setPointerCapture(event.pointerId);});
-    crop.addEventListener("pointermove",event=>{if(!drag||drag.id!==event.pointerId)return;const rect=crop.getBoundingClientRect();homeEditorialSettings.banner_position_x=Math.max(0,Math.min(100,drag.px-(event.clientX-drag.x)/rect.width*100));homeEditorialSettings.banner_position_y=Math.max(0,Math.min(100,drag.py-(event.clientY-drag.y)/rect.height*100));updatePosition();});
-    const stop=event=>{if(drag&&drag.id===event.pointerId)drag=null;};crop.addEventListener("pointerup",stop);crop.addEventListener("pointercancel",stop);
-    banner.append(crop);
-    const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="Quitar banner";b.onclick=()=>{homeEditorialSettings.banner="";document.getElementById("home-banner-file").value="";if(bannerCropObjectUrl){URL.revokeObjectURL(bannerCropObjectUrl);bannerCropObjectUrl="";}renderHomeEditorialPreviews();};banner.append(b);
-  }
+  const files=Array.from(document.getElementById("home-banner-file").files||[]);
+  const slides=homeEditorialSettings.banners||[];
+  slides.forEach((src,index)=>{
+    const wrap=document.createElement("div");wrap.className="home-editorial-banner-preview";
+    const img=document.createElement("img");img.src=src;img.alt="banner "+(index+1);wrap.append(img);
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="quitar banner "+(index+1);
+    remove.onclick=()=>{homeEditorialSettings.banners.splice(index,1);homeEditorialSettings.banner=homeEditorialSettings.banners[0]||"";renderHomeEditorialPreviews();};
+    wrap.append(remove);banner.append(wrap);
+  });
+  files.forEach((file,index)=>{const item=document.createElement("p");item.textContent="nuevo banner "+(index+1)+": "+file.name;banner.append(item);});
   (homeEditorialSettings.sectors||[]).forEach((slot,index)=>{
     const box=document.getElementById("home-sector-"+(index+1)+"-preview");if(!box)return;box.replaceChildren();
     [["main","Principal"],["hover","Hover"]].forEach(([key,label])=>{if(slot[key]){const wrap=document.createElement("div");const img=document.createElement("img");img.src=slot[key];img.alt=label;wrap.append(img);const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="Quitar "+label.toLowerCase();b.onclick=()=>{slot[key]="";renderHomeEditorialPreviews();};wrap.append(b);box.append(wrap);}});
@@ -1426,19 +1425,21 @@ function renderHomeEditorialPreviews(){
 async function saveHomeEditorialSettings(){
   const button=document.getElementById("save-home-editorial");button.disabled=true;button.textContent="Guardando...";
   try{
-    const next={banner:homeEditorialSettings.banner||"",banner_text:document.getElementById("home-banner-text").value.trim(),banner_link:document.getElementById("home-banner-link").value.trim(),banner_position_x:homeEditorialSettings.banner_position_x,banner_position_y:homeEditorialSettings.banner_position_y,sectors:(homeEditorialSettings.sectors||[]).map((slot,index)=>({main:slot.main||"",hover:slot.hover||"",text:document.getElementById("home-sector-"+(index+1)+"-text").value.trim(),link:document.getElementById("home-sector-"+(index+1)+"-link").value.trim()}))};
-    const bannerFile=document.getElementById("home-banner-file").files[0];if(bannerFile)next.banner=await uploadImage(bannerFile);
+    const banners=[...(homeEditorialSettings.banners||[])];
+    const selectedFiles=Array.from(document.getElementById("home-banner-file").files||[]);
+    for(const file of selectedFiles)banners.push(await uploadImage(file));
+    const next={banner:JSON.stringify(banners),banner_text:document.getElementById("home-banner-text").value.trim(),banner_link:document.getElementById("home-banner-link").value.trim(),banner_position_x:homeEditorialSettings.banner_position_x,banner_position_y:homeEditorialSettings.banner_position_y,sectors:(homeEditorialSettings.sectors||[]).map((slot,index)=>({main:slot.main||"",hover:slot.hover||"",text:document.getElementById("home-sector-"+(index+1)+"-text").value.trim(),link:document.getElementById("home-sector-"+(index+1)+"-link").value.trim()}))};
     for(let n=1;n<=5;n++)for(const key of ["main","hover"]){const file=document.getElementById("home-sector-"+n+"-"+key).files[0];if(file)next.sectors[n-1][key]=await uploadImage(file);}
     const r=await fetch(API+"/admin/catalog-editorial",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token()},body:JSON.stringify(next)});
     const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar el diseño.");
-    homeEditorialSettings=d.settings;
+    homeEditorialSettings={...d.settings,banners,banner:banners[0]||""};
     ["home-banner-file",...Array.from({length:5},(_,i)=>["home-sector-"+(i+1)+"-main","home-sector-"+(i+1)+"-hover"]).flat()].forEach(id=>document.getElementById(id).value="");
-    if(bannerCropObjectUrl){URL.revokeObjectURL(bannerCropObjectUrl);bannerCropObjectUrl="";}renderHomeEditorialPreviews();message.textContent="Diseño de la tienda actualizado.";
+    renderHomeEditorialPreviews();message.textContent="diseño de la tienda actualizado.";
   }catch(e){message.textContent=e.message;}
-  finally{button.disabled=false;button.textContent="Guardar diseño de la tienda";}
+  finally{button.disabled=false;button.textContent="guardar diseño de la tienda";}
 }
 document.getElementById("save-home-editorial").addEventListener("click",saveHomeEditorialSettings);
-document.getElementById("home-banner-file").addEventListener("change",()=>{if(bannerCropObjectUrl){URL.revokeObjectURL(bannerCropObjectUrl);bannerCropObjectUrl="";}homeEditorialSettings.banner_position_x=50;homeEditorialSettings.banner_position_y=50;renderHomeEditorialPreviews();});
+document.getElementById("home-banner-file").addEventListener("change",renderHomeEditorialPreviews);
 
 /* VISIBILIDAD DE LA TIENDA */
 async function loadStoreVisibility(){
