@@ -11,10 +11,6 @@
     const isCatalogPage = Boolean(document.getElementById("catalog"));
 
     const header = `
-      <div class="announcement-bar" style="background-color: #dcd63b;">
-        <marquee id="announcement-message">3 cuotas sin interés / descuentos por transferencia / envíos a todo el país /</marquee>
-      </div>
-
       <header class="site-header">
 
         <div class="header-left">
@@ -110,16 +106,6 @@
     }
 
     mount.innerHTML = header;
-
-    fetch("https://moron-madrid-api.moronmadrid.workers.dev/announcement-bar")
-      .then(response => response.ok ? response.json() : Promise.reject())
-      .then(data => {
-        const announcement = mount.querySelector("#announcement-message");
-        if (announcement && typeof data.message === "string" && data.message.trim()) {
-          announcement.textContent = data.message.trim();
-        }
-      })
-      .catch(() => {});
 
     /* DESPLEGABLES DESKTOP: apertura/cierre por zona completa.
        Se usa delegación de puntero y un pequeño margen de salida
