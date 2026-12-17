@@ -4545,6 +4545,30 @@ if(order.shipping_method==="epick"){
       finally{trackingButton.disabled=false;trackingButton.textContent="Consultar estado E-Pick";}
     });
     epickBox.append(trackingButton);
+    const confirmPickup=document.createElement("button");
+    confirmPickup.type="button";
+    confirmPickup.textContent="Confirmar retiro en E-Pick";
+    confirmPickup.style.marginTop="8px";
+    confirmPickup.addEventListener("click",async()=>{
+      if(!confirm("Confirmar que el paquete está embalado y listo para que E-Pick lo retire?"))return;
+      confirmPickup.disabled=true;
+      confirmPickup.textContent="Confirmando...";
+      try{
+        const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/confirm",{
+          method:"POST",
+          headers:{Authorization:"Bearer "+token()}
+        });
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"E-Pick no pudo confirmar el retiro. Comprobá que el envío esté pagado.");
+        message.textContent=data.message||"Retiro confirmado en E-Pick.";
+        await loadOrders();
+      }catch(error){
+        message.textContent=error.message;
+        confirmPickup.disabled=false;
+        confirmPickup.textContent="Confirmar retiro en E-Pick";
+      }
+    });
+    epickBox.append(confirmPickup);
   }else{
     const epickHelp=document.createElement("p");
     epickHelp.textContent=order.payment_status==="paid"
