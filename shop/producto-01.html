@@ -591,6 +591,10 @@
 
   </header>
 
+  <div class="announcement-bar" style="background-color: #dcd63b;">
+    <marquee id="announcement-message">3 cuotas sin interés / descuentos por transferencia / envíos a todo el país /</marquee>
+  </div>
+
   <!-- /* MENÚ MOBILE */ -->
   <nav class="mobile-panel" id="mobile-panel" hidden>
 
@@ -686,6 +690,14 @@
 
   <script>
     const API_URL = "https://moron-madrid-api.moronmadrid.workers.dev";
+
+    fetch(API_URL + "/announcement-bar")
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        const announcement = document.getElementById("announcement-message");
+        if (announcement && typeof data.message === "string" && data.message.trim()) announcement.textContent = data.message.trim();
+      })
+      .catch(() => {});
 
     const page = document.getElementById("product-page");
     const params = new URLSearchParams(window.location.search);
