@@ -254,6 +254,35 @@
 
     .checkout-option.disabled { opacity: .45; cursor: not-allowed; }
 
+    .checkout-payment-copy { min-width: 0; }
+    .checkout-payment-logos {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 5px 0;
+    }
+    .checkout-payment-logos img {
+      display: block;
+      width: auto;
+      max-width: 48px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .checkout-payment-disclaimer { white-space: normal; }
+    .checkout-installments-table-wrap { width: 100%; overflow-x: auto; }
+    .checkout-installments-table { width: 100%; border-collapse: collapse; font-size: .66rem; }
+    .checkout-installments-table th,
+    .checkout-installments-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      font-weight: 400;
+    }
+    .checkout-installments-table th { color: #666; }
+
+
+
     /* RESUMEN */
 
     .checkout-summary {
@@ -737,7 +766,7 @@
 
               <div class="checkout-field">
                 <label for="phone">teléfono</label>
-                <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+                <input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel">
               </div>
 
               <div class="checkout-field full">
@@ -748,87 +777,114 @@
             </div>
           </section>
 
-          <!-- ENVÍO -->
+          <!-- DATOS DE ENVÍO -->
 
           <section class="checkout-section">
-            <h2>envío</h2>
+            <h2>datos de envío</h2>
 
-            <div class="checkout-options">
-
-              <label class="checkout-option disabled">
-                <input type="radio" name="shipping_method" value="correo_argentino" disabled>
-                <span>
-                  <strong>correo argentino</strong>
-                  <small>disponibilidad y cotización próximamente.</small>
-                </span>
-              </label>
-
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="coordinar" checked>
-                <span>
-                  <strong>envío a coordinar</strong>
-                  <small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small>
-                </span>
-              </label>
-
-            </div>
-
-            <div class="checkout-fields" style="margin-top:18px">
-
-              <div class="checkout-field full">
-                <label for="shipping_address">dirección de entrega *</label>
-                <input id="shipping_address" name="shipping_address" required maxlength="250" autocomplete="street-address">
+            <div class="checkout-fields">
+              <div class="checkout-field">
+                <label for="shipping_street">calle *</label>
+                <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1">
               </div>
-
+              <div class="checkout-field">
+                <label for="shipping_number">altura *</label>
+                <input id="shipping_number" name="shipping_number" required maxlength="20">
+              </div>
+              <div class="checkout-field">
+                <label for="shipping_city">localidad *</label>
+                <input id="shipping_city" name="shipping_city" required maxlength="150" autocomplete="address-level2">
+              </div>
+              <div class="checkout-field">
+                <label for="shipping_province">provincia *</label>
+                <input id="shipping_province" name="shipping_province" required maxlength="150" autocomplete="address-level1">
+              </div>
               <div class="checkout-field">
                 <label for="postal_code">código postal *</label>
-                <input id="postal_code" name="postal_code" required maxlength="15" autocomplete="postal-code">
+                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code">
               </div>
-
               <div class="checkout-field">
-                <label for="shipping_note">localidad / provincia</label>
-                <input id="shipping_note" name="shipping_note" maxlength="150" placeholder="localidad, provincia">
+                <label for="shipping_extra">piso, departamento / indicaciones</label>
+                <input id="shipping_extra" name="shipping_extra" maxlength="150">
               </div>
-
             </div>
           </section>
 
-          <!-- MEDIOS DE PAGO -->
+          <!-- COTIZACIONES DE ENVÍO -->
 
           <section class="checkout-section">
-            <h2>medio de pago</h2>
+            <h2>cotizaciones e-pick / correo argentino</h2>
+
+            <p class="checkout-transfer-note" style="margin:0 0 14px">
+              elegí una de las opciones disponibles para tu domicilio.
+            </p>
+            <div id="shipping-options" class="checkout-options" aria-live="polite">
+              <label class="checkout-option">
+                <input type="radio" name="shipping_method" value="coordinar" checked>
+                <span><strong>envío a coordinar</strong><small>coordinaremos el envío después de confirmar la compra. El costo se abona por separado.</small></span>
+              </label>
+            </div>
+            <p id="epick-quote-message" class="checkout-transfer-note" hidden aria-live="polite" style="margin:12px 0 0"></p>
+          </section>
+
+          <!-- OPCIONES DE PAGO -->
+
+          <section class="checkout-section">
+            <h2>opciones de pago</h2>
 
             <div class="checkout-options">
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="mercadopago" checked>
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>mercado pago</strong>
-                  <small>pagá con los medios disponibles en Mercado Pago.</small>
+                  <small>2 y 3 cuotas sin interés. Hasta 6 cuotas con interés, según tarjeta y banco.</small>
+                  <span class="checkout-payment-logos">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/visa.gif" alt="Visa">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/master.gif" alt="Mastercard">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/cabal.gif" alt="Cabal">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/amex.gif" alt="American Express">
+                  </span>
+                  <div class="checkout-installments-table-wrap">
+                    <table class="checkout-installments-table">
+                      <thead><tr><th>cuotas</th><th>intereses</th><th>total</th></tr></thead>
+                      <tbody id="checkout-mp-installments">
+                        <tr><td colspan="3">consultando financiación…</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <small class="checkout-payment-disclaimer"><strong>Los valores de financiación son orientativos y se calculan tomando como referencia una tarjeta. Pueden variar según la tarjeta, el banco o las actualizaciones de Mercado Pago.</strong></small>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="uala">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>ualá bis</strong>
-                  <small>pagá en cuotas según las opciones habilitadas.</small>
+                  <small>hasta 3 cuotas sin interés con tarjetas de crédito.</small>
+                  <span class="checkout-payment-logos">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/visa.gif" alt="Visa">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/master.gif" alt="Mastercard">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/amex.gif" alt="American Express">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/cabal.gif" alt="Cabal">
+                    <img src="https://www.mercadopago.com/org-img/MP3/API/logos/naranja.gif" alt="Naranja">
+                  </span>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="transferencia">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>transferencia bancaria</strong>
-                  <small>obtené un descuento adicional sobre el importe después del cupón.</small>
+                  <small id="checkout-transfer-payment-description">descuento sobre el importe después del cupón.</small>
                 </span>
               </label>
 
               <label class="checkout-option">
                 <input type="radio" name="payment_method" value="acordar">
-                <span>
+                <span class="checkout-payment-copy">
                   <strong>acordar pago</strong>
-                  <small>esta opción es únicamente para retiro en Haedo, Buenos Aires.</small>
+                  <small>únicamente para retiro en Haedo, Buenos Aires.</small>
                 </span>
               </label>
 
@@ -850,6 +906,11 @@
           <div class="checkout-summary-row">
             <span>subtotal</span>
             <strong id="checkout-subtotal">$ 0</strong>
+          </div>
+
+          <div class="checkout-summary-row" id="checkout-shipping-row" hidden>
+            <span>envío</span>
+            <strong id="checkout-shipping-cost">$ 0</strong>
           </div>
 
           <div class="checkout-summary-row discount" id="checkout-coupon-row" hidden>
