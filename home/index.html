@@ -1129,7 +1129,7 @@ html,body,body *{text-transform:lowercase!important}
   <header class="home-header">
     <nav class="home-nav home-nav-left" aria-label="Navegación principal">
       <a href="#inicio" data-portfolio-filter="todos">inicio</a>
-      <a href="#estudio" data-portfolio-filter="estudio">estudio</a>
+      <a href="#portfolio">estudio</a>
     </nav>
 
     <a href="https://moronmadrid.com" class="home-logo" aria-label="Morón Madrid, inicio">
@@ -1156,7 +1156,7 @@ html,body,body *{text-transform:lowercase!important}
   <nav class="home-mobile-menu" id="homeMobileMenu" aria-label="Menú móvil" hidden>
     <button class="home-menu-close" id="homeMenuClose" type="button" aria-label="Cerrar menú">×</button>
     <a href="#inicio" data-portfolio-filter="todos">inicio</a>
-    <a href="#estudio" data-portfolio-filter="estudio">estudio</a>
+    <a href="#portfolio">estudio</a>
     <a href="https://moronmadrid.com.ar" class="home-store-link">tienda<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEguX14GzmThK94GeMibceKA7zICqad06YxNNfXdMDJWfekWmO24pdYg9z9BdkouOws5N-Haa-0IfN-U79hTyy7-EB1WS40G4UsRYDb8xFVnx9iB5SYvx0J5BH5a5E35dx3srcSqWHckxVBJ/s1600/nuevo-2.gif" alt="" class="home-store-gif"></a>
     <a href="#nosotros">nosotros</a>
     <a href="#contacto">contacto</a>
@@ -1400,7 +1400,7 @@ html,body,body *{text-transform:lowercase!important}
         if (target === "#nosotros" || target === "#contacto") return;
         history.replaceState(null, "", target);
       }));
-      const initialCategory = location.hash === "#estudio" ? "estudio" : location.hash === "#coleccion" ? "coleccion" : "todos";
+      const initialCategory = location.hash === "#coleccion" ? "coleccion" : "todos";
       setFilter(initialCategory);
 
       /* Las imágenes administradas reemplazan la grilla estática cuando hay contenido en el Admin. */
