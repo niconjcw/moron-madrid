@@ -11,6 +11,10 @@
     const isCatalogPage = Boolean(document.getElementById("catalog"));
 
     const header = `
+      <div class="announcement-bar" style="background-color: #dcd63b;">
+        <marquee id="announcement-message">3 cuotas sin interés / descuentos por transferencia / envíos a todo el país /</marquee>
+      </div>
+
       <header class="site-header">
 
         <div class="header-left">
@@ -67,10 +71,6 @@
         </div>
 
       </header>
-
-      <div class="announcement-bar" style="background-color: #dcd63b;">
-        <marquee id="announcement-message">3 cuotas sin interés / descuentos por transferencia / envíos a todo el país /</marquee>
-      </div>
 
       <nav class="mobile-panel" id="mobile-panel" hidden>
         <button class="mobile-close" id="mobile-close"
