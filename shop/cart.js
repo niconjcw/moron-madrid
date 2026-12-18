@@ -432,15 +432,16 @@
       }
 
       .mm-cart-transfer-option {
-        border-top: 0 !important;
         display: flex;
         align-items: center;
         gap: 9px;
-        min-height: 30px;
+        height: 30px;
+        min-height: 0;
         margin: 0;
         padding: 0;
-        border-top: 1px solid #000;
+        border-top: 0;
         font-size: .75rem;
+        line-height: 30px;
         cursor: pointer;
       }
 
