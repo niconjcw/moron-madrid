@@ -432,6 +432,7 @@
       }
 
       .mm-cart-transfer-option {
+        border-top: 0 !important;
         display: flex;
         align-items: center;
         gap: 9px;
