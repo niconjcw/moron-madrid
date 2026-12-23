@@ -749,19 +749,20 @@
 
         <div>
 
-          <!-- CÓDIGO POSTAL Y OPCIONES DE ENVÍO -->
+          <!-- OPCIONES DE ENVÍO -->
           <section class="checkout-section" id="shipping-search-step">
             <h2>1. opciones de envío</h2>
-            <div class="checkout-fields">
-              <div class="checkout-field full">
-                <label for="postal_code">código postal *</label>
-                <div class="checkout-postal-search">
-                  <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" placeholder="ingresá tu código postal">
-                  <button type="button" id="search-shipping" class="checkout-search-button">buscar</button>
-                </div>
-              </div>
+            <p class="checkout-transfer-note" style="margin:0 0 14px">elegí cómo querés recibir tu compra.</p>
+            <div id="shipping-options" class="checkout-options" aria-live="polite">
+              <label class="checkout-option">
+                <input type="radio" name="shipping_method" value="envio_a_coordinar">
+                <span><strong>envío a domicilio</strong><small>coordinaremos el costo y la entrega después de confirmar el pedido.</small></span>
+              </label>
+              <label class="checkout-option">
+                <input type="radio" name="shipping_method" value="retiro_haedo">
+                <span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.</small></span>
+              </label>
             </div>
-            <div id="shipping-options" class="checkout-options" aria-live="polite" hidden></div>
             <button type="button" id="continue-shipping" class="checkout-submit" disabled>siguiente</button>
           </section>
 
