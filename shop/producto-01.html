@@ -1620,14 +1620,14 @@
       shippingCalculator.append(shippingRow, shippingResult);
 
       postalCodeInput.addEventListener("input", () => {
-        postalCodeInput.value = postalCodeInput.value.replace(/\\D/g, "").slice(0, 4);
-        shippingButton.disabled = !/^\\d{4}$/.test(postalCodeInput.value);
+        postalCodeInput.value = postalCodeInput.value.replace(/\D/g, "").slice(0, 4);
+        shippingButton.disabled = !/^\d{4}$/.test(postalCodeInput.value);
         shippingResult.hidden = true;
       });
 
       shippingButton.addEventListener("click", async () => {
         const postalCode = postalCodeInput.value.trim();
-        if (!/^\\d{4}$/.test(postalCode)) return;
+        if (!/^\d{4}$/.test(postalCode)) return;
         shippingButton.disabled = true;
         shippingButton.textContent = "calculando…";
         shippingResult.hidden = false;
@@ -1656,7 +1656,7 @@
         } catch (error) {
           shippingResult.textContent = error.message || "No se pudo cotizar el envío.";
         } finally {
-          shippingButton.disabled = !/^\\d{4}$/.test(postalCodeInput.value);
+          shippingButton.disabled = !/^\d{4}$/.test(postalCodeInput.value);
           shippingButton.textContent = "calcular envío";
         }
       });
