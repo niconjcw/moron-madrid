@@ -200,6 +200,10 @@
       gap: 7px;
     }
 
+    .checkout-postal-search { display:flex; gap:0; }
+    .checkout-postal-search input { min-width:0; flex:1; }
+    .checkout-search-button { padding:0 24px; border:1px solid #000; background:#000; color:#fff; cursor:pointer; text-transform:lowercase; }
+    .checkout-search-button:disabled { opacity:.5; cursor:wait; }
     .checkout-field.full { grid-column: 1 / -1; }
     .checkout-field label { font-size: .75rem; }
 
@@ -745,46 +749,49 @@
 
         <div>
 
-          <!-- DATOS PERSONALES -->
-
-          <section class="checkout-section">
-            <h2>datos personales</h2>
-
+          <!-- CÓDIGO POSTAL Y OPCIONES DE ENVÍO -->
+          <section class="checkout-section" id="shipping-search-step">
+            <h2>1. opciones de envío</h2>
             <div class="checkout-fields">
+              <div class="checkout-field full">
+                <label for="postal_code">código postal *</label>
+                <div class="checkout-postal-search">
+                  <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" placeholder="ingresá tu código postal">
+                  <button type="button" id="search-shipping" class="checkout-search-button">buscar</button>
+                </div>
+              </div>
+            </div>
+            <div id="shipping-options" class="checkout-options" aria-live="polite" hidden></div>
+            <button type="button" id="continue-shipping" class="checkout-submit" disabled>siguiente</button>
+          </section>
 
+          <!-- DATOS PERSONALES -->
+          <section class="checkout-section" id="checkout-personal-step" hidden>
+            <h2>2. datos personales</h2>
+            <div class="checkout-fields">
               <div class="checkout-field full">
                 <label for="customer_name">nombre y apellido *</label>
                 <input id="customer_name" name="customer_name" required maxlength="120" autocomplete="name">
               </div>
-
               <div class="checkout-field">
                 <label for="email">email *</label>
                 <input id="email" name="email" type="email" required maxlength="160" autocomplete="email">
               </div>
-
               <div class="checkout-field">
-                <label for="phone">teléfono</label>
+                <label for="phone">teléfono *</label>
                 <input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel">
               </div>
-
               <div class="checkout-field full">
                 <label for="customer_dni">DNI</label>
                 <input id="customer_dni" name="customer_dni" maxlength="20" inputmode="numeric">
               </div>
-
             </div>
           </section>
 
           <!-- DATOS DE ENVÍO -->
-
-          <section class="checkout-section">
-            <h2>datos de envío</h2>
-
+          <section class="checkout-section" id="checkout-address-step" hidden>
+            <h2>3. datos de envío</h2>
             <div class="checkout-fields">
-              <div class="checkout-field full">
-                <label for="postal_code">código postal *</label>
-                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code">
-              </div>
               <div class="checkout-field">
                 <label for="shipping_street">calle *</label>
                 <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1">
@@ -801,37 +808,17 @@
                 <label for="shipping_province">provincia *</label>
                 <input id="shipping_province" name="shipping_province" required maxlength="150" autocomplete="address-level1">
               </div>
-              <div class="checkout-field">
+              <div class="checkout-field full">
                 <label for="shipping_extra">piso, departamento / indicaciones</label>
                 <input id="shipping_extra" name="shipping_extra" maxlength="150">
               </div>
             </div>
           </section>
 
-          <!-- COTIZACIONES DE ENVÍO -->
-
-          <section class="checkout-section">
-            <h2>opciones de envío</h2>
-
-            <p class="checkout-transfer-note" style="margin:0 0 14px">
-              elegí cómo querés recibir tu compra.
-            </p>
-            <div id="shipping-options" class="checkout-options" aria-live="polite">
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="epick" checked disabled>
-                <span><strong>E-Pick</strong><small>ingresá tu código postal para cotizar el envío.</small></span>
-              </label>
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="retiro_haedo">
-                <span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.</small></span>
-              </label>
-            </div>
-          </section>
-
           <!-- OPCIONES DE PAGO -->
 
           <section class="checkout-section">
-            <h2>opciones de pago</h2>
+            <h2>4. opciones de pago</h2>
 
             <div class="checkout-options">
 
