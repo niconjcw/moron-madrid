@@ -4569,13 +4569,16 @@ if(order.shipping_method==="epick"){
           epickBox.append(link);
         }
         message.textContent="Estado E-Pick actualizado.";
+        await loadOrders();
       }catch(error){message.textContent=error.message;}
       finally{trackingButton.disabled=false;trackingButton.textContent="Consultar estado E-Pick";}
     });
     epickBox.append(trackingButton);
     const confirmPickup=document.createElement("button");
     confirmPickup.type="button";
-    confirmPickup.textContent="Confirmar retiro en E-Pick";
+    confirmPickup.textContent=order.epick_status==="PAYED"?"Confirmar retiro en E-Pick":"Esperando pago en E-Pick";
+    confirmPickup.disabled=order.epick_status!=="PAYED";
+    confirmPickup.title=order.epick_status==="PAYED"?"":"Primero pagá el envío E-Pick y consultá su tracking para actualizar el estado.";
     confirmPickup.style.marginTop="8px";
     confirmPickup.addEventListener("click",async()=>{
       if(!confirm("Confirmar que el paquete está embalado y listo para que E-Pick lo retire?"))return;
