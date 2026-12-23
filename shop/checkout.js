@@ -180,7 +180,11 @@
       renderSummary();
       return;
     }
-    if (postalCode === lastShippingPostalCode && shippingQuote) return;
+    if (postalCode === lastShippingPostalCode && shippingQuote) {
+      const options = getElement("shipping-options");
+      if (options) options.hidden = false;
+      return;
+    }
     lastShippingPostalCode = postalCode;
     const requestId = ++shippingQuoteRequestId;
     shippingQuote = null;
@@ -221,6 +225,7 @@
     const container = getElement("shipping-options");
     if (!container) return;
     container.replaceChildren();
+    container.hidden = false;
     const choices = [
       { value: "epick", title: "E-Pick", description: shippingQuoteLoading
         ? "calculando envío…"
@@ -1131,22 +1136,40 @@
     ].forEach(id => {
       getElement(id).addEventListener("input", renderSummary);
     });
-    getElement("postal_code").addEventListener("blur", () => {
-      const postalCode = String(getElement("postal_code").value || "").trim();
-      if (/^\d{4}$/.test(postalCode) && !shippingQuote && !shippingQuoteLoading) requestShippingQuote();
-    });
     getElement("postal_code").addEventListener("input", () => {
-      const postalCode = String(getElement("postal_code").value || "").trim();
-      if (postalCode.length === 4 && postalCode !== lastShippingPostalCode) requestShippingQuote();
-      if (postalCode.length < 4) {
-        lastShippingPostalCode = "";
-        shippingQuote = null;
-        shippingQuoteRequestId++;
-        shippingQuoteLoading = false;
-        if (preferredShippingMethod === "epick") preferredShippingMethod = "retiro_haedo";
-        renderShippingOptions();
-        renderSummary();
-      }
+      const field = getElement("postal_code");
+      field.value = field.value.replace(/\D/g, "").slice(0, 4);
+      const button = getElement("search-shipping");
+      if (button) button.disabled = !/^\d{4}$/.test(field.value);
+      lastShippingPostalCode = "";
+      shippingQuote = null;
+      shippingQuoteRequestId++;
+      shippingQuoteLoading = false;
+      preferredShippingMethod = "retiro_haedo";
+      const options = getElement("shipping-options");
+      if (options) { options.hidden = true; options.replaceChildren(); }
+      getElement("continue-shipping").disabled = true;
+      renderSummary();
+    });
+    getElement("search-shipping").addEventListener("click", () => {
+      const field = getElement("postal_code");
+      if (!field.reportValidity()) return;
+      requestShippingQuote();
+    });
+    getElement("shipping-options").addEventListener("change", event => {
+      if (event.target?.name !== "shipping_method") return;
+      preferredShippingMethod = event.target.value;
+      updateShippingFields();
+      updateAcordarAvailability();
+      getElement("continue-shipping").disabled = false;
+      renderSummary();
+    });
+    getElement("continue-shipping").addEventListener("click", () => {
+      const selected = getSelectedShippingMethod();
+      if (!selected || (selected === "epick" && !shippingQuote)) return;
+      getElement("checkout-personal-step").hidden = false;
+      getElement("checkout-address-step").hidden = selected === "retiro_haedo";
+      getElement("checkout-personal-step").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.querySelectorAll(
@@ -1198,6 +1221,11 @@
       }
     });
 
+    getElement("search-shipping").disabled = true;
+    renderShippingOptions();
+    getElement("shipping-options").hidden = true;
+    getElement("continue-shipping").disabled = true;
+    updateShippingFields();
     updatePaymentDisplay();
   }
 
