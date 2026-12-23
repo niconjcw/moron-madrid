@@ -1595,72 +1595,6 @@
           console.error("No se pudo cargar el descuento por transferencia:", error);
         });
 
-      const shippingCalculator = document.createElement("section");
-      shippingCalculator.className = "product-shipping-calculator";
-      shippingCalculator.setAttribute("aria-label", "calcular envío");
-      const shippingRow = document.createElement("div");
-      shippingRow.className = "product-shipping-row";
-      const postalCodeInput = document.createElement("input");
-      postalCodeInput.type = "text";
-      postalCodeInput.inputMode = "numeric";
-      postalCodeInput.autocomplete = "postal-code";
-      postalCodeInput.maxLength = 8;
-      postalCodeInput.placeholder = "código postal";
-      postalCodeInput.setAttribute("aria-label", "código postal");
-      const shippingButton = document.createElement("button");
-      shippingButton.type = "button";
-      shippingButton.textContent = "calcular envío";
-      shippingButton.disabled = true;
-      shippingRow.append(postalCodeInput, shippingButton);
-      const shippingResult = document.createElement("p");
-      shippingResult.className = "product-shipping-result";
-      shippingResult.setAttribute("role", "status");
-      shippingResult.setAttribute("aria-live", "polite");
-      shippingResult.hidden = true;
-      shippingCalculator.append(shippingRow, shippingResult);
-
-      postalCodeInput.addEventListener("input", () => {
-        postalCodeInput.value = postalCodeInput.value.replace(/\D/g, "").slice(0, 4);
-        shippingButton.disabled = !/^\d{4}$/.test(postalCodeInput.value);
-        shippingResult.hidden = true;
-      });
-
-      shippingButton.addEventListener("click", async () => {
-        const postalCode = postalCodeInput.value.trim();
-        if (!/^\d{4}$/.test(postalCode)) return;
-        shippingButton.disabled = true;
-        shippingButton.textContent = "calculando…";
-        shippingResult.hidden = false;
-        shippingResult.textContent = "consultando tarifa de E-Pick…";
-        try {
-          const response = await fetch(`${API_URL}/shipping/epick/quote`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              postal_code: postalCode,
-              product_id: String(product.id)
-            })
-          });
-          let data = {};
-          try { data = await response.json(); } catch {}
-          if (!response.ok) throw new Error(data.error || "No se pudo cotizar el envío.");
-          if (!data.available || !data.option) {
-            throw new Error(data.message || "E-Pick no tiene cobertura para este código postal.");
-          }
-          const option = data.option;
-          const eta = Array.isArray(option.eta)
-            ? `${option.eta[0]} a ${option.eta[1]} días`
-            : "plazo a confirmar";
-          shippingResult.textContent =
-            `E-Pick · ${formatPrice(option.price)} · ${eta} · ${option.package || "servicio según destino"}`;
-        } catch (error) {
-          shippingResult.textContent = error.message || "No se pudo cotizar el envío.";
-        } finally {
-          shippingButton.disabled = !/^\d{4}$/.test(postalCodeInput.value);
-          shippingButton.textContent = "calcular envío";
-        }
-      });
-
       const shareButton = document.createElement("button");
       shareButton.type = "button";
       shareButton.className = "product-share-link";
@@ -1909,7 +1843,6 @@
         installments,
         information,
         options,
-        shippingCalculator,
         back
       );
       page.append(gallery, details);
