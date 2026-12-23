@@ -277,6 +277,14 @@
       width:100%!important;
       gap:0!important;
     }
+    .product-shipping-result{
+      margin:0;
+      padding:10px 12px;
+      border:1px solid #000;
+      border-top:0;
+      font-size:.75rem;
+      line-height:1.4;
+    }
     .product-shipping-row input,
     .product-shipping-row button{
       flex:0 0 50%!important;
@@ -1604,7 +1612,54 @@
       shippingButton.textContent = "calcular envío";
       shippingButton.disabled = true;
       shippingRow.append(postalCodeInput, shippingButton);
-      shippingCalculator.append(shippingRow);
+      const shippingResult = document.createElement("p");
+      shippingResult.className = "product-shipping-result";
+      shippingResult.setAttribute("role", "status");
+      shippingResult.setAttribute("aria-live", "polite");
+      shippingResult.hidden = true;
+      shippingCalculator.append(shippingRow, shippingResult);
+
+      postalCodeInput.addEventListener("input", () => {
+        postalCodeInput.value = postalCodeInput.value.replace(/\\D/g, "").slice(0, 4);
+        shippingButton.disabled = !/^\\d{4}$/.test(postalCodeInput.value);
+        shippingResult.hidden = true;
+      });
+
+      shippingButton.addEventListener("click", async () => {
+        const postalCode = postalCodeInput.value.trim();
+        if (!/^\\d{4}$/.test(postalCode)) return;
+        shippingButton.disabled = true;
+        shippingButton.textContent = "calculando…";
+        shippingResult.hidden = false;
+        shippingResult.textContent = "consultando tarifa de E-Pick…";
+        try {
+          const response = await fetch(`${API_URL}/shipping/epick/quote`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              postal_code: postalCode,
+              product_id: String(product.id)
+            })
+          });
+          let data = {};
+          try { data = await response.json(); } catch {}
+          if (!response.ok) throw new Error(data.error || "No se pudo cotizar el envío.");
+          if (!data.available || !data.option) {
+            throw new Error(data.message || "E-Pick no tiene cobertura para este código postal.");
+          }
+          const option = data.option;
+          const eta = Array.isArray(option.eta)
+            ? `${option.eta[0]} a ${option.eta[1]} días`
+            : "plazo a confirmar";
+          shippingResult.textContent =
+            `E-Pick · ${formatPrice(option.price)} · ${eta} · ${option.package || "servicio según destino"}`;
+        } catch (error) {
+          shippingResult.textContent = error.message || "No se pudo cotizar el envío.";
+        } finally {
+          shippingButton.disabled = !/^\\d{4}$/.test(postalCodeInput.value);
+          shippingButton.textContent = "calcular envío";
+        }
+      });
 
       const shareButton = document.createElement("button");
       shareButton.type = "button";
