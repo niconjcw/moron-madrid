@@ -1354,6 +1354,34 @@
     }
 
 
+
+    /* El bloque de importes queda siempre apoyado sobre el footer. */
+    @media (min-width: 751px) {
+      .checkout-container {
+        display: flex;
+        flex-direction: column;
+      }
+      #checkout-form {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+      }
+      .checkout-layout {
+        flex: 1 0 auto;
+        align-items: stretch;
+      }
+      .checkout-summary {
+        position: static !important;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 100%;
+      }
+      .checkout-totals-box {
+        margin-top: auto;
+      }
+    }
+
     /* AUDITORÍA FINAL: BORDES COMPARTIDOS, SIN DOBLE TRAZO */
     /* El marco de body y el divisor central ya dibujan estos laterales. */
     .checkout-title,
