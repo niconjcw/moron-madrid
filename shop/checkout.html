@@ -205,6 +205,7 @@
     .checkout-search-button { padding:0 24px; border:1px solid #000; background:#000; color:#fff; cursor:pointer; text-transform:lowercase; }
     .checkout-search-button:disabled { opacity:.5; cursor:wait; }
     .checkout-field.full { grid-column: 1 / -1; }
+    .checkout-quote-result { min-height:18px;margin:8px 0 0;font-size:.72rem;line-height:1.5;color:#555; }
     .checkout-field label { font-size: .75rem; }
 
     .checkout-field input,
@@ -755,13 +756,21 @@
             <p class="checkout-transfer-note" style="margin:0 0 14px">elegí cómo querés recibir tu compra.</p>
             <div id="shipping-options" class="checkout-options" aria-live="polite">
               <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="envio_a_coordinar">
-                <span><strong>envío a domicilio</strong><small>coordinaremos el costo y la entrega después de confirmar el pedido.</small></span>
+                <input type="radio" name="shipping_method" value="epick">
+                <span><strong>envío a domicilio · E-Pick</strong><small>calculá el costo y el plazo ingresando tu código postal.</small></span>
               </label>
               <label class="checkout-option">
                 <input type="radio" name="shipping_method" value="retiro_haedo">
                 <span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.</small></span>
               </label>
+            </div>
+            <div class="checkout-field full" id="epick-postal-field">
+              <label for="postal_code">código postal para cotizar *</label>
+              <div class="checkout-postal-search">
+                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" placeholder="ej. 1706">
+                <button type="button" id="epick-quote-button" class="checkout-search-button">calcular envío</button>
+              </div>
+              <p id="epick-quote-result" class="checkout-quote-result" aria-live="polite"></p>
             </div>
             <button type="button" id="continue-shipping" class="checkout-submit" disabled>siguiente</button>
           </section>
@@ -808,10 +817,6 @@
               <div class="checkout-field">
                 <label for="shipping_province">provincia *</label>
                 <input id="shipping_province" name="shipping_province" required maxlength="150" autocomplete="address-level1">
-              </div>
-              <div class="checkout-field">
-                <label for="postal_code">código postal *</label>
-                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code">
               </div>
               <div class="checkout-field full">
                 <label for="shipping_extra">piso, departamento / indicaciones</label>
