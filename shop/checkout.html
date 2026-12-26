@@ -1298,6 +1298,37 @@
     }
 
 
+    /* EVITAR BORDES DOBLES EN UNIONES DE CAJAS */
+    .checkout-options > .checkout-option,
+    #shipping-options > .checkout-option {
+      border-top: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-bottom: 1px solid #000 !important;
+    }
+
+    /* El borde inferior del título ya cierra la caja: la primera opción
+       no vuelve a dibujar esa misma línea. */
+    .checkout-section > h2 + .checkout-options > .checkout-option:first-child,
+    .checkout-section > h2 + .checkout-shipping-quote-row + #shipping-options > .checkout-option:first-child {
+      border-top: 0 !important;
+    }
+
+    /* El resumen y sus cajas internas comparten una sola línea exterior. */
+    .checkout-totals-box > :first-child {
+      border-top: 0 !important;
+    }
+    .checkout-totals-box > :last-child {
+      border-bottom: 0 !important;
+    }
+
+    /* Evita que la primera caja del footer y el checkout dibujen dos líneas
+       en el mismo encuentro. */
+    .checkout-container {
+      border-bottom: 0;
+    }
+
+
   </style>
 </head>
 
