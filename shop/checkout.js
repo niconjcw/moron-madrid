@@ -454,18 +454,6 @@
     requestCheckoutInstallments();
     renderLiveDetails();
 
-    /* NOTA DE TRANSFERENCIA */
-
-    const transferNote = getElement("checkout-transfer-note");
-
-    if (transferNote) {
-      setRowVisibility(transferNote, isTransfer);
-
-      if (isTransfer && paymentSettings) {
-        transferNote.textContent =
-          "el total incluye el descuento por transferencia.";
-      }
-    }
   }
 
   /* =========================================
