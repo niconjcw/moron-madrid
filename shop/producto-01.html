@@ -1564,6 +1564,54 @@
 
       options.appendChild(buyButton);
 
+
+      const shippingCalculator = document.createElement("section");
+      shippingCalculator.className = "product-shipping-calculator";
+      shippingCalculator.style.cssText = "margin:14px 0;padding:14px 0;border-top:1px solid #000;border-bottom:1px solid #000;";
+      const shippingTitle = document.createElement("p");
+      shippingTitle.textContent = "calculá el costo de envío";
+      shippingTitle.style.cssText = "margin:0 0 9px;font-size:.72rem;";
+      const shippingRow = document.createElement("div");
+      shippingRow.style.cssText = "display:flex;gap:0;";
+      const shippingPostal = document.createElement("input");
+      shippingPostal.type = "text";
+      shippingPostal.inputMode = "numeric";
+      shippingPostal.maxLength = 4;
+      shippingPostal.placeholder = "código postal";
+      shippingPostal.setAttribute("aria-label","código postal");
+      shippingPostal.style.cssText = "min-width:0;flex:1;padding:10px;border:1px solid #000;background:transparent;font:inherit;font-size:.72rem;";
+      const shippingButton = document.createElement("button");
+      shippingButton.type = "button";
+      shippingButton.textContent = "calcular";
+      shippingButton.style.cssText = "padding:0 16px;border:1px solid #000;background:#000;color:#fff;font:inherit;font-size:.72rem;cursor:pointer;";
+      const shippingResult = document.createElement("p");
+      shippingResult.setAttribute("aria-live","polite");
+      shippingResult.style.cssText = "margin:9px 0 0;font-size:.7rem;line-height:1.5;color:#555;";
+      shippingButton.addEventListener("click", async () => {
+        const cp = shippingPostal.value.trim();
+        if (!/^\\d{4}$/.test(cp)) { shippingResult.textContent = "Ingresá un código postal argentino de 4 dígitos."; return; }
+        shippingButton.disabled = true;
+        shippingButton.textContent = "calculando...";
+        shippingResult.textContent = "consultando E-Pick...";
+        try {
+          const response = await fetch(API_URL + "/shipping/epick/quote", {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({postal_code:cp,value:Number(product.price)||1})
+          });
+          const data = await response.json().catch(()=>({}));
+          if (!response.ok || data.isValid !== true || data.available !== true) throw new Error(data.error || data.message || "No hay cotización disponible para ese código postal.");
+          const eta = Array.isArray(data.eta) && data.eta.length===2 ? (data.eta[0]===data.eta[1]?data.eta[0]+" días":data.eta[0]+" a "+data.eta[1]+" días") : "a confirmar";
+          shippingResult.textContent = "E-Pick · " + formatPrice(data.price) + " · entrega estimada: " + eta + ".";
+        } catch(error) {
+          shippingResult.textContent = error.message || "No se pudo calcular el envío.";
+        } finally {
+          shippingButton.disabled = false;
+          shippingButton.textContent = "calcular";
+        }
+      });
+      shippingRow.append(shippingPostal,shippingButton);
+      shippingCalculator.append(shippingTitle,shippingRow,shippingResult);
+
       const purchaseBenefits = document.createElement("div");
       purchaseBenefits.className = "product-purchase-benefits";
       purchaseBenefits.hidden = true;
@@ -1840,6 +1888,7 @@
       details.append(
         heading,
         purchaseBenefits,
+        shippingCalculator,
         installments,
         information,
         options,
