@@ -161,12 +161,26 @@
     }
 
     .checkout-container {
-      width: min(1200px, 94%);
-      margin: 55px auto;
+      position: relative;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 55px 0;
+    }
+
+    .checkout-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px solid #000;
+      pointer-events: none;
     }
 
     .checkout-title {
       margin: 0 0 35px;
+      padding: 0 40px;
       font-size: 1.1rem;
       font-weight: 400;
       text-transform: lowercase;
@@ -174,7 +188,7 @@
 
     .checkout-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 0;
       align-items: start;
     }
@@ -182,7 +196,7 @@
     /* dos columnas limpias, separadas por una única línea */
     .checkout-layout > div:first-child {
       min-width: 0;
-      padding-right: 42px;
+      padding: 0 40px;
     }
 
 
@@ -329,9 +343,8 @@
       position: sticky;
       top: 130px;
       align-self: start;
-      padding: 0 0 0 42px;
+      padding: 0 40px;
       border: 0;
-      border-left: 1px solid #000;
     }
 
     .checkout-summary h2 {
@@ -619,14 +632,16 @@
     /* RESPONSIVE */
 
     @media (max-width: 750px) {
-      .checkout-container { width: 90%; margin: 35px auto; }
+      .checkout-container { width: 100%; margin: 0; padding: 35px 0; }
+      .checkout-container::before { display: none; }
+      .checkout-title { padding: 0 5%; }
       .checkout-layout { grid-template-columns: 1fr; gap: 35px; }
-      .checkout-layout > div:first-child { padding-right: 0; }
+      .checkout-layout > div:first-child { padding: 0 5%; }
       .checkout-fields { grid-template-columns: 1fr; }
       .checkout-field.full { grid-column: auto; }
       .checkout-summary {
         position: static;
-        padding: 28px 0 0;
+        padding: 28px 5% 0;
         border: 0;
         border-top: 1px solid #000;
       }
