@@ -1159,7 +1159,18 @@
       border-top: 0 !important;
       margin-top: 0 !important;
       padding-top: 0 !important;
-      align-self: start;
+    }
+    @media (min-width: 751px) {
+      .checkout-summary {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        min-height: 100%;
+      }
+      .checkout-live-details {
+        margin-top: auto;
+      }
     }
     @media (max-width: 750px) {
       .checkout-summary {
