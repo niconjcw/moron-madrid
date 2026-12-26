@@ -572,6 +572,12 @@
       line-height: 1.6;
     }
 
+    .checkout-shipping-quote-row{display:flex;width:100%;margin:0 0 10px}
+    .checkout-shipping-quote-row input,.checkout-shipping-quote-row button{width:50%;min-width:0;height:42px;box-sizing:border-box;border:1px solid #000;border-radius:0;font:inherit;font-size:.75rem}
+    .checkout-shipping-quote-row input{padding:0 12px;background:transparent}
+    .checkout-shipping-quote-row button{background:#000;color:#fff;cursor:pointer}
+    .checkout-shipping-quote-row button:disabled{opacity:.45;cursor:not-allowed}
+    #shipping-quote-message:empty{display:none}
     /* RESPONSIVE */
 
     @media (max-width: 750px) {
@@ -749,34 +755,38 @@
 
         <div>
 
-          <!-- OPCIONES DE ENVÍO -->
-          <section class="checkout-section" id="shipping-search-step">
-            <h2>1. opciones de envío</h2>
-            <p class="checkout-transfer-note" style="margin:0 0 14px">elegí cómo querés recibir tu compra.</p>
-            <div id="shipping-options" class="checkout-options" aria-live="polite">
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="envio_a_coordinar">
-                <span><strong>envío a domicilio</strong><small>coordinaremos el costo y la entrega después de confirmar el pedido.</small></span>
-              </label>
-              <label class="checkout-option">
-                <input type="radio" name="shipping_method" value="retiro_haedo">
-                <span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. Coordinaremos día y horario.</small></span>
-              </label>
+          <!-- EMAIL -->
+          <section class="checkout-section" id="checkout-email-step">
+            <h2>1. tu email</h2>
+            <div class="checkout-field full">
+              <label for="email">email *</label>
+              <input id="email" name="email" type="email" required maxlength="160" autocomplete="email">
             </div>
+            <button type="button" id="continue-email" class="checkout-submit">continuar</button>
+          </section>
+
+          <!-- COTIZACIÓN Y ELECCIÓN DE ENVÍO -->
+          <section class="checkout-section" id="shipping-search-step" hidden>
+            <h2>2. opciones de envío</h2>
+            <label class="checkout-field full" for="shipping-quote-postal">código postal *</label>
+            <div class="checkout-shipping-quote-row">
+              <input id="shipping-quote-postal" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="código postal" autocomplete="postal-code">
+              <button type="button" id="calculate-shipping" disabled>calcular envío</button>
+            </div>
+            <p id="shipping-quote-message" class="checkout-message" aria-live="polite"></p>
+            <div id="shipping-options" class="checkout-options" aria-live="polite"></div>
             <button type="button" id="continue-shipping" class="checkout-submit" disabled>siguiente</button>
           </section>
 
           <!-- DATOS PERSONALES -->
           <section class="checkout-section" id="checkout-personal-step" hidden>
-            <h2>2. datos personales</h2>
+            <h2>3. datos personales</h2>
             <div class="checkout-fields">
               <div class="checkout-field full">
                 <label for="customer_name">nombre y apellido *</label>
                 <input id="customer_name" name="customer_name" required maxlength="120" autocomplete="name">
               </div>
               <div class="checkout-field">
-                <label for="email">email *</label>
-                <input id="email" name="email" type="email" required maxlength="160" autocomplete="email">
               </div>
               <div class="checkout-field">
                 <label for="phone">teléfono *</label>
@@ -791,7 +801,7 @@
 
           <!-- DATOS DE ENVÍO -->
           <section class="checkout-section" id="checkout-address-step" hidden>
-            <h2>3. datos de envío</h2>
+            <h2>4. datos de envío</h2>
             <div class="checkout-fields">
               <div class="checkout-field">
                 <label for="shipping_street">calle *</label>
@@ -811,19 +821,20 @@
               </div>
               <div class="checkout-field">
                 <label for="postal_code">código postal *</label>
-                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code">
+                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" readonly>
               </div>
               <div class="checkout-field full">
                 <label for="shipping_extra">piso, departamento / indicaciones</label>
                 <input id="shipping_extra" name="shipping_extra" maxlength="150">
               </div>
             </div>
+            <button type="button" id="continue-customer-details" class="checkout-submit">continuar</button>
           </section>
 
           <!-- OPCIONES DE PAGO -->
 
-          <section class="checkout-section">
-            <h2>4. opciones de pago</h2>
+          <section class="checkout-section" id="checkout-payment-step" hidden>
+            <h2>5. opciones de pago</h2>
 
             <div class="checkout-options">
 
@@ -906,7 +917,7 @@
 
           <p class="checkout-message" id="checkout-message" aria-live="polite"></p>
 
-          <button class="checkout-submit" id="checkout-submit" type="submit">
+          <button class="checkout-submit" id="checkout-submit" type="submit" disabled>
             confirmar compra
           </button>
 
