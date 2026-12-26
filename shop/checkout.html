@@ -179,7 +179,7 @@
       width: 100%;
       max-width: none;
       margin: 0;
-      padding: 55px 0;
+      padding: 0;
     }
 
     .checkout-title {
@@ -204,7 +204,7 @@
     .checkout-layout > div:first-child > .checkout-section {
       width: 100%;
       margin: 0;
-      padding: 24px 0;
+      padding: 0;
       border-bottom: 1px solid #000;
     }
 
@@ -1187,8 +1187,7 @@
           <section class="checkout-section checkout-email-section" id="checkout-email-step">
             <div class="checkout-subtitle">tus datos</div>
             <div class="checkout-field full">
-              <label for="email">email *</label>
-              <input id="email" name="email" type="email" required maxlength="160" autocomplete="email">
+              <input id="email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="email *">
             </div>
             <button type="button" id="continue-email" class="checkout-submit">continuar</button>
           </section>
@@ -1210,16 +1209,13 @@
             <h2>3. datos personales</h2>
             <div class="checkout-fields">
               <div class="checkout-field full">
-                <label for="customer_name">nombre y apellido *</label>
-                <input id="customer_name" name="customer_name" required maxlength="120" autocomplete="name">
+                <input id="customer_name" name="customer_name" required maxlength="120" autocomplete="name" placeholder="nombre y apellido *">
               </div>
               <div class="checkout-field">
-                <label for="phone">teléfono *</label>
-                <input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel">
+                <input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="teléfono *">
               </div>
               <div class="checkout-field full">
-                <label for="customer_dni">DNI</label>
-                <input id="customer_dni" name="customer_dni" maxlength="20" inputmode="numeric">
+                <input id="customer_dni" name="customer_dni" maxlength="20" inputmode="numeric" placeholder="DNI">
               </div>
             </div>
           </section>
@@ -1229,28 +1225,22 @@
             <h2>4. datos de envío</h2>
             <div class="checkout-fields">
               <div class="checkout-field">
-                <label for="shipping_street">calle *</label>
-                <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1">
+                <input id="shipping_street" name="shipping_street" required maxlength="150" autocomplete="address-line1" placeholder="calle *">
               </div>
               <div class="checkout-field">
-                <label for="shipping_number">altura *</label>
-                <input id="shipping_number" name="shipping_number" required maxlength="20">
+                <input id="shipping_number" name="shipping_number" required maxlength="20" placeholder="altura *">
               </div>
               <div class="checkout-field">
-                <label for="shipping_city">localidad *</label>
-                <input id="shipping_city" name="shipping_city" required maxlength="150" autocomplete="address-level2">
+                <input id="shipping_city" name="shipping_city" required maxlength="150" autocomplete="address-level2" placeholder="localidad *">
               </div>
               <div class="checkout-field">
-                <label for="shipping_province">provincia *</label>
-                <input id="shipping_province" name="shipping_province" required maxlength="150" autocomplete="address-level1">
+                <input id="shipping_province" name="shipping_province" required maxlength="150" autocomplete="address-level1" placeholder="provincia *">
               </div>
               <div class="checkout-field">
-                <label for="postal_code">código postal *</label>
-                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" readonly>
+                <input id="postal_code" name="postal_code" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" readonly placeholder="código postal *">
               </div>
               <div class="checkout-field full">
-                <label for="shipping_extra">piso, departamento / indicaciones</label>
-                <input id="shipping_extra" name="shipping_extra" maxlength="150">
+                <input id="shipping_extra" name="shipping_extra" maxlength="150" placeholder="piso, departamento / indicaciones">
               </div>
             </div>
           </section>
