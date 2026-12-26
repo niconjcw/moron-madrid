@@ -23,6 +23,7 @@
   let paymentSettings = null;
   let installmentsRequestId = 0;
   let installmentsLastRequestedAmount = 0;
+  let shippingQuote = null;
 
   /* =========================================
      UTILIDADES
@@ -378,9 +379,11 @@
         "− " + formatPrice(transferDiscount);
     }
 
-    /* El costo de envío se coordina después de la compra. */
-    const shippingCost = 0;
-    if (shippingRow && shippingAmount) setRowVisibility(shippingRow, false);
+    const shippingCost = getSelectedShippingMethod() === "epick" ? Number(shippingQuote?.price) || 0 : 0;
+    if (shippingRow && shippingAmount) {
+      setRowVisibility(shippingRow, shippingCost > 0);
+      shippingAmount.textContent = formatPrice(shippingCost);
+    }
 
     /* TOTAL */
     if (totalElement) {
@@ -564,7 +567,8 @@
         variant_id: item.variant_id || null,
         quantity: Number(item.quantity)
       })),
-      discount_code: coupon?.code || null
+      discount_code: coupon?.code || null,
+      shipping_quote_price: getSelectedShippingMethod() === "epick" ? Number(shippingQuote?.price) || 0 : 0
     };
   }
 
@@ -1021,25 +1025,101 @@
     updateShippingFields();
     updateAcordarAvailability();
 
-    renderShippingOptions();
+    const emailInput = getElement("email");
+    const continueEmail = getElement("continue-email");
+    const quotePostal = getElement("shipping-quote-postal");
+    const calculateShipping = getElement("calculate-shipping");
+    const quoteMessage = getElement("shipping-quote-message");
     const shippingOptions = getElement("shipping-options");
+
+    continueEmail.addEventListener("click", () => {
+      if (!emailInput.reportValidity()) return;
+      getElement("checkout-email-step").hidden = true;
+      getElement("shipping-search-step").hidden = false;
+      getElement("shipping-search-step").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    quotePostal.addEventListener("input", () => {
+      quotePostal.value = quotePostal.value.replace(/\\D/g, "").slice(0, 4);
+      calculateShipping.disabled = !/^\\d{4}$/.test(quotePostal.value);
+      shippingQuote = null;
+      shippingOptions.replaceChildren();
+      getElement("continue-shipping").disabled = true;
+      renderSummary();
+    });
+    calculateShipping.addEventListener("click", async () => {
+      const postalCode = quotePostal.value.trim();
+      if (!/^\\d{4}$/.test(postalCode)) return;
+      calculateShipping.disabled = true;
+      calculateShipping.textContent = "calculando...";
+      quoteMessage.textContent = "consultando opciones de envío...";
+      quoteMessage.style.color = "#555";
+      shippingOptions.replaceChildren();
+      shippingQuote = null;
+      try {
+        const response = await fetch(`${API_URL}/shipping/epick/quote`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postal_code: postalCode, value: Math.max(1, subtotal) })
+        });
+        const data = await readResponse(response);
+        if (!response.ok) throw new Error(data.error || "no se pudo calcular el envío.");
+        if (data.available && data.isValid === true) {
+          shippingQuote = { price: Number(data.price) || 0, eta: Array.isArray(data.eta) ? data.eta : [], postal_code: postalCode };
+          const eta = shippingQuote.eta.filter(Boolean).join("–");
+          const label = document.createElement("label");
+          label.className = "checkout-option";
+          label.innerHTML = `<input type="radio" name="shipping_method" value="epick"><span><strong>e-pick · ${formatPrice(shippingQuote.price)}</strong><small>${eta ? "entrega estimada: " + eta : "envío a domicilio"}</small></span>`;
+          shippingOptions.appendChild(label);
+        }
+        const pickup = document.createElement("label");
+        pickup.className = "checkout-option";
+        pickup.innerHTML = '<input type="radio" name="shipping_method" value="retiro_haedo"><span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. coordinaremos día y horario.</small></span>';
+        shippingOptions.appendChild(pickup);
+        quoteMessage.textContent = data.available && data.isValid === true
+          ? "seleccioná una opción para continuar."
+          : "no hay envíos a domicilio habilitados para este código postal. podés retirar en Haedo.";
+      } catch (error) {
+        quoteMessage.textContent = error.message || "no se pudo calcular el envío.";
+        quoteMessage.style.color = "#b3261e";
+      } finally {
+        calculateShipping.disabled = false;
+        calculateShipping.textContent = "calcular envío";
+      }
+    });
+
     shippingOptions.addEventListener("change", event => {
       if (event.target.matches('input[name="shipping_method"]')) {
         updateShippingFields();
         updateAcordarAvailability();
         getElement("continue-shipping").disabled = false;
+        getElement("postal_code").value = quotePostal.value.trim();
         renderSummary();
       }
     });
-    ["customer_name", "email", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "shipping_extra", "postal_code"].forEach(id => {
+    ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "shipping_extra"].forEach(id => {
       getElement(id)?.addEventListener("input", renderSummary);
     });
     getElement("continue-shipping").addEventListener("click", () => {
       const selected = getSelectedShippingMethod();
-      if (!selected) return;
+      if (!selected || (selected === "epick" && !shippingQuote)) return;
       getElement("checkout-personal-step").hidden = false;
       getElement("checkout-address-step").hidden = selected === "retiro_haedo";
       getElement("checkout-personal-step").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    getElement("continue-customer-details").addEventListener("click", () => {
+      const requiredIds = isPickupSelected()
+        ? ["customer_name", "phone"]
+        : ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "postal_code"];
+      const missing = requiredIds.map(getElement).find(field => !field || !field.value.trim());
+      if (missing) {
+        missing?.focus?.();
+        showMessage("completá los datos obligatorios para continuar.", "error");
+        return;
+      }
+      getElement("checkout-payment-step").hidden = false;
+      getElement("checkout-submit").disabled = false;
+      getElement("checkout-payment-step").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.querySelectorAll(
@@ -1092,9 +1172,12 @@
     });
 
     renderShippingOptions();
-    getElement("continue-shipping").disabled = true;
+    getElement("shipping-search-step").hidden = true;
     getElement("checkout-personal-step").hidden = true;
     getElement("checkout-address-step").hidden = true;
+    getElement("checkout-payment-step").hidden = true;
+    getElement("checkout-submit").disabled = true;
+    getElement("continue-shipping").disabled = true;
     updateShippingFields();
     updatePaymentDisplay();
   }
