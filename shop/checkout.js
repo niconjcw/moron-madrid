@@ -334,6 +334,67 @@
     renderSummary();
   }
 
+  function renderLiveDetails() {
+    const container = getElement("checkout-live-details");
+    if (!container) return;
+
+    container.replaceChildren();
+    const rows = [];
+    const add = (label, value) => {
+      const clean = String(value || "").trim();
+      if (clean) rows.push([label, clean]);
+    };
+
+    add("email", getElement("email")?.value);
+    add("nombre y apellido", getElement("customer_name")?.value);
+    add("teléfono", getElement("phone")?.value);
+    add("dni", getElement("customer_dni")?.value);
+
+    const shippingMethod = getSelectedShippingMethod();
+    if (shippingMethod === "epick") add("entrega", "e-pick a domicilio");
+    if (shippingMethod === "retiro_haedo") add("entrega", "retiro en Haedo");
+
+    if (shippingMethod === "epick") {
+      const address = [
+        [getElement("shipping_street")?.value, getElement("shipping_number")?.value].filter(Boolean).join(" "),
+        getElement("shipping_city")?.value,
+        getElement("shipping_province")?.value,
+        getElement("postal_code")?.value && "cp " + getElement("postal_code").value,
+        getElement("shipping_extra")?.value
+      ].filter(Boolean).join(", ");
+      add("dirección", address);
+    }
+
+    const payment = getSelectedPaymentMethod();
+    const paymentLabels = {
+      mercadopago: "mercado pago",
+      uala: "ualá bis",
+      transferencia: "transferencia bancaria",
+      acordar: "acordar pago en Haedo"
+    };
+    add("pago", paymentLabels[payment]);
+
+    if (!rows.length) return;
+
+    const heading = document.createElement("div");
+    heading.className = "checkout-live-heading";
+    heading.textContent = "tus datos";
+    container.appendChild(heading);
+
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "checkout-live-row";
+      const labelElement = document.createElement("span");
+      labelElement.className = "checkout-live-label";
+      labelElement.textContent = label;
+      const valueElement = document.createElement("strong");
+      valueElement.className = "checkout-live-value";
+      valueElement.textContent = value;
+      row.append(labelElement, valueElement);
+      container.appendChild(row);
+    });
+  }
+
   function renderSummary() {
     const couponRow = getElement("checkout-coupon-row");
     const couponAmount = getElement("checkout-coupon-discount");
@@ -391,6 +452,7 @@
     }
 
     requestCheckoutInstallments();
+    renderLiveDetails();
 
     /* NOTA DE TRANSFERENCIA */
 
@@ -1032,9 +1094,11 @@
     const quoteMessage = getElement("shipping-quote-message");
     const shippingOptions = getElement("shipping-options");
 
+    emailInput.addEventListener("input", renderSummary);
+
     continueEmail.addEventListener("click", () => {
       if (!emailInput.reportValidity()) return;
-      getElement("checkout-email-step").hidden = true;
+      renderSummary();
       getElement("shipping-search-step").hidden = false;
       getElement("shipping-search-step").scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -1106,8 +1170,10 @@
     const refreshPaymentStep = () => {
       const complete = requiredCustomerFields().every(id => String(getElement(id)?.value || "").trim());
       getElement("checkout-payment-step").hidden = !complete;
-      getElement("checkout-submit").disabled = !complete;
-      if (!complete) getElement("checkout-confirm-payment").hidden = true;
+      const paymentSelected = !!getSelectedPaymentMethod();
+      getElement("checkout-submit").hidden = !(complete && paymentSelected);
+      getElement("checkout-submit").disabled = !(complete && paymentSelected);
+      if (!paymentSelected) getElement("checkout-confirm-payment").hidden = true;
     };
     getElement("continue-shipping").addEventListener("click", () => {
       const selected = getSelectedShippingMethod();
@@ -1123,6 +1189,7 @@
     document.querySelectorAll('input[name="payment_method"]').forEach(input => {
       input.addEventListener("change", () => {
         getElement("checkout-confirm-payment").hidden = !document.querySelector('input[name="payment_method"]:checked');
+        refreshPaymentStep();
         updatePaymentDisplay();
       });
     });
@@ -1178,6 +1245,7 @@
     getElement("checkout-address-step").hidden = true;
     getElement("checkout-payment-step").hidden = true;
     getElement("checkout-confirm-payment").hidden = true;
+    getElement("checkout-submit").hidden = true;
     getElement("checkout-submit").disabled = true;
     getElement("continue-shipping").disabled = true;
     updateShippingFields();
