@@ -4557,7 +4557,16 @@ if (["epick","envio_a_coordinar"].includes(order.shipping_method)) {
       const status=epickShipment?.status||"Sin estado";
       epickStatus.textContent="Estado E-Pick: "+status+(epickShipment?.physical_number?" · guía "+epickShipment.physical_number:"")+(epickShipment?.total?" · $"+Number(epickShipment.total).toLocaleString("es-AR"):"");
       epickLink.hidden=!epickShipment?.cho_url;
-      if(epickShipment?.cho_url)epickLink.href=epickShipment.cho_url;
+      if(epickShipment?.cho_url){epickLink.href=epickShipment.cho_url;epickLink.textContent="Pagar envío en E-Pick ↗";}
+      if(epickShipment?.tracking_url){
+        const trackingLink=document.createElement("a");
+        trackingLink.href=epickShipment.tracking_url;
+        trackingLink.target="_blank";
+        trackingLink.rel="noopener noreferrer";
+        trackingLink.textContent="Abrir seguimiento E-Pick ↗";
+        trackingLink.style.cssText="display:block;margin:8px 0;text-decoration:underline;font-size:12px;";
+        epickPanel.insertBefore(trackingLink,epickButtons);
+      }
       createEpickButton.hidden=true;
       confirmEpickButton.hidden=status!=="PAYED";
       refreshEpickButton.hidden=false;
@@ -4631,6 +4640,10 @@ if (["epick","envio_a_coordinar"].includes(order.shipping_method)) {
     }catch(error){epickStatus.textContent=error.message||"Error al cancelar el envío.";}
     finally{cancelEpickButton.disabled=false;}
   });
+  confirmEpickButton.hidden=true;
+  refreshEpickButton.hidden=true;
+  labelEpickButton.hidden=true;
+  cancelEpickButton.hidden=true;
   epickPanel.append(epickTitle,epickStatus,epickLink,epickButtons);
   actionsColumn.append(epickPanel);
   viewButton.addEventListener("click",()=>{
