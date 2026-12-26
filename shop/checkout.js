@@ -1040,8 +1040,8 @@
     });
 
     quotePostal.addEventListener("input", () => {
-      quotePostal.value = quotePostal.value.replace(/\\D/g, "").slice(0, 4);
-      calculateShipping.disabled = !/^\\d{4}$/.test(quotePostal.value);
+      quotePostal.value = quotePostal.value.replace(/\D/g, "").slice(0, 4);
+      calculateShipping.disabled = !/^\d{4}$/.test(quotePostal.value);
       shippingQuote = null;
       shippingOptions.replaceChildren();
       getElement("continue-shipping").disabled = true;
@@ -1049,7 +1049,7 @@
     });
     calculateShipping.addEventListener("click", async () => {
       const postalCode = quotePostal.value.trim();
-      if (!/^\\d{4}$/.test(postalCode)) return;
+      if (!/^\d{4}$/.test(postalCode)) return;
       calculateShipping.disabled = true;
       calculateShipping.textContent = "calculando...";
       quoteMessage.textContent = "consultando opciones de envío...";
