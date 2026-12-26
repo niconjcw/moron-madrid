@@ -683,6 +683,14 @@
     .checkout-shipping-quote-row button:disabled{opacity:.45;cursor:not-allowed}
     #shipping-quote-message:empty{display:none}
 
+    .checkout-live-details { width:100%; border-bottom:1px solid #000; }
+    .checkout-live-details:empty { display:none; }
+    .checkout-live-heading { min-height:30px; display:flex; align-items:center; padding:0 10px; background:#dcd63b; border-bottom:1px solid #000; font-size:.8rem; }
+    .checkout-live-row { display:grid; grid-template-columns:minmax(105px, 32%) minmax(0, 1fr); gap:10px; padding:9px 10px; border-bottom:1px solid #000; font-size:.75rem; overflow-wrap:anywhere; }
+    .checkout-live-row:last-child { border-bottom:0; }
+    .checkout-live-label { color:#555; }
+    .checkout-live-value { text-align:right; }
+
     /* CHECKOUT EN CAJAS CONTIGUAS: SIN CALLES NI SEPARACIONES */
     .checkout-container { padding: 0; }
     .checkout-layout { gap: 0; }
@@ -1263,6 +1271,8 @@
             <p>cargando productos...</p>
           </div>
 
+          <div class="checkout-live-details" id="checkout-live-details" aria-live="polite"></div>
+
           <div class="checkout-summary-row">
             <span>subtotal</span>
             <strong id="checkout-subtotal">$ 0</strong>
@@ -1426,7 +1436,7 @@
   <!-- SCRIPTS COMPARTIDOS Y CHECKOUT -->
   <script src="/shop/footer.js"></script>
   <script src="/shop/modals.js"></script>
-  <script src="/shop/checkout.js?v=20261226-payment-confirm" defer></script>
+  <script src="/shop/checkout.js?v=20261226-live-summary" defer></script>
 
   <!-- NAVEGACIÓN: DESPLEGABLE DESKTOP + HAMBURGUESA MOBILE -->
   <script>
