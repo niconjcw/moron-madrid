@@ -172,7 +172,7 @@
     const button = getElement("epick-quote-button");
     const result = getElement("epick-quote-result");
     const postalCode = String(input?.value || "").trim();
-    if (!/^\\d{4}$/.test(postalCode)) {
+    if (!/^\d{4}$/.test(postalCode)) {
       if (result) result.textContent = "Ingresá un código postal argentino de 4 dígitos.";
       return;
     }
