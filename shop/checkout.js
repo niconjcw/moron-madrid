@@ -136,8 +136,7 @@
       const wrapper = field.closest(".checkout-field");
       if (wrapper) wrapper.hidden = pickup;
     });
-    const section = getElement("shipping_street")?.closest(".checkout-section");
-    if (section) section.hidden = pickup;
+
   }
 
   function updateAcordarAvailability() {
@@ -1106,6 +1105,7 @@
       if (!selected || (selected === "epick" && !shippingQuote)) return;
       getElement("checkout-personal-step").hidden = false;
       getElement("checkout-address-step").hidden = selected === "retiro_haedo";
+      getElement("continue-customer-details").hidden = false;
       getElement("checkout-personal-step").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     getElement("continue-customer-details").addEventListener("click", () => {
