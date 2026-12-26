@@ -18,6 +18,10 @@
 
     body {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
       border: 1px solid #000;
       background: #f5f5f5;
@@ -25,6 +29,15 @@
       font-family: Inter, Arial, sans-serif;
       font-size: .85rem;
       font-weight: 500;
+    }
+
+    /* el contenido ocupa el espacio disponible y empuja el footer al borde inferior */
+    .checkout-container {
+      flex: 1 0 auto;
+    }
+    #shared-footer {
+      flex: 0 0 auto;
+      margin-top: auto;
     }
 
     /* la división central termina antes del footer compartido */
