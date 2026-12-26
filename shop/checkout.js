@@ -1041,7 +1041,7 @@
 
     quotePostal.addEventListener("input", () => {
       quotePostal.value = quotePostal.value.replace(/\D/g, "").slice(0, 4);
-      calculateShipping.disabled = !/^\d{4}$/.test(quotePostal.value);
+      calculateShipping.disabled = false;
       shippingQuote = null;
       shippingOptions.replaceChildren();
       getElement("continue-shipping").disabled = true;
