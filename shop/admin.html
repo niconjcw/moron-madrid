@@ -4499,6 +4499,93 @@ tracking_code:tracking.value.trim(),
 shipping_label_url:labelURL.value.trim()
 },save));
 edit.append(statusLabel,detailStatus,trackingLabel,tracking,labelLabel,labelURL,save);
+
+if(/e-?pick/i.test(String(order.shipping_method||""))){
+  const epickBox=document.createElement("div");
+  epickBox.className="order-edit";
+  const epickTitle=document.createElement("strong");
+  epickTitle.textContent="Envío E-Pick";
+  const epickStatus=document.createElement("div");
+  epickStatus.className="hint";
+  epickStatus.textContent="Consultando estado del envío...";
+  const epickActions=document.createElement("div");
+  epickActions.className="order-action-buttons";
+  const createShipment=document.createElement("button");
+  createShipment.type="button";
+  createShipment.className="primary";
+  createShipment.textContent="Crear envío E-Pick";
+  createShipment.disabled=Boolean(order.archived_at)||order.payment_status!=="paid"||order.order_status==="cancelled";
+  const refreshShipment=async()=>{
+    try{
+      const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick",{
+        headers:{Authorization:"Bearer "+token()}
+      });
+      const data=await response.json();
+      if(response.status===404){
+        epickStatus.textContent="Todavía no se creó el envío.";
+        createShipment.hidden=false;
+        return;
+      }
+      if(!response.ok)throw new Error(data.error||"No se pudo consultar E-Pick.");
+      const shipment=data.shipment||{};
+      epickStatus.textContent="Estado E-Pick: "+(shipment.status||"Sin estado")+
+        (shipment.epick_order_id?" · Orden "+shipment.epick_order_id:"");
+      createShipment.hidden=true;
+      if(shipment.cho_url){
+        const payLink=document.createElement("a");
+        payLink.href=shipment.cho_url;payLink.target="_blank";payLink.rel="noopener";
+        payLink.textContent="Pagar envío en E-Pick";
+        epickActions.append(payLink);
+      }
+      if(shipment.tracking_url){
+        const trackingLink=document.createElement("a");
+        trackingLink.href=shipment.tracking_url;trackingLink.target="_blank";trackingLink.rel="noopener";
+        trackingLink.textContent="Ver seguimiento";
+        epickActions.append(trackingLink);
+      }
+      const labelLink=document.createElement("a");
+      labelLink.href=API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/label";
+      labelLink.target="_blank";labelLink.rel="noopener";
+      labelLink.textContent="Descargar etiqueta";
+      labelLink.addEventListener("click",async event=>{
+        event.preventDefault();
+        try{
+          const labelResponse=await fetch(labelLink.href,{headers:{Authorization:"Bearer "+token()}});
+          if(!labelResponse.ok){const err=await labelResponse.json().catch(()=>({}));throw new Error(err.error||"No se pudo descargar la etiqueta.");}
+          const blob=await labelResponse.blob();
+          const objectUrl=URL.createObjectURL(blob);
+          const a=document.createElement("a");a.href=objectUrl;a.download="epick-"+shipment.epick_order_id+".pdf";a.click();
+          URL.revokeObjectURL(objectUrl);
+        }catch(error){epickStatus.textContent=error.message;}
+      });
+      if(shipment.epick_order_id)epickActions.append(labelLink);
+    }catch(error){epickStatus.textContent=error.message;}
+  };
+  createShipment.addEventListener("click",async()=>{
+    if(!confirm("¿Crear el envío de este pedido en E-Pick? Esta acción puede generar un envío real y no debe repetirse."))return;
+    createShipment.disabled=true;
+    epickStatus.textContent="Creando envío...";
+    try{
+      const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/create",{
+        method:"POST",headers:{Authorization:"Bearer "+token()}
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"No se pudo crear el envío.");
+      epickStatus.textContent="Envío creado en E-Pick · Orden "+data.epick_order_id+
+        (data.status?" · "+data.status:"")+
+        (data.total?" · $"+Number(data.total).toLocaleString("es-AR"):"");
+      createShipment.hidden=true;
+      await refreshShipment();
+    }catch(error){
+      epickStatus.textContent=error.message;
+      createShipment.disabled=false;
+    }
+  });
+  epickActions.append(createShipment);
+  epickBox.append(epickTitle,epickStatus,epickActions);
+  actionsColumn.append(epickBox);
+  refreshShipment();
+}
 actionsColumn.append(edit);
 
 
