@@ -1057,6 +1057,17 @@
         text-transform: lowercase;
       }
     }
+
+    /* En móvil se conserva el mismo sistema de cajas, apilado a una columna. */
+    @media (max-width: 750px) {
+      .checkout-container { width: 100%; margin: 0; padding: 0; }
+      .checkout-layout { grid-template-columns: 1fr; gap: 0; }
+      .checkout-layout > div:first-child { padding: 0; }
+      .checkout-layout > div:first-child > .checkout-section { padding: 0; }
+      .checkout-title { padding: 0 10px; }
+      .checkout-summary { position: static; padding: 0; border: 0; border-top: 1px solid #000; }
+    }
+
   </style>
 </head>
 
