@@ -1589,7 +1589,7 @@
       shippingResult.style.cssText = "margin:9px 0 0;font-size:.7rem;line-height:1.5;color:#555;";
       shippingButton.addEventListener("click", async () => {
         const cp = shippingPostal.value.trim();
-        if (!/^\\d{4}$/.test(cp)) { shippingResult.textContent = "Ingresá un código postal argentino de 4 dígitos."; return; }
+        if (!/^\d{4}$/.test(cp)) { shippingResult.textContent = "Ingresá un código postal argentino de 4 dígitos."; return; }
         shippingButton.disabled = true;
         shippingButton.textContent = "calculando...";
         shippingResult.textContent = "consultando E-Pick...";
