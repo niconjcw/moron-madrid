@@ -628,6 +628,29 @@ button.secondary:hover{background:#eee}
  .orders-bulk{align-items:stretch;flex-direction:column}
  .orders-bulk select,.orders-bulk button{width:100%;max-width:none}
 }
+/* FILA DE PEDIDOS EN UNA SOLA LÍNEA */
+.order-list-card{overflow-x:auto}
+.order-list-row{
+  display:grid;
+  grid-template-columns:22px 62px 70px minmax(90px,1.3fr) minmax(105px,1.1fr) 72px 76px 108px 78px;
+  gap:6px;
+  align-items:center;
+  white-space:nowrap;
+  min-width:0;
+}
+.order-list-date,.order-list-number,.order-list-buyer,.order-list-total{font-size:10px}
+.order-list-buyer{overflow:hidden;text-overflow:ellipsis}
+.order-list-status-select,.order-actions-menu{font-size:10px;padding:6px 5px}
+.order-view-button{font-size:10px;padding:6px 7px;min-width:0}
+@media(max-width:900px){
+  .order-list-row{grid-template-columns:20px 55px 62px minmax(85px,1fr) 100px 68px 70px 98px 72px;gap:5px;min-width:690px}
+  .order-list-total,.order-view-button,.order-actions-menu,.order-list-buyer,.order-list-status{grid-column:auto}
+}
+@media(max-width:550px){
+  .order-list-row{grid-template-columns:18px 50px 55px minmax(80px,1fr) 92px 62px 65px 92px 68px;gap:4px;min-width:650px}
+  .order-list-total,.order-view-button,.order-actions-menu,.order-list-buyer,.order-list-status{grid-column:auto}
+}
+
 /* LISTADO COMPACTO DE VENTAS */
 .order-list-row{
   display:grid;
