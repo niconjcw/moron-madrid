@@ -1178,6 +1178,59 @@
       }
     }
 
+    /* Cada renglón del checkout mantiene una altura de 30px. */
+    .checkout-title,
+    .checkout-section > h2,
+    .checkout-summary > h2,
+    .checkout-live-heading,
+    .checkout-section > p,
+    .checkout-message,
+    .checkout-live-row,
+    .checkout-summary-row,
+    .checkout-total,
+    .checkout-back,
+    .checkout-submit,
+    .checkout-field input,
+    .checkout-field select,
+    .checkout-field textarea,
+    .checkout-shipping-quote-row input,
+    .checkout-shipping-quote-row button,
+    .checkout-option {
+      height: 30px;
+      min-height: 30px;
+      line-height: 30px;
+      box-sizing: border-box;
+    }
+    .checkout-live-row,
+    .checkout-summary-row,
+    .checkout-option {
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+    .checkout-live-label,
+    .checkout-live-value,
+    .checkout-summary-row > *,
+    .checkout-option > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .checkout-field textarea {
+      resize: none;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+    .checkout-field input,
+    .checkout-field select,
+    .checkout-shipping-quote-row input,
+    .checkout-shipping-quote-row button {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
 
   </style>
 </head>
