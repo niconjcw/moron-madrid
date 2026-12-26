@@ -886,9 +886,18 @@
       gap: 10px;
       min-height: 78px;
       padding: 10px;
+      align-items: stretch;
       border-bottom: 1px solid #000;
     }
-    .checkout-product img { width: 58px; }
+    .checkout-product img {
+      display: block;
+      width: 58px;
+      height: 100%;
+      min-height: 78px;
+      align-self: stretch;
+      aspect-ratio: auto;
+      object-fit: cover;
+    }
     .checkout-totals-box {
       border: 1px solid #000;
       box-sizing: border-box;
