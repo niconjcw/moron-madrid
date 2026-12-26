@@ -161,7 +161,7 @@
     }
 
     .checkout-container {
-      width: min(1050px, 90%);
+      width: min(1200px, 94%);
       margin: 55px auto;
     }
 
@@ -174,9 +174,51 @@
 
     .checkout-layout {
       display: grid;
-      grid-template-columns: 1.3fr .7fr;
-      gap: 65px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+      gap: 0;
       align-items: start;
+    }
+
+    /* dos columnas limpias, separadas por una única línea */
+    .checkout-layout > div:first-child {
+      min-width: 0;
+      padding-right: 42px;
+    }
+
+    .checkout-summary {
+      min-width: 0;
+      position: sticky;
+      top: 130px;
+      align-self: start;
+      padding: 0 0 0 42px;
+      border: 0;
+      border-left: 1px solid #000;
+    }
+
+    .checkout-field input,
+    .checkout-field select,
+    .checkout-field textarea {
+      border-color: #000;
+    }
+
+    /* email y continuar forman un único bloque vertical */
+    #checkout-email-step .checkout-field {
+      gap: 7px;
+    }
+
+    #checkout-email-step .checkout-field input {
+      height: 46px;
+      border: 1px solid #000;
+    }
+
+    #checkout-email-step .checkout-submit {
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    #checkout-email-step .checkout-submit,
+    #shipping-search-step .checkout-submit {
+      width: 100%;
     }
 
     .checkout-section { margin-bottom: 35px; }
@@ -292,8 +334,13 @@
     /* RESUMEN */
 
     .checkout-summary {
-      padding: 24px;
-      border: 1px solid #ddd;
+      min-width: 0;
+      position: sticky;
+      top: 130px;
+      align-self: start;
+      padding: 0 0 0 42px;
+      border: 0;
+      border-left: 1px solid #000;
     }
 
     .checkout-summary h2 {
@@ -582,10 +629,16 @@
 
     @media (max-width: 750px) {
       .checkout-container { width: 90%; margin: 35px auto; }
-      .checkout-layout { grid-template-columns: 1fr; gap: 30px; }
+      .checkout-layout { grid-template-columns: 1fr; gap: 35px; }
+      .checkout-layout > div:first-child { padding-right: 0; }
       .checkout-fields { grid-template-columns: 1fr; }
       .checkout-field.full { grid-column: auto; }
-      .checkout-summary { padding: 20px; }
+      .checkout-summary {
+        position: static;
+        padding: 28px 0 0;
+        border: 0;
+        border-top: 1px solid #000;
+      }
       .checkout-modal-box { padding: 30px 22px; }
     }
 
