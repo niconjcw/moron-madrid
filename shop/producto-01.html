@@ -1564,6 +1564,53 @@
 
       options.appendChild(buyButton);
 
+      /* COTIZADOR E-PICK DEBAJO DEL BOTÓN DE COMPRA */
+      const shippingCalculator = document.createElement("section");
+      shippingCalculator.className = "product-shipping-calculator";
+      shippingCalculator.innerHTML = `
+        <p class="product-shipping-title">calculá el envío con tu código postal</p>
+        <div class="product-shipping-row">
+          <input class="product-shipping-postal" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="código postal" aria-label="código postal">
+          <button type="button" class="product-shipping-submit" disabled>calcular envío</button>
+        </div>
+        <div class="product-shipping-result" hidden aria-live="polite"></div>
+      `;
+      const shippingPostal = shippingCalculator.querySelector(".product-shipping-postal");
+      const shippingButton = shippingCalculator.querySelector(".product-shipping-submit");
+      const shippingResult = shippingCalculator.querySelector(".product-shipping-result");
+      shippingPostal.addEventListener("input", () => {
+        shippingPostal.value = shippingPostal.value.replace(/\\D/g, "").slice(0, 4);
+        shippingButton.disabled = !/^\\d{4}$/.test(shippingPostal.value);
+      });
+      shippingButton.addEventListener("click", async () => {
+        const postalCode = shippingPostal.value.trim();
+        if (!/^\\d{4}$/.test(postalCode)) return;
+        shippingButton.disabled = true;
+        shippingButton.textContent = "calculando...";
+        shippingResult.hidden = false;
+        shippingResult.textContent = "consultando opciones de envío...";
+        try {
+          const response = await fetch(`https://moron-madrid-api.moronmadrid.workers.dev/shipping/epick/quote`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ postal_code: postalCode, value: Math.max(1, Number(product.price) || 1) })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "no se pudo calcular el envío.");
+          if (!data.available || data.isValid !== true) {
+            shippingResult.textContent = "por ahora no hay envíos habilitados para este código postal.";
+          } else {
+            const eta = Array.isArray(data.eta) ? data.eta.filter(Boolean).join("–") : "";
+            shippingResult.textContent = "e-pick · " + formatPrice(data.price) + (eta ? " · entrega estimada: " + eta : "");
+          }
+        } catch (error) {
+          shippingResult.textContent = error.message || "no se pudo calcular el envío. intentá nuevamente.";
+        } finally {
+          shippingButton.disabled = false;
+          shippingButton.textContent = "calcular envío";
+        }
+      });
+
       const purchaseBenefits = document.createElement("div");
       purchaseBenefits.className = "product-purchase-benefits";
       purchaseBenefits.hidden = true;
@@ -1843,6 +1890,7 @@
         installments,
         information,
         options,
+        shippingCalculator,
         back
       );
       page.append(gallery, details);
