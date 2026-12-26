@@ -494,7 +494,7 @@
       .mm-cart-shipping-row{display:flex;width:100%}
       .mm-cart-shipping-row input,.mm-cart-shipping-row button{width:50%;min-width:0;height:38px;box-sizing:border-box;border:1px solid #000;border-radius:0;font:inherit;font-size:.75rem}
       .mm-cart-shipping-row input{padding:0 24px;background:transparent;border-left:0}
-      .mm-cart-shipping-row button{background:#000;color:#fff;border-right:0;cursor:pointer}
+      .mm-cart-shipping-row button{background:#000;color:#fff;border-left:0;border-right:0;cursor:pointer}
       .mm-cart-shipping-row button:disabled{opacity:.45;cursor:not-allowed}
       .mm-cart-shipping-result{margin:0;padding:9px 24px;border-top:1px solid #000;font-size:.7rem;line-height:1.4}
       .mm-cart-shipping-result[hidden]{display:none}
