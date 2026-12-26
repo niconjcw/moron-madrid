@@ -1088,6 +1088,7 @@
 
     /* En móvil se conserva el mismo sistema de cajas, apilado a una columna. */
     @media (max-width: 750px) {
+      .checkout-container::after { display: none !important; }
       .checkout-container { width: 100%; margin: 0; padding: 0; }
       .checkout-layout { grid-template-columns: 1fr; gap: 0; }
       .checkout-layout > div:first-child { padding: 0; }
