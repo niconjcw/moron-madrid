@@ -1076,6 +1076,47 @@
       .checkout-summary { position: static; padding: 0; border: 0; border-top: 1px solid #000; }
     }
 
+
+    /* margen tipográfico alineado con las columnas del footer */
+    .checkout-title,
+    .checkout-section > h2,
+    .checkout-subtitle,
+    .checkout-summary > h2,
+    .checkout-section > p,
+    .checkout-message,
+    .checkout-field > label,
+    .checkout-option > span,
+    .checkout-live-heading,
+    .checkout-live-row,
+    .checkout-summary-row,
+    .checkout-total,
+    .checkout-transfer-note,
+    .checkout-back {
+      padding-left: var(--page-gutter, 20px);
+      padding-right: var(--page-gutter, 20px);
+      box-sizing: border-box;
+    }
+
+    .checkout-field input,
+    .checkout-field select,
+    .checkout-field textarea,
+    .checkout-shipping-quote-row input,
+    .checkout-shipping-quote-row button,
+    .checkout-submit,
+    .checkout-options .checkout-option {
+      box-sizing: border-box;
+    }
+
+    .checkout-product {
+      padding-left: var(--page-gutter, 20px);
+      padding-right: var(--page-gutter, 20px);
+      box-sizing: border-box;
+    }
+
+    .checkout-product-name {
+      min-width: 0;
+    }
+
   </style>
 </head>
 
