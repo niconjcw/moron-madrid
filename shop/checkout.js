@@ -102,7 +102,8 @@
   }
 
   function getEstimatedTransferTotal() {
-    return Math.max(0, subtotal - getCouponDiscount() - getTransferDiscount());
+    const shippingCost = getSelectedShippingMethod() === "epick" ? Number(shippingQuote?.price) || 0 : 0;
+    return Math.max(0, subtotal - getCouponDiscount() - getTransferDiscount() + shippingCost);
   }
 
   function getSelectedPaymentMethod() {
@@ -1056,6 +1057,10 @@
       quoteMessage.style.color = "#555";
       shippingOptions.replaceChildren();
       shippingQuote = null;
+      const pickup = document.createElement("label");
+      pickup.className = "checkout-option";
+      pickup.innerHTML = '<input type="radio" name="shipping_method" value="retiro_haedo"><span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. coordinaremos día y horario.</small></span>';
+      shippingOptions.appendChild(pickup);
       try {
         const response = await fetch(`${API_URL}/shipping/epick/quote`, {
           method: "POST",
@@ -1072,10 +1077,6 @@
           label.innerHTML = `<input type="radio" name="shipping_method" value="epick"><span><strong>e-pick · ${formatPrice(shippingQuote.price)}</strong><small>${eta ? "entrega estimada: " + eta : "envío a domicilio"}</small></span>`;
           shippingOptions.appendChild(label);
         }
-        const pickup = document.createElement("label");
-        pickup.className = "checkout-option";
-        pickup.innerHTML = '<input type="radio" name="shipping_method" value="retiro_haedo"><span><strong>retiro en Haedo · sin costo</strong><small>retirá tu compra en Haedo, Buenos Aires. coordinaremos día y horario.</small></span>';
-        shippingOptions.appendChild(pickup);
         quoteMessage.textContent = data.available && data.isValid === true
           ? "seleccioná una opción para continuar."
           : "no hay envíos a domicilio habilitados para este código postal. podés retirar en Haedo.";
