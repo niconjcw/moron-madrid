@@ -826,7 +826,6 @@
               </div>
             </div>
           </section>
-          <button type="button" id="continue-customer-details" class="checkout-submit" hidden>continuar</button>
 
           <!-- OPCIONES DE PAGO -->
 
@@ -836,7 +835,7 @@
             <div class="checkout-options">
 
               <label class="checkout-option">
-                <input type="radio" name="payment_method" value="mercadopago" checked>
+                <input type="radio" name="payment_method" value="mercadopago">
                 <span class="checkout-payment-copy">
                   <strong>mercado pago</strong>
                   <small>3 cuotas sin interés.</small>
@@ -869,6 +868,7 @@
               </label>
 
             </div>
+            <button type="button" id="checkout-confirm-payment" class="checkout-submit" hidden>confirmar compra</button>
           </section>
 
         </div>
@@ -1046,7 +1046,7 @@
   <!-- SCRIPTS COMPARTIDOS Y CHECKOUT -->
   <script src="/shop/footer.js"></script>
   <script src="/shop/modals.js"></script>
-  <script src="/shop/checkout.js?v=20261226-epick" defer></script>
+  <script src="/shop/checkout.js?v=20261226-payment-confirm" defer></script>
 
   <!-- NAVEGACIÓN: DESPLEGABLE DESKTOP + HAMBURGUESA MOBILE -->
   <script>
