@@ -1354,6 +1354,51 @@
     }
 
 
+    /* AUDITORÍA FINAL: BORDES COMPARTIDOS, SIN DOBLE TRAZO */
+    /* El marco de body y el divisor central ya dibujan estos laterales. */
+    .checkout-title,
+    .checkout-section > h2,
+    .checkout-summary > h2,
+    .checkout-live-heading {
+      border-left: 0 !important;
+      border-right: 0 !important;
+    }
+
+    /* Los laterales del resumen coinciden con el divisor y el marco exterior. */
+    .checkout-totals-box {
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 1px solid #000 !important;
+      border-bottom: 1px solid #000 !important;
+    }
+
+    /* El pie usa el marco inferior de la página; no agrega otro debajo. */
+    #shared-footer,
+    #shared-footer .site-footer,
+    #shared-footer .footer-bottom {
+      border-bottom: 0 !important;
+    }
+
+    /* En cada pareja de controles, el borde compartido se dibuja una sola vez. */
+    .checkout-shipping-quote-row > * + * {
+      border-left: 0 !important;
+    }
+    .checkout-field label + input,
+    .checkout-field label + select,
+    .checkout-field label + textarea {
+      border-top: 0 !important;
+    }
+
+    /* “tus datos”: una sola línea entre la barra y el campo de email. */
+    .checkout-email-section .checkout-subtitle {
+      border-bottom: 0 !important;
+    }
+    .checkout-email-section .checkout-field input {
+      border-top: 1px solid #000 !important;
+      border-bottom: 0 !important;
+    }
+
+
   </style>
 </head>
 
