@@ -889,12 +889,16 @@
       border-bottom: 1px solid #000;
     }
     .checkout-product img { width: 58px; }
-    .checkout-summary-row {
+    .checkout-totals-box {
+      border: 1px solid #000;
+      box-sizing: border-box;
+    }
+    .checkout-totals-box .checkout-summary-row {
       min-height: 38px;
       align-items: center;
       margin: 0;
       padding: 8px 10px;
-      border-bottom: 1px solid #000;
+      border: 0;
       font-size: .8rem;
     }
     .checkout-total {
@@ -903,13 +907,7 @@
       margin: 0;
       padding: 8px 10px;
       border: 0;
-      border-bottom: 1px solid #000;
       font-size: .9rem;
-    }
-    .checkout-transfer-note {
-      margin: 0;
-      padding: 10px;
-      border-bottom: 1px solid #000;
     }
     .checkout-summary > .checkout-message {
       margin: 0;
@@ -1345,34 +1343,32 @@
 
           <div class="checkout-live-details" id="checkout-live-details" aria-live="polite"></div>
 
-          <div class="checkout-summary-row">
-            <span>subtotal</span>
-            <strong id="checkout-subtotal">$ 0</strong>
-          </div>
+          <div class="checkout-totals-box">
+            <div class="checkout-summary-row">
+              <span>subtotal</span>
+              <strong id="checkout-subtotal">$ 0</strong>
+            </div>
 
-          <div class="checkout-summary-row" id="checkout-shipping-row" hidden>
-            <span>envío</span>
-            <strong id="checkout-shipping-cost">$ 0</strong>
-          </div>
+            <div class="checkout-summary-row" id="checkout-shipping-row" hidden>
+              <span>envío</span>
+              <strong id="checkout-shipping-cost">$ 0</strong>
+            </div>
 
-          <div class="checkout-summary-row discount" id="checkout-coupon-row" hidden>
-            <span>descuento cupón</span>
-            <strong id="checkout-coupon-discount">− $ 0</strong>
-          </div>
+            <div class="checkout-summary-row discount" id="checkout-coupon-row" hidden>
+              <span>descuento cupón</span>
+              <strong id="checkout-coupon-discount">− $ 0</strong>
+            </div>
 
-          <div class="checkout-summary-row discount" id="checkout-transfer-row" hidden>
-            <span>descuento transferencia</span>
-            <strong id="checkout-transfer-discount">− $ 0</strong>
-          </div>
+            <div class="checkout-summary-row discount" id="checkout-transfer-row" hidden>
+              <span>descuento transferencia</span>
+              <strong id="checkout-transfer-discount">− $ 0</strong>
+            </div>
 
-          <div class="checkout-total">
-            <span>total</span>
-            <strong id="checkout-total">$ 0</strong>
+            <div class="checkout-total">
+              <span>total</span>
+              <strong id="checkout-total">$ 0</strong>
+            </div>
           </div>
-
-          <p class="checkout-transfer-note" id="checkout-transfer-note" hidden>
-            el descuento por transferencia se aplica después del cupón.
-          </p>
 
           <p class="checkout-message" id="checkout-message" aria-live="polite"></p>
 
