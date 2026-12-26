@@ -4434,9 +4434,10 @@ epickQuickButton.addEventListener("click",async()=>{
     epickQuickButton.textContent="Envío creado";
     epickQuickButton.title="Orden E-Pick: "+data.epick_order_id;
   }catch(error){
-    epickQuickButton.textContent="Crear envío E-Pick";
-    epickQuickButton.disabled=false;
-    alert(error.message);
+    epickQuickButton.textContent="Intento registrado — revisar pedido";
+    epickQuickButton.disabled=true;
+    epickQuickButton.title=error.message+" No reintentes esta operación.";
+    alert(error.message+" No reintentes esta operación; abrí el pedido para ver el diagnóstico.");
   }
 });
 row.append(selectCell,numberCell,dateCell,buyerCell,statusCell,totalCell,viewButton,epickQuickButton,actions);
@@ -4579,6 +4580,20 @@ if(/e-?pick/i.test(String(order.shipping_method||""))){
       epickStatus.textContent="Estado E-Pick: "+(shipment.status||"Sin estado")+
         (shipment.epick_order_id?" · Orden "+shipment.epick_order_id:"");
       createShipment.hidden=true;
+      if(shipment.diagnostic){
+        const diagnostic=document.createElement("div");
+        diagnostic.className="hint";
+        diagnostic.style.marginTop="6px";
+        diagnostic.textContent="Diagnóstico del intento: "+shipment.diagnostic;
+        epickActions.append(diagnostic);
+      }
+      if(!shipment.epick_order_id && shipment.status==="CREATION_UNKNOWN"){
+        const warning=document.createElement("div");
+        warning.className="hint";
+        warning.style.marginTop="6px";
+        warning.textContent="No vuelvas a crear este envío. Verificá primero en E-Pick; antes de liberar otro intento hay que confirmar que la solicitud anterior no quedó registrada.";
+        epickActions.append(warning);
+      }
       if(shipment.cho_url){
         const payLink=document.createElement("a");
         payLink.href=shipment.cho_url;payLink.target="_blank";payLink.rel="noopener";
@@ -4625,8 +4640,10 @@ if(/e-?pick/i.test(String(order.shipping_method||""))){
       createShipment.hidden=true;
       await refreshShipment();
     }catch(error){
-      epickStatus.textContent=error.message;
-      createShipment.disabled=false;
+      epickStatus.textContent=error.message+" No reintentes esta operación.";
+      createShipment.textContent="Intento registrado — revisar";
+      createShipment.disabled=true;
+      await refreshShipment();
     }
   });
   epickActions.append(createShipment);
