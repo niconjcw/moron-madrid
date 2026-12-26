@@ -706,10 +706,9 @@
         </div>
 
         <section class="mm-cart-shipping" aria-label="calcular envío">
-          <label class="mm-cart-shipping-label" for="mm-cart-shipping-postal">calculá el envío con tu código postal</label>
           <div class="mm-cart-shipping-row">
             <input id="mm-cart-shipping-postal" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="código postal">
-            <button id="mm-cart-shipping-button" type="button" disabled>calcular</button>
+            <button id="mm-cart-shipping-button" type="button">calcular</button>
           </div>
           <p id="mm-cart-shipping-result" class="mm-cart-shipping-result" aria-live="polite" hidden></p>
         </section>
@@ -756,11 +755,15 @@
     const shippingResult = drawer.querySelector("#mm-cart-shipping-result");
     shippingPostal.addEventListener("input", () => {
       shippingPostal.value = shippingPostal.value.replace(/\D/g, "").slice(0, 4);
-      shippingButton.disabled = !/^\d{4}$/.test(shippingPostal.value);
+      shippingButton.disabled = false;
     });
     shippingButton.addEventListener("click", async () => {
       const postalCode = shippingPostal.value.trim();
-      if (!/^\d{4}$/.test(postalCode)) return;
+      if (!/^\d{4}$/.test(postalCode)) {
+        shippingResult.hidden = false;
+        shippingResult.textContent = "ingresá un código postal de 4 dígitos.";
+        return;
+      }
       shippingButton.disabled = true;
       shippingButton.textContent = "calculando...";
       shippingResult.hidden = false;
