@@ -1129,7 +1129,7 @@
           shippingOptions.appendChild(label);
         }
         quoteMessage.textContent = data.available && data.isValid === true
-          ? "seleccioná una opción para continuar."
+          ? ""
           : "no hay envíos a domicilio habilitados para este código postal. podés retirar en Haedo.";
       } catch (error) {
         quoteMessage.textContent = error.message || "no se pudo calcular el envío.";
