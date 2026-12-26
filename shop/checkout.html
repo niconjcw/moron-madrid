@@ -1116,6 +1116,21 @@
       padding-right: var(--page-gutter, 20px);
     }
     
+    /* BARRAS AMARILLAS: marco negro completo de 1px */
+    .checkout-title,
+    .checkout-section > h2,
+    .checkout-summary > h2,
+    .checkout-live-heading {
+      border: 1px solid #000;
+      box-sizing: border-box;
+    }
+
+    /* La línea inferior de la ficha derecha ya la dibuja su último renglón.
+       Evita que quede una línea suelta debajo del bloque de detalle. */
+    .checkout-live-details {
+      border-bottom: 0;
+    }
+
     /* BORDES CONTIGUOS: una única línea de 1px en cada unión */
     .checkout-layout > div:first-child > .checkout-section {
       border-bottom: 0;
