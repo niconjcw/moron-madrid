@@ -27,12 +27,12 @@
       font-weight: 500;
     }
 
-    /* eje central continuo desde debajo del header hasta el footer */
-    body::before {
+    /* la división central termina antes del footer compartido */
+    .checkout-container::after {
       content: "";
       position: absolute;
       z-index: 2;
-      top: 130px;
+      top: 0;
       bottom: 0;
       left: 50%;
       border-left: 1px solid #000;
