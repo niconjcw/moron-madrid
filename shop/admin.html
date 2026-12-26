@@ -4391,7 +4391,32 @@ if(action==="delete")await deleteOrder(order.id,order.order_number,actionFeedbac
 if(action==="archive"||action==="restore")await archiveOrder(order.id,action,actionFeedback);
 });
 
-row.append(selectCell,numberCell,dateCell,buyerCell,statusCell,totalCell,viewButton,actions);
+const epickQuickButton=document.createElement("button");
+epickQuickButton.type="button";
+epickQuickButton.className="secondary order-view-button";
+epickQuickButton.textContent="Crear envío E-Pick";
+epickQuickButton.hidden=String(order.shipping_method||"").toLowerCase()!=="epick";
+epickQuickButton.disabled=Boolean(order.archived_at)||order.payment_status!=="paid"||order.order_status==="cancelled";
+epickQuickButton.title=order.payment_status!=="paid"?"Disponible cuando el pago esté acreditado":"Crear el envío en E-Pick";
+epickQuickButton.addEventListener("click",async()=>{
+  if(!confirm("¿Crear el envío de este pedido en E-Pick? Esta acción puede generar un envío real y no debe repetirse."))return;
+  epickQuickButton.disabled=true;
+  epickQuickButton.textContent="Creando envío...";
+  try{
+    const response=await fetch(API+"/admin/orders/"+encodeURIComponent(order.id)+"/epick/create",{
+      method:"POST",headers:{Authorization:"Bearer "+token()}
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"No se pudo crear el envío.");
+    epickQuickButton.textContent="Envío creado";
+    epickQuickButton.title="Orden E-Pick: "+data.epick_order_id;
+  }catch(error){
+    epickQuickButton.textContent="Crear envío E-Pick";
+    epickQuickButton.disabled=false;
+    alert(error.message);
+  }
+});
+row.append(selectCell,numberCell,dateCell,buyerCell,statusCell,totalCell,viewButton,epickQuickButton,actions);
 
 const detail=document.createElement("div");
 detail.className="order-expanded";
