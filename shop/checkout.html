@@ -1115,6 +1115,29 @@
     .checkout-product > strong {
       padding-right: var(--page-gutter, 20px);
     }
+    
+    /* BORDES CONTIGUOS: una única línea de 1px en cada unión */
+    .checkout-layout > div:first-child > .checkout-section {
+      border-bottom: 0;
+    }
+    .checkout-email-section .checkout-field input {
+      border-bottom: 0;
+    }
+    #shipping-options .checkout-option:first-child {
+      border-top: 0;
+    }
+    #continue-shipping {
+      border-bottom: 1px solid #000;
+    }
+    .checkout-summary {
+      border-top: 0 !important;
+    }
+    @media (max-width: 750px) {
+      .checkout-summary {
+        margin-top: -1px;
+      }
+    }
+
 
   </style>
 </head>
