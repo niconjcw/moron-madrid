@@ -755,12 +755,12 @@
     const shippingButton = drawer.querySelector("#mm-cart-shipping-button");
     const shippingResult = drawer.querySelector("#mm-cart-shipping-result");
     shippingPostal.addEventListener("input", () => {
-      shippingPostal.value = shippingPostal.value.replace(/\\D/g, "").slice(0, 4);
-      shippingButton.disabled = !/^\\d{4}$/.test(shippingPostal.value);
+      shippingPostal.value = shippingPostal.value.replace(/\D/g, "").slice(0, 4);
+      shippingButton.disabled = !/^\d{4}$/.test(shippingPostal.value);
     });
     shippingButton.addEventListener("click", async () => {
       const postalCode = shippingPostal.value.trim();
-      if (!/^\\d{4}$/.test(postalCode)) return;
+      if (!/^\d{4}$/.test(postalCode)) return;
       shippingButton.disabled = true;
       shippingButton.textContent = "calculando...";
       shippingResult.hidden = false;
