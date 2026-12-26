@@ -1094,6 +1094,8 @@
     const couponApplied = document.getElementById("mm-cart-coupon-applied");
     const couponAppliedName = document.getElementById("mm-cart-coupon-applied-name");
     const checkoutButton = document.getElementById("mm-cart-checkout");
+    const shippingCalculator = document.querySelector(".mm-cart-shipping");
+    if (shippingCalculator) shippingCalculator.hidden = cart.length === 0;
 
     const count = getCartCount();
     totalCount.textContent = `tenés ${count} ${count === 1 ? "producto" : "productos"} en tu carrito.`;
