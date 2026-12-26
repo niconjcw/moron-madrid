@@ -489,6 +489,15 @@
         line-height: 1.3;
       }
 
+      .mm-cart-shipping{margin:0 -24px;border-top:1px solid #000}
+      .mm-cart-shipping-label{display:flex;align-items:center;height:30px;padding:0 24px;font-size:.75rem}
+      .mm-cart-shipping-row{display:flex;width:100%}
+      .mm-cart-shipping-row input,.mm-cart-shipping-row button{width:50%;min-width:0;height:38px;box-sizing:border-box;border:1px solid #000;border-radius:0;font:inherit;font-size:.75rem}
+      .mm-cart-shipping-row input{padding:0 24px;background:transparent;border-left:0}
+      .mm-cart-shipping-row button{background:#000;color:#fff;border-right:0;cursor:pointer}
+      .mm-cart-shipping-row button:disabled{opacity:.45;cursor:not-allowed}
+      .mm-cart-shipping-result{margin:0;padding:9px 24px;border-top:1px solid #000;font-size:.7rem;line-height:1.4}
+      .mm-cart-shipping-result[hidden]{display:none}
       .mm-cart-checkout {
         display: block;
         width: calc(100% + 48px);
@@ -696,9 +705,14 @@
           <strong id="mm-cart-total">$ 0</strong>
         </div>
 
-        <p class="mm-cart-note">
-          los costos de envío se calcularán al continuar con la compra.
-        </p>
+        <section class="mm-cart-shipping" aria-label="calcular envío">
+          <label class="mm-cart-shipping-label" for="mm-cart-shipping-postal">calculá el envío con tu código postal</label>
+          <div class="mm-cart-shipping-row">
+            <input id="mm-cart-shipping-postal" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="código postal">
+            <button id="mm-cart-shipping-button" type="button" disabled>calcular</button>
+          </div>
+          <p id="mm-cart-shipping-result" class="mm-cart-shipping-result" aria-live="polite" hidden></p>
+        </section>
 
         <button
           class="mm-cart-checkout"
@@ -736,6 +750,42 @@
 
     drawer.querySelector("#mm-cart-coupon-remove")
       .addEventListener("click", removeCoupon);
+
+    const shippingPostal = drawer.querySelector("#mm-cart-shipping-postal");
+    const shippingButton = drawer.querySelector("#mm-cart-shipping-button");
+    const shippingResult = drawer.querySelector("#mm-cart-shipping-result");
+    shippingPostal.addEventListener("input", () => {
+      shippingPostal.value = shippingPostal.value.replace(/\\D/g, "").slice(0, 4);
+      shippingButton.disabled = !/^\\d{4}$/.test(shippingPostal.value);
+    });
+    shippingButton.addEventListener("click", async () => {
+      const postalCode = shippingPostal.value.trim();
+      if (!/^\\d{4}$/.test(postalCode)) return;
+      shippingButton.disabled = true;
+      shippingButton.textContent = "calculando...";
+      shippingResult.hidden = false;
+      shippingResult.textContent = "consultando opciones de envío...";
+      try {
+        const response = await fetch(`${API_URL}/shipping/epick/quote`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postal_code: postalCode, value: Math.max(1, getSubtotal()) })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "no se pudo calcular el envío.");
+        if (!data.available || data.isValid !== true) {
+          shippingResult.textContent = "por ahora no hay envíos habilitados para este código postal.";
+        } else {
+          const eta = Array.isArray(data.eta) ? data.eta.filter(Boolean).join("–") : "";
+          shippingResult.textContent = "e-pick · " + formatPrice(data.price) + (eta ? " · entrega estimada: " + eta : "");
+        }
+      } catch (error) {
+        shippingResult.textContent = error.message || "no se pudo calcular el envío.";
+      } finally {
+        shippingButton.disabled = false;
+        shippingButton.textContent = "calcular";
+      }
+    });
 
     drawer.querySelector("#mm-cart-transfer-toggle")
       .addEventListener("change", event => {
