@@ -1207,24 +1207,31 @@
     .checkout-field select,
     .checkout-field textarea,
     .checkout-shipping-quote-row input,
-    .checkout-shipping-quote-row button,
-    .checkout-option {
+    .checkout-shipping-quote-row button {
       height: 30px;
       min-height: 30px;
       line-height: 30px;
       box-sizing: border-box;
     }
+
+    /* Las opciones de envío y pago conservan altura flexible para mostrar toda la información. */
+    #shipping-options .checkout-option,
+    .checkout-options .checkout-option {
+      height: auto;
+      min-height: 42px;
+      line-height: normal;
+      padding: 8px 10px;
+      overflow: visible;
+    }
     .checkout-live-row,
-    .checkout-summary-row,
-    .checkout-option {
+    .checkout-summary-row {
       padding-top: 0;
       padding-bottom: 0;
       overflow: hidden;
     }
     .checkout-live-label,
     .checkout-live-value,
-    .checkout-summary-row > *,
-    .checkout-option > span {
+    .checkout-summary-row > * {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
