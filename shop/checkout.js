@@ -1100,35 +1100,35 @@
     ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "shipping_extra"].forEach(id => {
       getElement(id)?.addEventListener("input", renderSummary);
     });
+    const requiredCustomerFields = () => isPickupSelected()
+      ? ["customer_name", "phone"]
+      : ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "postal_code"];
+    const refreshPaymentStep = () => {
+      const complete = requiredCustomerFields().every(id => String(getElement(id)?.value || "").trim());
+      getElement("checkout-payment-step").hidden = !complete;
+      getElement("checkout-submit").disabled = !complete;
+      if (!complete) getElement("checkout-confirm-payment").hidden = true;
+    };
     getElement("continue-shipping").addEventListener("click", () => {
       const selected = getSelectedShippingMethod();
       if (!selected || (selected === "epick" && !shippingQuote)) return;
       getElement("checkout-personal-step").hidden = false;
       getElement("checkout-address-step").hidden = selected === "retiro_haedo";
-      getElement("continue-customer-details").hidden = false;
+      refreshPaymentStep();
       getElement("checkout-personal-step").scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    getElement("continue-customer-details").addEventListener("click", () => {
-      const requiredIds = isPickupSelected()
-        ? ["customer_name", "phone"]
-        : ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province", "postal_code"];
-      const missing = requiredIds.map(getElement).find(field => !field || !field.value.trim());
-      if (missing) {
-        missing?.focus?.();
-        showMessage("completá los datos obligatorios para continuar.", "error");
-        return;
-      }
-      getElement("checkout-payment-step").hidden = false;
-      getElement("checkout-submit").disabled = false;
-      getElement("checkout-payment-step").scrollIntoView({ behavior: "smooth", block: "start" });
+    ["customer_name", "phone", "shipping_street", "shipping_number", "shipping_city", "shipping_province"].forEach(id => {
+      getElement(id)?.addEventListener("input", refreshPaymentStep);
     });
-
-    document.querySelectorAll(
-      'input[name="payment_method"]'
-    ).forEach(input => {
+    document.querySelectorAll('input[name="payment_method"]').forEach(input => {
       input.addEventListener("change", () => {
+        getElement("checkout-confirm-payment").hidden = !document.querySelector('input[name="payment_method"]:checked');
         updatePaymentDisplay();
       });
+    });
+    getElement("checkout-confirm-payment").addEventListener("click", () => {
+      if (!getSelectedPaymentMethod()) return;
+      getElement("checkout-form").requestSubmit();
     });
 
     getElement("checkout-form")
@@ -1177,6 +1177,7 @@
     getElement("checkout-personal-step").hidden = true;
     getElement("checkout-address-step").hidden = true;
     getElement("checkout-payment-step").hidden = true;
+    getElement("checkout-confirm-payment").hidden = true;
     getElement("checkout-submit").disabled = true;
     getElement("continue-shipping").disabled = true;
     updateShippingFields();
